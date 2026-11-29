@@ -10062,12 +10062,6 @@
    "Ø stelle (partite)",
    "Śr. gwiazdki (mecze)"
   ],
-  "Bekannte Fähigkeiten (aktuell/max.)": [
-   "Known skills (current/max.)",
-   "Habilidades conocidas (actual/máx.)",
-   "Abilità note (attuale/max)",
-   "Znane umiejętności (obecnie/maks.)"
-  ],
   "Einschätzung": [
    "Assessment",
    "Valoración",
@@ -10134,24 +10128,6 @@
    "1 partita in porta non contata",
    "1 mecz w bramce nie liczony"
   ],
-  "Maximum schon erreicht: {0} Fähigkeiten bei höchstens 4": [
-   "maximum already reached: {0} skills at 4 or below",
-   "máximo ya alcanzado: {0} habilidades en 4 o menos",
-   "massimo già raggiunto: {0} abilità a 4 o meno",
-   "maksimum już osiągnięte: {0} umiejętności na poziomie 4 lub niżej"
-  ],
-  "Maximum schon erreicht: 1 Fähigkeit bei höchstens 4": [
-   "maximum already reached: 1 skill at 4 or below",
-   "máximo ya alcanzado: 1 habilidad en 4 o menos",
-   "massimo già raggiunto: 1 abilità a 4 o meno",
-   "maksimum już osiągnięte: 1 umiejętność na poziomie 4 lub niżej"
-  ],
-  "beste Fähigkeiten laut Scout höchstens 4": [
-   "best skills per scout at most 4",
-   "mejores habilidades según el ojeador como mucho 4",
-   "abilità migliori secondo l'osservatore al massimo 4",
-   "najlepsze umiejętności według skauta najwyżej 4"
-  ],
   "Scout: Gesamtniveau {0}": [
    "Scout: overall level {0}",
    "Ojeador: nivel general {0}",
@@ -10181,12 +10157,6 @@
    "El archivo HRF no contiene juveniles. ¿Tiene el club cantera? En HO, «Descargar datos» y carga el nuevo archivo HRF.",
    "Il file HRF non contiene giovani. Il club ha un settore giovanile? In HO «Scarica dati» e carica il nuovo file HRF.",
    "Plik HRF nie zawiera juniorów. Czy klub ma szkółkę? W HO „Pobierz dane” i wczytaj nowy plik HRF."
-  ],
-  "Grundlage sind die Sterne in Jugendspielen (nach Minuten gewichtet und bei wenigen Spielen zum Mannschaftsschnitt hin gezogen) und das höchste bekannte Potenzial. Ein Potenzial ab {0} ({1}) heißt „Behalten“. Abzüge gibt es, wenn eine Fähigkeit ihr Maximum schon bei höchstens 4 ({2}) erreicht hat. Das Alter zieht ab: Je älter ein Spieler ist, desto weniger Zeit bleibt ihm zum Trainieren, bevor er hochgestuft werden muss. Das Gesamturteil des Scouts und eine Spezialität zählen positiv, ebenso Stärken in den gewählten Trainingsfähigkeiten (Haupttraining voll, Nebentraining halb). Ist eine trainierte Fähigkeit schon bei höchstens 4 ausgereizt, gibt es einen Abzug. Spiele im Tor zählen nicht, wenn Torwart laut Scout nicht zu seinen Stärken gehört. Wer weniger als {3} Tage da ist, wird nicht vorgeschlagen.": [
-   "It is based on the stars in youth matches (weighted by minutes and pulled towards the team average when there are few matches) and the highest known potential. A potential of {0} ({1}) or more means “Keep”. Points are deducted when a skill has already reached its maximum at 4 ({2}) or below. Age counts against: the older a player is, the less time he has to train before he must be promoted. The scout's overall verdict and a specialty count in his favour, as do strengths in the chosen training skills (primary training in full, secondary training half). If a trained skill is already maxed out at 4 or below, points are deducted. Matches in goal do not count if, according to the scout, goalkeeping is not one of his strengths. Players who arrived less than {3} days ago are not suggested.",
-   "Se basa en las estrellas de los partidos juveniles (ponderadas por minutos y acercadas a la media del equipo cuando hay pocos partidos) y en el mayor potencial conocido. Un potencial de {0} ({1}) o más significa «Mantener». Se resta cuando una habilidad ya alcanzó su máximo en 4 ({2}) o menos. La edad resta: cuanto mayor es un jugador, menos tiempo le queda para entrenar antes de tener que ascenderlo. La valoración general del ojeador y una especialidad suman, igual que los puntos fuertes en las habilidades entrenadas elegidas (entrenamiento principal completo, secundario a medias). Si una habilidad entrenada ya está agotada en 4 o menos, se resta. Los partidos en la portería no cuentan si, según el ojeador, la portería no es uno de sus puntos fuertes. Quien lleva menos de {3} días no se propone.",
-   "Si basa sulle stelle nelle partite giovanili (pesate per minuti e avvicinate alla media della squadra quando le partite sono poche) e sul potenziale più alto conosciuto. Un potenziale da {0} ({1}) in su significa «Mantieni». Ci sono penalità quando un'abilità ha già raggiunto il massimo a 4 ({2}) o meno. L'età penalizza: più un giocatore è grande, meno tempo gli resta per allenarsi prima di dover essere promosso. Il giudizio complessivo dell'osservatore e una specialità contano a favore, così come i punti di forza nelle abilità allenate scelte (allenamento principale pieno, secondario a metà). Se un'abilità allenata è già esaurita a 4 o meno, c'è una penalità. Le partite in porta non contano se, secondo l'osservatore, la porta non è tra i suoi punti forti. Chi è arrivato da meno di {3} giorni non viene proposto.",
-   "Podstawą są gwiazdki w meczach juniorów (ważone minutami i przy małej liczbie meczów przyciągane do średniej drużyny) oraz najwyższy znany potencjał. Potencjał od {0} ({1}) oznacza „Zachowaj”. Punkty odejmuje się, gdy umiejętność osiągnęła już maksimum na poziomie 4 ({2}) lub niżej. Wiek odejmuje: im starszy zawodnik, tym mniej ma czasu na trening przed obowiązkowym awansem. Ogólna ocena skauta i specjalność liczą się na plus, podobnie jak mocne strony w wybranych trenowanych umiejętnościach (trening główny w pełni, dodatkowy w połowie). Jeśli trenowana umiejętność jest już wyczerpana na poziomie 4 lub niżej, punkty są odejmowane. Mecze w bramce się nie liczą, jeśli według skauta bramka nie jest jego mocną stroną. Kto jest krócej niż {3} dni, nie jest proponowany."
   ],
   "passt zum Training: {0}": [
    "fits the training: {0}",
@@ -10224,11 +10194,47 @@
    "Chi ha i suoi punti di forza nell'allenamento riceve un bonus.",
    "Kto ma mocne strony w treningu, dostaje bonus."
   ],
-  "Wähle das Training deiner Jugend, dann zählt es mit.": [
-   "Choose your youth training and it will be taken into account.",
-   "Elige el entrenamiento de tus juveniles y se tendrá en cuenta.",
-   "Scegli l'allenamento dei tuoi giovani e verrà considerato.",
-   "Wybierz trening juniorów, a zostanie uwzględniony."
+  "Grundlage sind die Sterne in Jugendspielen (nach Minuten gewichtet und bei wenigen Spielen zum Mannschaftsschnitt hin gezogen) und das höchste bekannte Potenzial. Ein Potenzial ab {0} ({1}) heißt „Behalten“. Abzüge gibt es, wenn eine Fähigkeit ihr Maximum schon bei höchstens 4 ({2}) erreicht hat. Das Alter zieht ab: Je älter ein Spieler ist, desto weniger Zeit bleibt ihm zum Trainieren, bevor er hochgestuft werden muss. Das Gesamturteil des Scouts und eine Spezialität zählen positiv, ebenso Stärken in den trainierten Fähigkeiten (Haupttraining voll, Nebentraining halb). Ist eine trainierte Fähigkeit schon bei höchstens 4 ausgereizt, gibt es einen Abzug. Spiele im Tor zählen nicht, wenn Torwart laut Scout nicht zu seinen Stärken gehört. Wer weniger als {3} Tage da ist, wird nicht vorgeschlagen.": [
+   "It is based on the stars in youth matches (weighted by minutes and pulled towards the team average when there are few matches) and the highest known potential. A potential of {0} ({1}) or more means “Keep”. Points are deducted when a skill has already reached its maximum at 4 ({2}) or below. Age counts against: the older a player is, the less time he has to train before he must be promoted. The scout's overall verdict and a specialty count in his favour, as do strengths in the trained skills (primary training in full, secondary training half). If a trained skill is already maxed out at 4 or below, points are deducted. Matches in goal do not count if, according to the scout, goalkeeping is not one of his strengths. Players who arrived less than {3} days ago are not suggested.",
+   "Se basa en las estrellas de los partidos juveniles (ponderadas por minutos y acercadas a la media del equipo cuando hay pocos partidos) y en el mayor potencial conocido. Un potencial de {0} ({1}) o más significa «Mantener». Se resta cuando una habilidad ya alcanzó su máximo en 4 ({2}) o menos. La edad resta: cuanto mayor es un jugador, menos tiempo le queda para entrenar antes de tener que ascenderlo. La valoración general del ojeador y una especialidad suman, igual que los puntos fuertes en las habilidades entrenadas (entrenamiento principal completo, secundario a medias). Si una habilidad entrenada ya está agotada en 4 o menos, se resta. Los partidos en la portería no cuentan si, según el ojeador, la portería no es uno de sus puntos fuertes. Quien lleva menos de {3} días no se propone.",
+   "Si basa sulle stelle nelle partite giovanili (pesate per minuti e avvicinate alla media della squadra quando le partite sono poche) e sul potenziale più alto conosciuto. Un potenziale da {0} ({1}) in su significa «Mantieni». Ci sono penalità quando un'abilità ha già raggiunto il massimo a 4 ({2}) o meno. L'età penalizza: più un giocatore è grande, meno tempo gli resta per allenarsi prima di dover essere promosso. Il giudizio complessivo dell'osservatore e una specialità contano a favore, così come i punti di forza nelle abilità allenate (allenamento principale pieno, secondario a metà). Se un'abilità allenata è già esaurita a 4 o meno, c'è una penalità. Le partite in porta non contano se, secondo l'osservatore, la porta non è tra i suoi punti forti. Chi è arrivato da meno di {3} giorni non viene proposto.",
+   "Podstawą są gwiazdki w meczach juniorów (ważone minutami i przy małej liczbie meczów przyciągane do średniej drużyny) oraz najwyższy znany potencjał. Potencjał od {0} ({1}) oznacza „Zachowaj”. Punkty odejmuje się, gdy umiejętność osiągnęła już maksimum na poziomie 4 ({2}) lub niżej. Wiek odejmuje: im starszy zawodnik, tym mniej ma czasu na trening przed obowiązkowym awansem. Ogólna ocena skauta i specjalność liczą się na plus, podobnie jak mocne strony w trenowanych umiejętnościach (trening główny w pełni, dodatkowy w połowie). Jeśli trenowana umiejętność jest już wyczerpana na poziomie 4 lub niżej, punkty są odejmowane. Mecze w bramce się nie liczą, jeśli według skauta bramka nie jest jego mocną stroną. Kto jest krócej niż {3} dni, nie jest proponowany."
+  ],
+  "Maximum schon erreicht: {0}": [
+   "maximum already reached: {0}",
+   "máximo ya alcanzado: {0}",
+   "massimo già raggiunto: {0}",
+   "maksimum już osiągnięte: {0}"
+  ],
+  "beste Fähigkeiten laut Scout höchstens schwach": [
+   "best skills per scout at most weak",
+   "mejores habilidades según el ojeador como mucho débil",
+   "abilità migliori secondo l'osservatore al massimo debole",
+   "najlepsze umiejętności według skauta najwyżej słabe"
+  ],
+  "Aus HO": [
+   "From HO",
+   "De HO",
+   "Da HO",
+   "Z HO"
+  ],
+  "ändern im HO-Jugendmodul, Reiter Training.": [
+   "change it in HO's youth module, Training tab.",
+   "se cambia en el módulo juvenil de HO, pestaña Entrenamiento.",
+   "si cambia nel modulo giovanili di HO, scheda Allenamento.",
+   "zmień w module juniorów HO, zakładka Trening."
+  ],
+  "Wähle das Training deiner Jugend oder trage es in HO im Jugendmodul ein, dann zählt es mit.": [
+   "Choose your youth training or enter it in HO's youth module and it will be taken into account.",
+   "Elige el entrenamiento juvenil o introdúcelo en el módulo juvenil de HO y se tendrá en cuenta.",
+   "Scegli l'allenamento giovanile o inseriscilo nel modulo giovanili di HO e verrà considerato.",
+   "Wybierz trening juniorów lub wpisz go w module juniorów HO, a zostanie uwzględniony."
+  ],
+  "Bekannte Fähigkeiten (aktuell / max.)": [
+   "Known skills (current / max.)",
+   "Habilidades conocidas (actual / máx.)",
+   "Abilità note (attuale / max)",
+   "Znane umiejętności (obecnie / maks.)"
   ]
  }
 }

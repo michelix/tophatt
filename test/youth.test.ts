@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assessYouth, parseYouth, parseYouthDb } from "../src/core/youth";
+import { assessYouth, hoYouthTraining, parseYouth, parseYouthDb } from "../src/core/youth";
 
 /** Jugendspieler-Abschnitt wie in HOs HRF; Fähigkeiten als [Wert, Max, Max erreicht] */
 function yp(id: number, first: string, last: string, o: { age?: number; days?: number; promo?: number; arrival?: string; rating?: number; pos?: number; skills?: Record<string, [string, string, boolean]> } = {}) {
@@ -91,6 +91,29 @@ describe("Jugend", () => {
     expect(sc(mit, 2)).toBeLessThan(sc(ohne, 2));
     expect(sc(mit, 3)).toBe(sc(ohne, 3));
     expect(mit.find((x) => x.player.id === 1)!.reasons).toContain("passt zum Training: Spielaufbau");
+  });
+
+  it("übernimmt das in HO eingetragene Jugendtraining des letzten Jugendspiels", () => {
+    const db = parseYouthDb({
+      youthMatches: [
+        { id: 1, youthmatchid: 11, youthmatchdate: "2026-11-15 20:00:00", positioncode: 107, playedminutes: 90, rating: 2 },
+        { id: 1, youthmatchid: 12, youthmatchdate: "2026-11-22 20:00:00", positioncode: 107, playedminutes: 90, rating: 2 },
+      ],
+      youthTraining: [
+        { matchid: 12, matchtyp: 100, training1: 8, training2: 4 },
+        { matchid: 11, matchtyp: 100, training1: 9, training2: 2 },
+      ],
+    })!;
+    const t = hoYouthTraining(db)!;
+    expect([t.primary, t.secondary]).toEqual(["playmaking", "scoring"]);
+    expect(t.date?.getDate()).toBe(22);
+    expect(hoYouthTraining(parseYouthDb({ youthMatches: [] }))).toBeNull();
+  });
+
+  it("nennt Stufen als Wörter", () => {
+    const a = assessYouth(parseYouth(hrf), new Date("2026-11-29T09:00:00"));
+    expect(a.find((x) => x.player.id === 3)!.reasons).toContain("Maximum schon erreicht: Verteidigung (schwach), Spielaufbau (erbärmlich)");
+    expect(a.find((x) => x.player.id === 2)!.reasons).toContain("Potenzial mindestens gut");
   });
 
   it("kommt ohne HO-Daten aus (ältere tophatt-data.json)", () => {

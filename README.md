@@ -198,6 +198,7 @@ All youth players with known skills (current/maximum, top 3 according to the sco
 until promotion. When the youth squad is full and the scout should call, TopHatt suggests whom to release and explains
 why. Analysis only: HO uploads lineups for the senior team only, so releasing and lineups are done on Hattrick. All youth
 matches, top 3 and the scout's verdict come from HO (TopHatt.bat), otherwise only the last match from the HRF.
+Enter the youth training in HO's youth module (Training tab) and TopHatt picks it up; otherwise choose it on the page.
 </details>
 
 <details>
