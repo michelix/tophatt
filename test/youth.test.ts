@@ -77,6 +77,22 @@ describe("Jugend", () => {
     expect(a[0].player.name).toBe("Alt B");
   });
 
+  it("Jugendtraining: Stärke im Haupttraining gibt Bonus, ausgereizte trainierte Fähigkeit Abzug", () => {
+    const t = [
+      yp(1, "Passt", "A", { rating: 2, skills: { Playmaker: ["3", "", false] } }),
+      yp(2, "Ausgereizt", "B", { rating: 2, skills: { Playmaker: ["2", "2", true] } }),
+      yp(3, "Neutral", "C", { rating: 2 }),
+    ].join("\n");
+    const now = new Date("2026-11-29T09:00:00");
+    const ohne = assessYouth(parseYouth(t), now, 0);
+    const mit = assessYouth(parseYouth(t), now, 0, { primary: "playmaking", secondary: "scoring" });
+    const sc = (l: typeof mit, id: number) => l.find((x) => x.player.id === id)!.score;
+    expect(sc(mit, 1)).toBeGreaterThan(sc(ohne, 1));
+    expect(sc(mit, 2)).toBeLessThan(sc(ohne, 2));
+    expect(sc(mit, 3)).toBe(sc(ohne, 3));
+    expect(mit.find((x) => x.player.id === 1)!.reasons).toContain("passt zum Training: Spielaufbau");
+  });
+
   it("kommt ohne HO-Daten aus (ältere tophatt-data.json)", () => {
     expect(parseYouthDb({ matches: [] })).toBeNull();
     const a = assessYouth(parseYouth(hrf, null), new Date("2026-11-29T09:00:00"));

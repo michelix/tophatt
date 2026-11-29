@@ -10,6 +10,16 @@ import { loc } from "./locale";
 
 export type YouthSkill = "keeper" | "defending" | "playmaking" | "winger" | "passing" | "scoring" | "setPieces";
 
+export const YOUTH_SKILL_DE: Record<YouthSkill, string> = {
+  keeper: "Torwart",
+  defending: "Verteidigung",
+  playmaking: "Spielaufbau",
+  winger: "Flügelspiel",
+  passing: "Passspiel",
+  scoring: "Torschuss",
+  setPieces: "Standards",
+};
+
 export const YOUTH_SKILLS: YouthSkill[] = ["keeper", "defending", "playmaking", "winger", "passing", "scoring", "setPieces"];
 
 /** Schlüsselpräfix in der HRF je Fähigkeit (HOs HRFStringBuilder) */
@@ -188,7 +198,13 @@ const KEEPER_POS = 100;
 const AGE_WEIGHT = 0.6;
 const AGE_BASE = 15.5;
 
-export function assessYouth(players: YouthPlayer[], now: Date, candidates = 3): YouthAssessment[] {
+/** Jugendtraining laut Hattrick: Haupt- und Nebentraining (Nebentraining wirkt schwächer) */
+export interface YouthTraining {
+  primary: YouthSkill | null;
+  secondary: YouthSkill | null;
+}
+
+export function assessYouth(players: YouthPlayer[], now: Date, candidates = 3, training: YouthTraining = { primary: null, secondary: null }): YouthAssessment[] {
   // Spiele im Tor zählen nicht, wenn Torwart laut Scout nicht zu seinen Stärken gehört (Notbesetzung)
   const counted = (p: YouthPlayer) => p.matches.filter((m) => m.minutes > 0 && !(m.position === KEEPER_POS && p.skills.keeper.top3 === false));
   const rated = players.flatMap(counted);
@@ -227,6 +243,20 @@ export function assessYouth(players: YouthPlayer[], now: Date, candidates = 3): 
     // Gesamturteil des Scouts: für 15–16-Jährige ist „schwach“ (4) normal, alles darüber ein gutes Zeichen
     if (p.scoutOverall !== null) score += (p.scoutOverall - 4) * 0.7;
     if (p.specialty > 0) score += 0.3;
+    // Training: Wer seine Stärken in den trainierten Fähigkeiten hat, holt am meisten heraus
+    const fit: YouthSkill[] = [];
+    const spent: YouthSkill[] = [];
+    for (const [k, weight] of [[training.primary, 1], [training.secondary, 0.5]] as [YouthSkill | null, number][]) {
+      if (!k) continue;
+      const s = p.skills[k];
+      if (s.maxReached && s.max !== null && s.max <= LOW_CAP) {
+        score -= 0.3 * weight;
+        spent.push(k);
+      } else if (s.value !== null || s.max !== null || s.top3 === true) {
+        score += weight * (0.4 + (s.top3 === true || (s.max ?? 0) >= KEEP_CEILING ? 0.4 : 0));
+        fit.push(k);
+      }
+    }
     // Alter: Wer älter ist, hat weniger Trainingszeit bis zum Hochstufen (Hattrick-Jahr = 112 Tage)
     score -= AGE_WEIGHT * Math.max(0, p.age + p.ageDays / 112 - AGE_BASE);
 
@@ -239,6 +269,8 @@ export function assessYouth(players: YouthPlayer[], now: Date, candidates = 3): 
     if (skipped > 0) reasons.push(`${skipped} ${skipped === 1 ? "Spiel" : "Spiele"} im Tor nicht gezählt`);
     if (cappedLow.length) reasons.push(`Maximum schon erreicht: ${cappedLow.length} ${cappedLow.length === 1 ? "Fähigkeit" : "Fähigkeiten"} bei höchstens 4`);
     if (topAllLow) reasons.push("beste Fähigkeiten laut Scout höchstens 4");
+    if (fit.length) reasons.push(`passt zum Training: ${fit.map((k) => YOUTH_SKILL_DE[k]).join(", ")}`);
+    if (spent.length) reasons.push(`im Training schon ausgereizt: ${spent.map((k) => YOUTH_SKILL_DE[k]).join(", ")}`);
     if (known.length === 0) reasons.push("noch nichts aufgedeckt");
     if (p.scoutOverall !== null) reasons.push(`Scout: Gesamtniveau ${p.scoutOverall}`);
     if (p.age >= 17) reasons.push(`schon ${p.age} Jahre`);

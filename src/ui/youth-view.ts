@@ -5,7 +5,26 @@
 import { DEV_SKILL_DE } from "../core/development";
 import { loc } from "../core/locale";
 import { levelName } from "../core/staff";
-import { KEEP_CEILING, NEW_DAYS, YOUTH_SKILLS, YOUTH_SQUAD_MAX, type YouthAssessment } from "../core/youth";
+import { assessYouth, KEEP_CEILING, NEW_DAYS, YOUTH_SKILL_DE, YOUTH_SKILLS, YOUTH_SQUAD_MAX, type YouthAssessment, type YouthPlayer, type YouthSkill, type YouthTraining } from "../core/youth";
+
+const TRAINING_KEY = "tophatt.youthTraining";
+function loadTraining(): YouthTraining {
+  try {
+    const t = JSON.parse(localStorage.getItem(TRAINING_KEY) ?? "null") as YouthTraining | null;
+    const ok = (k: unknown) => (YOUTH_SKILLS as unknown[]).includes(k) ? (k as YouthSkill) : null;
+    if (t) return { primary: ok(t.primary), secondary: ok(t.secondary) };
+  } catch {
+    /* ohne Speicher */
+  }
+  return { primary: null, secondary: null };
+}
+function saveTraining(t: YouthTraining) {
+  try {
+    localStorage.setItem(TRAINING_KEY, JSON.stringify(t));
+  } catch {
+    /* ohne Speicher */
+  }
+}
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const num = (v: number) => v.toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -22,7 +41,9 @@ const VERDICT: Record<YouthAssessment["verdict"], [string, string]> = {
   neutral: ["", "Unauffällig"],
 };
 
-export function renderYouth(el: HTMLElement, list: YouthAssessment[], hasDb: boolean, now: Date) {
+export function renderYouth(el: HTMLElement, players: YouthPlayer[], hasDb: boolean, now: Date) {
+  const training = loadTraining();
+  const list = assessYouth(players, now, 3, training);
   if (!list.length) {
     el.innerHTML = `<p class="sub">In der HRF-Datei stehen keine Jugendspieler. Hat der Verein eine Jugendakademie? In HO „Daten herunterladen“ und die neue HRF-Datei laden.</p>`;
     return;
@@ -42,7 +63,7 @@ export function renderYouth(el: HTMLElement, list: YouthAssessment[], hasDb: boo
   const candidates = list.filter((a) => a.releaseRank > 0);
   const reco = first
     ? `<div class="yo-reco"><b>${full ? "Für den Scout Platz machen:" : "Wenn du Platz brauchst:"} ${esc(first.player.name)} entlassen</b>
-      <p class="sub">${esc(first.reasons.join(" · "))}</p>
+      <p class="sub">${why(first.reasons)}</p>
       ${candidates.length > 1 ? `<p class="sub">Danach: ${candidates.slice(1).map((a) => esc(a.player.name)).join(", ")}.</p>` : ""}</div>`
     : "";
 
@@ -62,21 +83,42 @@ export function renderYouth(el: HTMLElement, list: YouthAssessment[], hasDb: boo
         <td>${lastTxt}</td>
         <td class="yo-skills">${skills(a)}</td>
         <td><span class="status ${cls}">${cls ? "<i></i>" : ""}${esc(label)}</span></td>
-        <td class="sub yo-why">${esc(a.reasons.filter((r, i) => !(i === 0 && a.avgStars !== null)).join(" · ") || "–")}</td>
+        <td class="sub yo-why">${why(a.reasons.filter((r, i) => !(i === 0 && a.avgStars !== null))) || "–"}</td>
       </tr>`;
     })
     .join("");
 
   el.innerHTML = `<p class="sub">Stand der HRF-Datei${hasDb ? " und aller Jugendspiele aus HO" : ", nur das letzte Jugendspiel (für alle Spiele TopHatt.bat starten)"} · ${day(now)}</p>
     ${kpis}
+    <div class="controls yo-train">
+      <label>Jugendtraining: Haupttraining${trainingSelect("primary", training.primary)}</label>
+      <label>Nebentraining${trainingSelect("secondary", training.secondary)}</label>
+      <span class="sub">${training.primary || training.secondary ? "Wer seine Stärken im Training hat, bekommt einen Bonus." : "Wähle das Training deiner Jugend, dann zählt es mit."}</span>
+    </div>
     ${reco}
     <h3 class="pg-h">Alle Jugendspieler <span class="sub">Entlass-Kandidaten zuerst</span></h3>
     <div class="scroll"><table class="nowrap pg-table yo-table"><thead><tr><th class="num">#</th><th>Spieler</th><th class="num">Alter</th><th>Hochstufen</th><th class="num">Ø Sterne (Spiele)</th><th>Letztes Spiel</th><th>Bekannte Fähigkeiten (aktuell/max.)</th><th>Einschätzung</th><th>Warum</th></tr></thead><tbody>${rows}</tbody></table></div>
     <details><summary>So entsteht die Einschätzung</summary>
-      <p class="sub">Grundlage sind die Sterne in Jugendspielen (nach Minuten gewichtet und bei wenigen Spielen zum Mannschaftsschnitt hin gezogen) und das höchste bekannte Potenzial. Ein Potenzial ab ${KEEP_CEILING} (${esc(levelName(KEEP_CEILING))}) heißt „Behalten“. Abzüge gibt es, wenn eine Fähigkeit ihr Maximum schon bei höchstens 4 (${esc(levelName(4))}) erreicht hat. Das Alter zieht ab: Je älter ein Spieler ist, desto weniger Zeit bleibt ihm zum Trainieren, bevor er hochgestuft werden muss. Das Gesamturteil des Scouts und eine Spezialität zählen positiv. Spiele im Tor zählen nicht, wenn Torwart laut Scout nicht zu seinen Stärken gehört. Wer weniger als ${NEW_DAYS} Tage da ist, wird nicht vorgeschlagen.</p>
+      <p class="sub">Grundlage sind die Sterne in Jugendspielen (nach Minuten gewichtet und bei wenigen Spielen zum Mannschaftsschnitt hin gezogen) und das höchste bekannte Potenzial. Ein Potenzial ab ${KEEP_CEILING} (${esc(levelName(KEEP_CEILING))}) heißt „Behalten“. Abzüge gibt es, wenn eine Fähigkeit ihr Maximum schon bei höchstens 4 (${esc(levelName(4))}) erreicht hat. Das Alter zieht ab: Je älter ein Spieler ist, desto weniger Zeit bleibt ihm zum Trainieren, bevor er hochgestuft werden muss. Das Gesamturteil des Scouts und eine Spezialität zählen positiv, ebenso Stärken in den gewählten Trainingsfähigkeiten (Haupttraining voll, Nebentraining halb). Ist eine trainierte Fähigkeit schon bei höchstens 4 ausgereizt, gibt es einen Abzug. Spiele im Tor zählen nicht, wenn Torwart laut Scout nicht zu seinen Stärken gehört. Wer weniger als ${NEW_DAYS} Tage da ist, wird nicht vorgeschlagen.</p>
       <p class="sub">★ = laut Scout eine der drei besten Fähigkeiten. ✓ = Maximum erreicht. Die Sterne hängen auch von der Position ab. Bei wenigen Spielen ist die Einschätzung unsicher. Entlassen ist endgültig, entscheide also selbst auf Hattrick.</p>
     </details>`;
+  el.querySelectorAll<HTMLSelectElement>("[data-yotrain]").forEach((sel) =>
+    sel.addEventListener("change", () => {
+      const t = loadTraining();
+      t[sel.dataset.yotrain as keyof YouthTraining] = (sel.value || null) as YouthSkill | null;
+      saveTraining(t);
+      renderYouth(el, players, hasDb, now);
+    }),
+  );
 }
+
+function trainingSelect(slot: keyof YouthTraining, value: YouthSkill | null): string {
+  const opts = YOUTH_SKILLS.map((k) => `<option value="${k}"${k === value ? " selected" : ""}>${esc(YOUTH_SKILL_DE[k])}</option>`).join("");
+  return `<select data-yotrain="${slot}"><option value="">– keins –</option>${opts}</select>`;
+}
+
+/** Jeder Grund in eigenem Element, damit die Übersetzung ihn einzeln findet */
+const why = (reasons: string[]) => reasons.map((r) => `<span>${esc(r)}</span>`).join(" · ");
 
 function promo(days: number): string {
   if (days <= 0) return "jetzt möglich";
