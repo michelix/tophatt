@@ -2582,7 +2582,17 @@ function updateAnalysis() {
   // Kaderplanung auf derselben Grundlage wie die Schwachstellen (normalerweise deine Aufstellung)
   state.planBasis = B.label;
   state.plans = state.projection ? planSquad(hrf.players, { positions: B.positions }, state.projection) : [];
-  state.squadPlan = state.projection ? planWholeSquad(hrf.players, B.positions, state.projection) : null;
+  refreshSquadPlan();
+}
+
+/** Kaderplanung neu, auch wenn sich nur B-Kader-Zuordnung oder „Nicht trainieren“ ändern */
+function refreshSquadPlan() {
+  const hrf = state.hrf;
+  const B = weakBasis();
+  if (!hrf || !B) return;
+  state.squadPlan = state.projection
+    ? planWholeSquad(hrf.players, B.positions, state.projection, { training: TRAININGS[hrf.team.trainingType], own: state.squadOwn, exclude: state.noTrain })
+    : null;
   state.profiles = searchProfiles(hrf.players, state.weak, state.plans, state.squadPlan);
 }
 
@@ -3289,6 +3299,11 @@ function initTrainingWeek() {
     refreshFriendly();
     renderTrainingWeek();
     renderLineup();
+    squadPlanChanged();
+  };
+  const squadPlanChanged = () => {
+    refreshSquadPlan();
+    renderPlan();
   };
   $("#training").addEventListener("change", (e) => {
     const el = e.target as HTMLSelectElement;
@@ -3313,6 +3328,7 @@ function initTrainingWeek() {
       saveOwnSquads();
       renderTrainingWeek();
       renderLineup();
+      squadPlanChanged();
       return;
     }
     if (el.closest("#twResetTiers")) {
@@ -3320,6 +3336,7 @@ function initTrainingWeek() {
       saveOwnSquads();
       renderTrainingWeek();
       renderLineup();
+      squadPlanChanged();
       return;
     }
     const cupRow = el.closest<HTMLElement>("[data-twcup]");

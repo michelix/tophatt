@@ -864,11 +864,11 @@
    "{0}: {1} % del migliore della rosa",
    "{0}: {1} % najlepszego w kadrze"
   ],
-  "{0}: {1} reichen für {2}; {3} Jahre, {4} €/Woche.": [
-   "{0}: {1} are enough for {2}; {3} years, {4} €/week.",
-   "{0}: {1} bastan para {2}; {3} años, {4} €/semana.",
-   "{0}: {1} bastano per {2}; {3} anni, {4} €/settimana.",
-   "{0}: {1} wystarczy na {2}; {3} lat, {4} €/tydz."
+  "{0}: Ersatz ist da, B-Kader voll; {1} Jahre, {2} €/Woche.": [
+   "{0}: backup in place, B squad full; {1} years, {2} €/week.",
+   "{0}: ya hay suplente, plantilla B completa; {1} años, {2} €/semana.",
+   "{0}: riserva presente, rosa B al completo; {1} anni, {2} €/settimana.",
+   "{0}: rezerwowy jest, kadra B pełna; {1} lat, {2} €/tydz."
   ],
   "{0}: {1} Spieler fehlen": [
    "{0}: {1} players missing",
@@ -2100,11 +2100,11 @@
    "criticità",
    "problemy"
   ],
-  "Bedarf {0}: {1} Plätze und je Platz ein Ersatz": [
-   "Need {0}: {1} places plus one backup per place",
-   "Necesidad {0}: {1} puestos y un suplente por puesto",
-   "Fabbisogno {0}: {1} posti e una riserva per posto",
-   "Potrzeba {0}: {1} miejsc i rezerwowy na każde"
+  "Bedarf {0}: {1} in der Liga, {2} im B-Kader (Ersatz und Trainees)": [
+   "Need {0}: {1} in the league, {2} in the B squad (backups and trainees)",
+   "Necesidad {0}: {1} en la liga, {2} en la plantilla B (suplentes y entrenados)",
+   "Fabbisogno {0}: {1} in campionato, {2} nella rosa B (riserve e allievi)",
+   "Potrzeba {0}: {1} w lidze, {2} w kadrze B (rezerwowi i trenowani)"
   ],
   "Bedarf je Mannschaftsteil": [
    "Needs per area",
@@ -2160,11 +2160,11 @@
    "Calcolato con la previsione partite di HO (10 attacchi, possesso dal centrocampo, occasione da attacco contro difesa, contropiede), 3000 partite simulate ciascuna, tutte con atteggiamento Normale.",
    "Obliczone predykcją meczu z HO (10 ataków, posiadanie z pomocy, szansa z ataku przeciw obronie, kontry), po 3000 symulowanych meczów, wszystkie z nastawieniem Normalnym."
   ],
-  "Berechnet nach {0}. Soll je Mannschaftsteil: Plätze plus je Platz ein Ersatz, im Tor zwei. Ersatz ist, wer heute mindestens {1} % des schwächsten Stammspielers erreicht, jeder nur einmal. Talent: bis {2} Jahre und in zwei Saisons mindestens {3} % der Stammspieler. Überzählig: weder Stamm, Ersatz noch Talent. Stärke = HO-Positionsstärke, in zwei Saisons mit Training und Altersabbau wie in der Spielerentwicklung.": [
-   "Calculated from {0}. Target per area: places plus one backup per place, two in goal. A backup reaches at least {1} % of the weakest starter today, each player only once. Talent: up to {2} years and at least {3} % of the starters in two seasons. Surplus: neither starter, backup nor talent. Strength = HO position rating, in two seasons with training and ageing as in player development.",
-   "Calculado según {0}. Objetivo por línea: puestos más un suplente por puesto, dos en la portería. Suplente es quien alcanza hoy al menos el {1} % del titular más débil, cada uno solo una vez. Talento: hasta {2} años y al menos el {3} % de los titulares en dos temporadas. Sobrante: ni titular, ni suplente, ni talento. Fuerza = valoración de posición de HO, en dos temporadas con entrenamiento y declive por edad como en el desarrollo.",
-   "Calcolato in base a {0}. Obiettivo per reparto: posti più una riserva per posto, due in porta. Riserva è chi oggi raggiunge almeno il {1} % del titolare più debole, ognuno una sola volta. Talento: fino a {2} anni e almeno il {3} % dei titolari tra due stagioni. In esubero: né titolare, né riserva, né talento. Forza = valutazione di ruolo di HO, tra due stagioni con allenamento e calo d'età come nello sviluppo.",
-   "Obliczono wg {0}. Cel na formację: miejsca plus rezerwowy na każde, w bramce dwóch. Rezerwowy osiąga dziś co najmniej {1} % najsłabszego podstawowego, każdy tylko raz. Talent: do {2} lat i za dwa sezony co najmniej {3} % podstawowych. Zbędny: ani podstawowy, ani rezerwowy, ani talent. Siła = ocena pozycji HO, za dwa sezony z treningiem i spadkiem wieku jak w rozwoju zawodników."
+  "Berechnet nach {0}. Soll je Mannschaftsteil: Plätze plus ein Ersatz, denn in Hattrick ermüdet niemand, Ersatz braucht es nur bei Verletzung oder Sperre. Ersatz ist, wer heute mindestens {1} % des schwächsten Stammspielers erreicht, jeder nur einmal. B-Kader: {2} Spieler fürs Freundschaftsspiel (nur in Wochen ohne Pokalspiel), der Ersatz und ein Torwart gehören dazu, die übrigen Plätze bekommen die Spieler mit dem größten Nutzen aus dem aktuellen Training, wie in der Trainingswoche; eigene Zuordnungen und „Nicht trainieren“ von dort gelten auch hier. Talent: bis {3} Jahre und in zwei Saisons mindestens {4} % der Stammspieler. Überzählig: weder Stamm, Ersatz, B-Kader noch Talent. Stärke = HO-Positionsstärke, in zwei Saisons mit Training und Altersabbau wie in der Spielerentwicklung.": [
+   "Calculated from {0}. Target per area: places plus one backup, because nobody tires in Hattrick; backups are only needed for injuries or suspensions. A backup reaches at least {1} % of the weakest starter today, each player only once. B squad: {2} players for the friendly (only in weeks without a cup match); the backups and a keeper belong to it, the remaining places go to the players who gain most from the current training, as in the training week; your own assignments and “Don't train” from there apply here too. Talent: up to {3} years and at least {4} % of the starters in two seasons. Surplus: neither starter, backup, B squad nor talent. Strength = HO position rating, in two seasons with training and ageing as in player development.",
+   "Calculado según {0}. Objetivo por línea: puestos más un suplente, porque en Hattrick nadie se cansa; los suplentes solo hacen falta por lesión o sanción. Suplente es quien alcanza hoy al menos el {1} % del titular más débil, cada uno solo una vez. Plantilla B: {2} jugadores para el amistoso (solo en semanas sin partido de copa); los suplentes y un portero forman parte, los puestos restantes son para los jugadores que más aprovechan el entrenamiento actual, como en la semana de entrenamiento; tus asignaciones y «No entrenar» de allí también valen aquí. Talento: hasta {3} años y al menos el {4} % de los titulares en dos temporadas. Sobrante: ni titular, ni suplente, ni plantilla B, ni talento. Fuerza = valoración de posición de HO, en dos temporadas con entrenamiento y declive por edad como en el desarrollo.",
+   "Calcolato in base a {0}. Obiettivo per reparto: posti più una riserva, perché in Hattrick nessuno si stanca; le riserve servono solo per infortuni o squalifiche. Riserva è chi oggi raggiunge almeno il {1} % del titolare più debole, ognuno una sola volta. Rosa B: {2} giocatori per l'amichevole (solo nelle settimane senza partita di coppa); ne fanno parte le riserve e un portiere, i posti restanti vanno ai giocatori che traggono più beneficio dall'allenamento attuale, come nella settimana di allenamento; le tue assegnazioni e «Non allenare» da lì valgono anche qui. Talento: fino a {3} anni e almeno il {4} % dei titolari tra due stagioni. In esubero: né titolare, né riserva, né rosa B, né talento. Forza = valutazione di ruolo di HO, tra due stagioni con allenamento e calo d'età come nello sviluppo.",
+   "Obliczono wg {0}. Cel na formację: miejsca plus jeden rezerwowy, bo w Hattricku nikt się nie męczy; rezerwowi są potrzebni tylko przy kontuzji lub zawieszeniu. Rezerwowy osiąga dziś co najmniej {1} % najsłabszego podstawowego, każdy tylko raz. Kadra B: {2} zawodników na mecz towarzyski (tylko w tygodniach bez meczu pucharowego); należą do niej rezerwowi i bramkarz, pozostałe miejsca dostają zawodnicy, którzy najwięcej zyskują na obecnym treningu, jak w tygodniu treningowym; twoje przydziały i „Nie trenować” stamtąd obowiązują też tutaj. Talent: do {3} lat i za dwa sezony co najmniej {4} % podstawowych. Zbędny: ani podstawowy, ani rezerwowy, ani kadra B, ani talent. Siła = ocena pozycji HO, za dwa sezony z treningiem i spadkiem wieku jak w rozwoju zawodników."
   ],
   "Berechnet nach {1} (wie die Seite Schwachstellen): „Jetzt“ zeigt genau diese Stammspieler. Später bleiben sie auf ihren Plätzen, bis ein anderer Spieler dort stärker ist und als Nachfolger übernimmt. Der Trend in Prozent vergleicht mit „Jetzt“. Zahl = durchschnittliche Positionsstärke der Stammspieler (HO-Formel), Alter zum jeweiligen Zeitpunkt. Training und Altersabbau wie in der Spielerentwicklung; Form und Erfahrung bleiben gleich.": [
    "Calculated from {1} (like the Weak spots page): “Now” shows exactly these regulars. Later they stay in their places until another player is stronger there and takes over as successor. The percentage trend compares with “Now”. Number = average position strength of the regulars (HO formula), age at the given time. Training and age decline as in Player development; form and experience stay the same.",
@@ -6216,11 +6216,11 @@
    "Carica backup …",
    "Wczytaj kopię …"
   ],
-  "Sie haben weder in Elf und Bank noch als Talent einen Platz. Zusammen {0} €/Woche Gehalt. Teuerste zuerst: {1}.": [
-   "They have no place in the eleven, on the bench or as a talent. Together {0} €/week in wages. Most expensive first: {1}.",
-   "No tienen sitio ni en el once, ni en el banquillo, ni como talento. En total {0} €/semana de sueldo. Primero los más caros: {1}.",
-   "Non hanno posto né in campo, né in panchina, né come talento. In totale {0} €/settimana di stipendio. Prima i più cari: {1}.",
-   "Nie mają miejsca ani w jedenastce, ani na ławce, ani jako talent. Razem {0} €/tydz. pensji. Najdrożsi najpierw: {1}."
+  "Sie haben weder in der Elf, als Ersatz, im B-Kader noch als Talent einen Platz. Zusammen {0} €/Woche Gehalt. Teuerste zuerst: {1}.": [
+   "They have no place in the eleven, as a backup, in the B squad or as a talent. Together {0} €/week in wages. Most expensive first: {1}.",
+   "No tienen sitio ni en el once, ni como suplentes, ni en la plantilla B, ni como talento. En total {0} €/semana de sueldo. Primero los más caros: {1}.",
+   "Non hanno posto né in campo, né come riserva, né nella rosa B, né come talento. In totale {0} €/settimana di stipendio. Prima i più cari: {1}.",
+   "Nie mają miejsca ani w jedenastce, ani jako rezerwowi, ani w kadrze B, ani jako talent. Razem {0} €/tydz. pensji. Najdrożsi najpierw: {1}."
   ],
   "Sieg": [
    "Win",
@@ -7998,11 +7998,11 @@
    "Non ci sono dati su {0}. Per un vero consiglio esegui l'analisi avversario in HO e clicca «Aggiorna».",
    "Brak danych o {0}. Aby dostać prawdziwą rekomendację, sprawdź rywala w HO i kliknij „Odśwież”."
   ],
-  "zu schwach als Ersatz ({0} des schwächsten Stammspielers); {1} Jahre, {2} €/Woche.": [
-   "too weak as a backup ({0} of the weakest starter); {1} years, {2} €/week.",
-   "demasiado débil como suplente ({0} del titular más débil); {1} años, {2} €/semana.",
-   "troppo debole come riserva ({0} del titolare più debole); {1} anni, {2} €/settimana.",
-   "za słaby na rezerwowego ({0} najsłabszego podstawowego); {1} lat, {2} €/tydz."
+  "zu schwach als Ersatz ({0} des schwächsten Stammspielers), B-Kader voll; {1} Jahre, {2} €/Woche.": [
+   "too weak as a backup ({0} of the weakest starter), B squad full; {1} years, {2} €/week.",
+   "demasiado débil como suplente ({0} del titular más débil), plantilla B completa; {1} años, {2} €/semana.",
+   "troppo debole come riserva ({0} del titolare più debole), rosa B al completo; {1} anni, {2} €/settimana.",
+   "za słaby na rezerwowego ({0} najsłabszego podstawowego), kadra B pełna; {1} lat, {2} €/tydz."
   ],
   "zu viele": [
    "too many",
@@ -10235,6 +10235,42 @@
    "Habilidades conocidas (actual / máx.)",
    "Abilità note (attuale / max)",
    "Znane umiejętności (obecnie / maks.)"
+  ],
+  "Von dir in den B-Kader gesetzt.": [
+   "Put in the B squad by you.",
+   "Puesto por ti en la plantilla B.",
+   "Messo da te nella rosa B.",
+   "Przydzielony przez ciebie do kadry B."
+  ],
+  "Torwart fürs Freundschaftsspiel.": [
+   "Keeper for the friendly.",
+   "Portero para el amistoso.",
+   "Portiere per l'amichevole.",
+   "Bramkarz na mecz towarzyski."
+  ],
+  "Spielt im Freundschaftsspiel und bekommt dort „{0}“-Training.": [
+   "Plays in the friendly and gets “{0}” training there.",
+   "Juega el amistoso y recibe allí entrenamiento de «{0}».",
+   "Gioca l'amichevole e lì riceve l'allenamento «{0}».",
+   "Gra w meczu towarzyskim i dostaje tam trening „{0}”."
+  ],
+  "Spielt im Freundschaftsspiel.": [
+   "Plays in the friendly.",
+   "Juega el amistoso.",
+   "Gioca l'amichevole.",
+   "Gra w meczu towarzyskim."
+  ],
+  "steht auf „Nicht trainieren“; {0} Jahre, {1} €/Woche.": [
+   "on “Don't train”; {0} years, {1} €/week.",
+   "en «No entrenar»; {0} años, {1} €/semana.",
+   "in «Non allenare»; {0} anni, {1} €/settimana.",
+   "na liście „Nie trenować”; {0} lat, {1} €/tydz."
+  ],
+  "Füllt die Elf im Freundschaftsspiel auf, ohne Trainingsplatz.": [
+   "Fills up the eleven in the friendly, without a training place.",
+   "Completa el once en el amistoso, sin puesto de entrenamiento.",
+   "Completa l'undici nell'amichevole, senza posto di allenamento.",
+   "Uzupełnia jedenastkę w meczu towarzyskim, bez miejsca treningowego."
   ]
  }
 }
