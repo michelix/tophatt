@@ -184,6 +184,9 @@ export const KEEP_CEILING = 6;
 export const NEW_DAYS = 14;
 const LOW_CAP = 4;
 const KEEPER_POS = 100;
+/** Abzug je Lebensjahr über 15½ */
+const AGE_WEIGHT = 0.6;
+const AGE_BASE = 15.5;
 
 export function assessYouth(players: YouthPlayer[], now: Date, candidates = 3): YouthAssessment[] {
   // Spiele im Tor zählen nicht, wenn Torwart laut Scout nicht zu seinen Stärken gehört (Notbesetzung)
@@ -224,7 +227,8 @@ export function assessYouth(players: YouthPlayer[], now: Date, candidates = 3): 
     // Gesamturteil des Scouts: für 15–16-Jährige ist „schwach“ (4) normal, alles darüber ein gutes Zeichen
     if (p.scoutOverall !== null) score += (p.scoutOverall - 4) * 0.7;
     if (p.specialty > 0) score += 0.3;
-    if (p.age >= 17 && known.length === 0) score -= 0.3;
+    // Alter: Wer älter ist, hat weniger Trainingszeit bis zum Hochstufen (Hattrick-Jahr = 112 Tage)
+    score -= AGE_WEIGHT * Math.max(0, p.age + p.ageDays / 112 - AGE_BASE);
 
     const daysHere = p.arrival ? Math.floor((now.getTime() - p.arrival.getTime()) / 864e5) : null;
     const reasons: string[] = [];
