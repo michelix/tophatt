@@ -191,6 +191,16 @@ Braucht die Spielerhistorie aus HO (TopHatt.bat).
 </details>
 
 <details>
+<summary><b>Jugend</b>: wer verspricht etwas, wer kann gehen?</summary>
+<br>
+
+Alle Jugendspieler mit bekannten Fähigkeiten (aktuell/Maximum, Top 3 laut Scout), Sternen in Jugendspielen und Tagen bis
+zum Hochstufen. Ist die Jugendmannschaft voll und der Scout soll anrufen, schlägt TopHatt vor, wen du entlassen kannst,
+und begründet es. Reine Analyse: HO lädt nur Aufstellungen der A-Mannschaft hoch, entlassen und aufstellen machst du auf
+Hattrick. Alle Jugendspiele, Top 3 und das Scout-Urteil kommen aus HO (TopHatt.bat), sonst nur das letzte Spiel aus der HRF.
+</details>
+
+<details>
 <summary><b>Trainer & Effizienz</b>: lohnt sich ein besserer Trainer?</summary>
 <br>
 

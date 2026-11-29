@@ -191,6 +191,16 @@ is due. A line compares actual level-ups with what the training formula expected
 </details>
 
 <details>
+<summary><b>Youth</b>: who shows promise, who can go?</summary>
+<br>
+
+All youth players with known skills (current/maximum, top 3 according to the scout), stars in youth matches and days
+until promotion. When the youth squad is full and the scout should call, TopHatt suggests whom to release and explains
+why. Analysis only: HO uploads lineups for the senior team only, so releasing and lineups are done on Hattrick. All youth
+matches, top 3 and the scout's verdict come from HO (TopHatt.bat), otherwise only the last match from the HRF.
+</details>
+
+<details>
 <summary><b>Coach & efficiency</b>: is a better coach worth it?</summary>
 <br>
 
