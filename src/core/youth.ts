@@ -7,6 +7,7 @@
 
 import { parseSections } from "./hrf";
 import { loc } from "./locale";
+import { levelName } from "./staff";
 
 export type YouthSkill = "keeper" | "defending" | "playmaking" | "winger" | "passing" | "scoring" | "setPieces";
 
@@ -76,6 +77,8 @@ export interface YouthDbData {
   matches: Map<number, YouthMatch[]>;
   top3: Map<number, Partial<Record<YouthSkill, boolean | null>>>;
   scoutOverall: Map<number, number>;
+  /** Jugendtraining, das der Nutzer in HO je Jugendspiel einträgt (Tabelle YOUTHTRAINING) */
+  training: { matchId: number; primary: number | null; secondary: number | null }[];
 }
 
 const hrfNum = (p: Map<string, string>, k: string): number | null => {
@@ -161,7 +164,12 @@ export function parseYouthDb(raw: Record<string, unknown>): YouthDbData | null {
     // Typ 6 = „Durchschnittliches Fähigkeitsniveau“ (HO CommentType.AVERAGE_SKILL_LEVEL)
     if (n(r.type) === 6 && r.skilllevel !== null) scoutOverall.set(n(r.youthplayer_id), n(r.skilllevel));
   }
-  return { matches, top3, scoutOverall };
+  const training = (Array.isArray(raw.youthTraining) ? (raw.youthTraining as Row[]) : []).map((r) => ({
+    matchId: n(r.matchid),
+    primary: r.training1 === null || r.training1 === undefined ? null : n(r.training1),
+    secondary: r.training2 === null || r.training2 === undefined ? null : n(r.training2),
+  }));
+  return { matches, top3, scoutOverall, training };
 }
 
 // --- Einschätzung -------------------------------------------------------------------
@@ -202,6 +210,27 @@ const AGE_BASE = 15.5;
 export interface YouthTraining {
   primary: YouthSkill | null;
   secondary: YouthSkill | null;
+}
+
+/** HO-Trainingsart (core.constants.TrainingType) → Fähigkeit, die sie im Jugendtraining hebt */
+const TRAINING_SKILL: Record<number, YouthSkill> = {
+  2: "setPieces", 3: "defending", 4: "scoring", 5: "winger", 6: "scoring", 7: "passing", 8: "playmaking", 9: "keeper", 10: "passing", 11: "defending", 12: "winger",
+};
+
+/** Jugendtraining aus HO: das des zuletzt gespielten Jugendspiels, für das eins eingetragen ist */
+export function hoYouthTraining(db: YouthDbData | null): (YouthTraining & { date: Date | null }) | null {
+  if (!db?.training.length) return null;
+  const dates = new Map<number, Date>();
+  for (const list of db.matches.values()) for (const m of list) dates.set(m.matchId, m.date);
+  const withData = db.training.filter((t) => t.primary !== null || t.secondary !== null);
+  if (!withData.length) return null;
+  const time = (t: { matchId: number }) => dates.get(t.matchId)?.getTime() ?? 0;
+  const last = [...withData].sort((a, z) => time(z) - time(a) || z.matchId - a.matchId)[0];
+  return {
+    primary: last.primary !== null ? (TRAINING_SKILL[last.primary] ?? null) : null,
+    secondary: last.secondary !== null ? (TRAINING_SKILL[last.secondary] ?? null) : null,
+    date: dates.get(last.matchId) ?? null,
+  };
 }
 
 export function assessYouth(players: YouthPlayer[], now: Date, candidates = 3, training: YouthTraining = { primary: null, secondary: null }): YouthAssessment[] {
@@ -264,15 +293,15 @@ export function assessYouth(players: YouthPlayer[], now: Date, candidates = 3, t
     const reasons: string[] = [];
     if (avgStars !== null) reasons.push(`Ø ${fmt(avgStars)} Sterne in ${games.length} ${games.length === 1 ? "Spiel" : "Spielen"}`);
     else if (!p.matches.length) reasons.push("noch kein Jugendspiel");
-    if (ceiling !== null && ceiling >= KEEP_CEILING) reasons.push(`Potenzial mindestens ${ceiling}`);
+    if (ceiling !== null && ceiling >= KEEP_CEILING) reasons.push(`Potenzial mindestens ${levelName(ceiling)}`);
     const skipped = p.matches.filter((m) => m.minutes > 0).length - games.length;
     if (skipped > 0) reasons.push(`${skipped} ${skipped === 1 ? "Spiel" : "Spiele"} im Tor nicht gezählt`);
-    if (cappedLow.length) reasons.push(`Maximum schon erreicht: ${cappedLow.length} ${cappedLow.length === 1 ? "Fähigkeit" : "Fähigkeiten"} bei höchstens 4`);
-    if (topAllLow) reasons.push("beste Fähigkeiten laut Scout höchstens 4");
+    if (cappedLow.length) reasons.push(`Maximum schon erreicht: ${cappedLow.map((k) => `${YOUTH_SKILL_DE[k]} (${levelName(p.skills[k].max!)})`).join(", ")}`);
+    if (topAllLow) reasons.push("beste Fähigkeiten laut Scout höchstens schwach");
     if (fit.length) reasons.push(`passt zum Training: ${fit.map((k) => YOUTH_SKILL_DE[k]).join(", ")}`);
     if (spent.length) reasons.push(`im Training schon ausgereizt: ${spent.map((k) => YOUTH_SKILL_DE[k]).join(", ")}`);
     if (known.length === 0) reasons.push("noch nichts aufgedeckt");
-    if (p.scoutOverall !== null) reasons.push(`Scout: Gesamtniveau ${p.scoutOverall}`);
+    if (p.scoutOverall !== null) reasons.push(`Scout: Gesamtniveau ${levelName(p.scoutOverall)}`);
     if (p.age >= 17) reasons.push(`schon ${p.age} Jahre`);
 
     let verdict: YouthVerdict = "neutral";

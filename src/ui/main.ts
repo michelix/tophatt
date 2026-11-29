@@ -30,7 +30,7 @@ import { renderFinance } from "./finance-view";
 import { initTrainerPage, renderTrainerPage } from "./trainer";
 import { renderProgress } from "./progress-view";
 import { renderYouth } from "./youth-view";
-import { parseYouth } from "../core/youth";
+import { hoYouthTraining, parseYouth } from "../core/youth";
 import { seasonProgress } from "../core/progress";
 import { type PlannedMove, currentBackups, initOrdersPage, loadOrders, ordersBlocking, ordersSummary, plannedMoves, renderOrdersPage, setSubMode, staleOrders, withOrders } from "./orders-view";
 import { teamPlayers } from "../core/hodata";
@@ -594,7 +594,7 @@ function renderYouthPage() {
   const hrfDate = new Date(hrf.team.hrfDate.replace(" ", "T"));
   const now = isNaN(hrfDate.getTime()) ? new Date() : hrfDate;
   const youth = state.ho?.youth ?? null;
-  renderYouth($("#youthOut"), parseYouth(hrf.raw, youth), !!youth, now);
+  renderYouth($("#youthOut"), parseYouth(hrf.raw, youth), !!youth, now, hoYouthTraining(youth));
 }
 
 function renderDataChip() {

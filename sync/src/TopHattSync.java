@@ -60,6 +60,7 @@ public class TopHattSync {
             + "WHERE YOUTHMATCHID IS NOT NULL AND RATING IS NOT NULL ORDER BY ID, YOUTHMATCHDATE");
         section(w, c, "youthTop3", "SELECT ID,KEEPERTOP3,DEFENDERTOP3,PLAYMAKERTOP3,WINGERTOP3,PASSINGTOP3,SCORERTOP3,SETPIECESTOP3 FROM YOUTHPLAYER "
             + "WHERE HRF_ID=(SELECT MAX(HRF_ID) FROM YOUTHPLAYER)");
+        section(w, c, "youthTraining", "SELECT MATCHID,MATCHTYP,TRAINING1,TRAINING2 FROM YOUTHTRAINING");
         section(w, c, "youthScout", "SELECT YOUTHPLAYER_ID,TYPE,SKILLTYPE,SKILLLEVEL FROM YOUTHSCOUTCOMMENT");
         avatars(w, dbDir.toAbsolutePath().getParent().resolve("img").resolve("playersAvatar"));
         w.write("\n}\n");

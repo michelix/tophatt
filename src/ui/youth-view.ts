@@ -41,8 +41,10 @@ const VERDICT: Record<YouthAssessment["verdict"], [string, string]> = {
   neutral: ["", "Unauffällig"],
 };
 
-export function renderYouth(el: HTMLElement, players: YouthPlayer[], hasDb: boolean, now: Date) {
-  const training = loadTraining();
+export function renderYouth(el: HTMLElement, players: YouthPlayer[], hasDb: boolean, now: Date, hoTraining: (YouthTraining & { date: Date | null }) | null = null) {
+  // In HO eingetragenes Training gilt; sonst die Auswahl auf dieser Seite
+  const fromHo = !!hoTraining && !!(hoTraining.primary || hoTraining.secondary);
+  const training: YouthTraining = fromHo ? { primary: hoTraining!.primary, secondary: hoTraining!.secondary } : loadTraining();
   const list = assessYouth(players, now, 3, training);
   if (!list.length) {
     el.innerHTML = `<p class="sub">In der HRF-Datei stehen keine Jugendspieler. Hat der Verein eine Jugendakademie? In HO „Daten herunterladen“ und die neue HRF-Datei laden.</p>`;
@@ -91,15 +93,21 @@ export function renderYouth(el: HTMLElement, players: YouthPlayer[], hasDb: bool
   el.innerHTML = `<p class="sub">Stand der HRF-Datei${hasDb ? " und aller Jugendspiele aus HO" : ", nur das letzte Jugendspiel (für alle Spiele TopHatt.bat starten)"} · ${day(now)}</p>
     ${kpis}
     <div class="controls yo-train">
-      <label>Jugendtraining: Haupttraining${trainingSelect("primary", training.primary)}</label>
-      <label>Nebentraining${trainingSelect("secondary", training.secondary)}</label>
-      <span class="sub">${training.primary || training.secondary ? "Wer seine Stärken im Training hat, bekommt einen Bonus." : "Wähle das Training deiner Jugend, dann zählt es mit."}</span>
+      <label>Jugendtraining: Haupttraining${trainingSelect("primary", training.primary, fromHo)}</label>
+      <label>Nebentraining${trainingSelect("secondary", training.secondary, fromHo)}</label>
+      <span class="sub">${
+        fromHo
+          ? `<span>Aus HO</span>${hoTraining!.date ? ` (${day(hoTraining!.date)})` : ""} · <span>ändern im HO-Jugendmodul, Reiter Training.</span> <span>Wer seine Stärken im Training hat, bekommt einen Bonus.</span>`
+          : training.primary || training.secondary
+            ? "Wer seine Stärken im Training hat, bekommt einen Bonus."
+            : "Wähle das Training deiner Jugend oder trage es in HO im Jugendmodul ein, dann zählt es mit."
+      }</span>
     </div>
     ${reco}
     <h3 class="pg-h">Alle Jugendspieler <span class="sub">Entlass-Kandidaten zuerst</span></h3>
-    <div class="scroll"><table class="nowrap pg-table yo-table"><thead><tr><th class="num">#</th><th>Spieler</th><th class="num">Alter</th><th>Hochstufen</th><th class="num">Ø Sterne (Spiele)</th><th>Letztes Spiel</th><th>Bekannte Fähigkeiten (aktuell/max.)</th><th>Einschätzung</th><th>Warum</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="scroll"><table class="nowrap pg-table yo-table"><thead><tr><th class="num">#</th><th>Spieler</th><th class="num">Alter</th><th>Hochstufen</th><th class="num">Ø Sterne (Spiele)</th><th>Letztes Spiel</th><th>Bekannte Fähigkeiten (aktuell / max.)</th><th>Einschätzung</th><th>Warum</th></tr></thead><tbody>${rows}</tbody></table></div>
     <details><summary>So entsteht die Einschätzung</summary>
-      <p class="sub">Grundlage sind die Sterne in Jugendspielen (nach Minuten gewichtet und bei wenigen Spielen zum Mannschaftsschnitt hin gezogen) und das höchste bekannte Potenzial. Ein Potenzial ab ${KEEP_CEILING} (${esc(levelName(KEEP_CEILING))}) heißt „Behalten“. Abzüge gibt es, wenn eine Fähigkeit ihr Maximum schon bei höchstens 4 (${esc(levelName(4))}) erreicht hat. Das Alter zieht ab: Je älter ein Spieler ist, desto weniger Zeit bleibt ihm zum Trainieren, bevor er hochgestuft werden muss. Das Gesamturteil des Scouts und eine Spezialität zählen positiv, ebenso Stärken in den gewählten Trainingsfähigkeiten (Haupttraining voll, Nebentraining halb). Ist eine trainierte Fähigkeit schon bei höchstens 4 ausgereizt, gibt es einen Abzug. Spiele im Tor zählen nicht, wenn Torwart laut Scout nicht zu seinen Stärken gehört. Wer weniger als ${NEW_DAYS} Tage da ist, wird nicht vorgeschlagen.</p>
+      <p class="sub">Grundlage sind die Sterne in Jugendspielen (nach Minuten gewichtet und bei wenigen Spielen zum Mannschaftsschnitt hin gezogen) und das höchste bekannte Potenzial. Ein Potenzial ab ${KEEP_CEILING} (${esc(levelName(KEEP_CEILING))}) heißt „Behalten“. Abzüge gibt es, wenn eine Fähigkeit ihr Maximum schon bei höchstens 4 (${esc(levelName(4))}) erreicht hat. Das Alter zieht ab: Je älter ein Spieler ist, desto weniger Zeit bleibt ihm zum Trainieren, bevor er hochgestuft werden muss. Das Gesamturteil des Scouts und eine Spezialität zählen positiv, ebenso Stärken in den trainierten Fähigkeiten (Haupttraining voll, Nebentraining halb). Ist eine trainierte Fähigkeit schon bei höchstens 4 ausgereizt, gibt es einen Abzug. Spiele im Tor zählen nicht, wenn Torwart laut Scout nicht zu seinen Stärken gehört. Wer weniger als ${NEW_DAYS} Tage da ist, wird nicht vorgeschlagen.</p>
       <p class="sub">★ = laut Scout eine der drei besten Fähigkeiten. ✓ = Maximum erreicht. Die Sterne hängen auch von der Position ab. Bei wenigen Spielen ist die Einschätzung unsicher. Entlassen ist endgültig, entscheide also selbst auf Hattrick.</p>
     </details>`;
   el.querySelectorAll<HTMLSelectElement>("[data-yotrain]").forEach((sel) =>
@@ -107,14 +115,14 @@ export function renderYouth(el: HTMLElement, players: YouthPlayer[], hasDb: bool
       const t = loadTraining();
       t[sel.dataset.yotrain as keyof YouthTraining] = (sel.value || null) as YouthSkill | null;
       saveTraining(t);
-      renderYouth(el, players, hasDb, now);
+      renderYouth(el, players, hasDb, now, hoTraining);
     }),
   );
 }
 
-function trainingSelect(slot: keyof YouthTraining, value: YouthSkill | null): string {
+function trainingSelect(slot: keyof YouthTraining, value: YouthSkill | null, locked: boolean): string {
   const opts = YOUTH_SKILLS.map((k) => `<option value="${k}"${k === value ? " selected" : ""}>${esc(YOUTH_SKILL_DE[k])}</option>`).join("");
-  return `<select data-yotrain="${slot}"><option value="">– keins –</option>${opts}</select>`;
+  return `<select data-yotrain="${slot}"${locked ? " disabled" : ""}><option value="">– keins –</option>${opts}</select>`;
 }
 
 /** Jeder Grund in eigenem Element, damit die Übersetzung ihn einzeln findet */
@@ -131,9 +139,12 @@ function skills(a: YouthAssessment): string {
     return s.value !== null || s.max !== null || s.top3 === true;
   }).map((k) => {
     const s = a.player.skills[k];
-    const txt = `<span>${esc(DEV_SKILL_DE[k])}</span> ${s.value ?? "?"}/${s.max ?? "?"}${s.maxReached ? " ✓" : ""}${s.top3 ? " ★" : ""}`;
+    const lvl = (v: number | null) => (v === null ? "?" : `<span>${esc(levelName(v))}</span>`);
+    // Maximum erreicht: nur eine Stufe zeigen ("Spielaufbau erbärmlich ✓")
+    const levels = s.maxReached && s.max !== null && (s.value === null || s.value === s.max) ? lvl(s.max) : `${lvl(s.value)} / ${lvl(s.max)}`;
+    const txt = `<span>${esc(DEV_SKILL_DE[k])}</span> ${levels}${s.maxReached ? " ✓" : ""}${s.top3 ? " ★" : ""}`;
     const cls = s.max !== null && s.max >= KEEP_CEILING ? " good" : s.maxReached && (s.max ?? 0) <= 4 ? " low" : "";
-    return `<span class="chip yo-sk${cls}" title="${esc(`${s.value === null ? "?" : levelName(s.value)} / ${s.max === null ? "?" : levelName(s.max)}`)}">${txt}</span>`;
+    return `<span class="chip yo-sk${cls}" title="${esc(`${s.value ?? "?"} / ${s.max ?? "?"}`)}">${txt}</span>`;
   });
   return parts.join(" ") || `<span class="sub">noch nichts aufgedeckt</span>`;
 }

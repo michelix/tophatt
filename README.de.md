@@ -198,6 +198,7 @@ Alle Jugendspieler mit bekannten Fähigkeiten (aktuell/Maximum, Top 3 laut Scout
 zum Hochstufen. Ist die Jugendmannschaft voll und der Scout soll anrufen, schlägt TopHatt vor, wen du entlassen kannst,
 und begründet es. Reine Analyse: HO lädt nur Aufstellungen der A-Mannschaft hoch, entlassen und aufstellen machst du auf
 Hattrick. Alle Jugendspiele, Top 3 und das Scout-Urteil kommen aus HO (TopHatt.bat), sonst nur das letzte Spiel aus der HRF.
+Das Jugendtraining trägst du in HO im Jugendmodul (Reiter Training) ein, dann übernimmt TopHatt es; sonst wählst du es auf der Seite.
 </details>
 
 <details>
