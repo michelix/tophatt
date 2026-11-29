@@ -9935,6 +9935,258 @@
    "S{0}: {1} real, {2} esperado",
    "S{0}: {1} effettivo, {2} previsto",
    "T{0}: {1} faktyczne, {2} oczekiwane"
+  ],
+  "Wer verspricht etwas, wer kann gehen, wenn der Scout einen Platz braucht?": [
+   "Who shows promise, who can go when the scout needs a spot?",
+   "¿Quién promete, quién puede irse si el ojeador necesita una plaza?",
+   "Chi promette bene, chi può andare se l'osservatore ha bisogno di un posto?",
+   "Kto rokuje, kto może odejść, gdy skaut potrzebuje miejsca?"
+  ],
+  "Stand der HRF-Datei und aller Jugendspiele aus HO": [
+   "As of the HRF file and all youth matches from HO",
+   "Estado del archivo HRF y de todos los partidos juveniles de HO",
+   "Stato del file HRF e di tutte le partite giovanili da HO",
+   "Stan pliku HRF i wszystkich meczów juniorów z HO"
+  ],
+  "Stand der HRF-Datei, nur das letzte Jugendspiel (für alle Spiele TopHatt.bat starten)": [
+   "As of the HRF file, last youth match only (start TopHatt.bat for all matches)",
+   "Estado del archivo HRF, solo el último partido juvenil (inicia TopHatt.bat para todos)",
+   "Stato del file HRF, solo l'ultima partita giovanile (avvia TopHatt.bat per tutte)",
+   "Stan pliku HRF, tylko ostatni mecz juniorów (uruchom TopHatt.bat, aby mieć wszystkie)"
+  ],
+  "Plätze belegt": [
+   "Places taken",
+   "Plazas ocupadas",
+   "Posti occupati",
+   "Zajęte miejsca"
+  ],
+  "voll: für den Scout muss einer gehen": [
+   "full: one has to go for the scout",
+   "lleno: uno tiene que irse para el ojeador",
+   "pieno: uno deve andarsene per l'osservatore",
+   "pełno: ktoś musi odejść dla skauta"
+  ],
+  "Platz für den Scout frei": [
+   "Room for the scout",
+   "Hay plaza para el ojeador",
+   "C'è posto per l'osservatore",
+   "Jest miejsce dla skauta"
+  ],
+  "Zuerst entlassen": [
+   "Release first",
+   "Despedir primero",
+   "Licenziare per primo",
+   "Zwolnij najpierw"
+  ],
+  "kein Kandidat": [
+   "no candidate",
+   "ningún candidato",
+   "nessun candidato",
+   "brak kandydata"
+  ],
+  "Talente": [
+   "Talents",
+   "Talentos",
+   "Talenti",
+   "Talenty"
+  ],
+  "noch keins erkennbar": [
+   "none visible yet",
+   "ninguno visible aún",
+   "nessuno visibile ancora",
+   "jeszcze nie widać"
+  ],
+  "Als Nächster hochstufbar": [
+   "Next to promote",
+   "Próximo en ascender",
+   "Prossimo da promuovere",
+   "Następny do awansu"
+  ],
+  "in {0} Tagen": [
+   "in {0} days",
+   "en {0} días",
+   "tra {0} giorni",
+   "za {0} dni"
+  ],
+  "in 1 Tag": [
+   "in 1 day",
+   "en 1 día",
+   "tra 1 giorno",
+   "za 1 dzień"
+  ],
+  "jetzt möglich": [
+   "possible now",
+   "posible ya",
+   "possibile ora",
+   "możliwe teraz"
+  ],
+  "Für den Scout Platz machen: {0} entlassen": [
+   "Make room for the scout: release {0}",
+   "Haz sitio para el ojeador: despide a {0}",
+   "Fai posto all'osservatore: licenzia {0}",
+   "Zrób miejsce dla skauta: zwolnij {0}"
+  ],
+  "Wenn du Platz brauchst: {0} entlassen": [
+   "If you need room: release {0}",
+   "Si necesitas sitio: despide a {0}",
+   "Se ti serve posto: licenzia {0}",
+   "Jeśli potrzebujesz miejsca: zwolnij {0}"
+  ],
+  "Danach: {0}.": [
+   "Then: {0}.",
+   "Después: {0}.",
+   "Poi: {0}.",
+   "Następnie: {0}."
+  ],
+  "Alle Jugendspieler": [
+   "All youth players",
+   "Todos los juveniles",
+   "Tutti i giovani",
+   "Wszyscy juniorzy"
+  ],
+  "Entlass-Kandidaten zuerst": [
+   "Release candidates first",
+   "Candidatos a despido primero",
+   "Candidati al licenziamento per primi",
+   "Kandydaci do zwolnienia najpierw"
+  ],
+  "Hochstufen": [
+   "Promotion",
+   "Ascenso",
+   "Promozione",
+   "Awans"
+  ],
+  "Ø Sterne (Spiele)": [
+   "Avg stars (matches)",
+   "Ø estrellas (partidos)",
+   "Ø stelle (partite)",
+   "Śr. gwiazdki (mecze)"
+  ],
+  "Bekannte Fähigkeiten (aktuell/max.)": [
+   "Known skills (current/max.)",
+   "Habilidades conocidas (actual/máx.)",
+   "Abilità note (attuale/max)",
+   "Znane umiejętności (obecnie/maks.)"
+  ],
+  "Einschätzung": [
+   "Assessment",
+   "Valoración",
+   "Valutazione",
+   "Ocena"
+  ],
+  "Entlass-Kandidat": [
+   "Release candidate",
+   "Candidato a despido",
+   "Candidato al licenziamento",
+   "Kandydat do zwolnienia"
+  ],
+  "Neu, abwarten": [
+   "New, wait",
+   "Nuevo, esperar",
+   "Nuovo, aspetta",
+   "Nowy, poczekaj"
+  ],
+  "Unauffällig": [
+   "Unremarkable",
+   "Sin destacar",
+   "Nella media",
+   "Przeciętny"
+  ],
+  "Ø {0} Sterne in {1} Spielen": [
+   "avg {0} stars in {1} matches",
+   "Ø {0} estrellas en {1} partidos",
+   "Ø {0} stelle in {1} partite",
+   "śr. {0} gwiazdki w {1} meczach"
+  ],
+  "Ø {0} Sterne in 1 Spiel": [
+   "avg {0} stars in 1 match",
+   "Ø {0} estrellas en 1 partido",
+   "Ø {0} stelle in 1 partita",
+   "śr. {0} gwiazdki w 1 meczu"
+  ],
+  "noch kein Jugendspiel": [
+   "no youth match yet",
+   "aún sin partido juvenil",
+   "ancora nessuna partita giovanile",
+   "jeszcze bez meczu juniorów"
+  ],
+  "noch nichts aufgedeckt": [
+   "nothing revealed yet",
+   "aún nada revelado",
+   "ancora nulla rivelato",
+   "jeszcze nic nie odkryto"
+  ],
+  "Potenzial mindestens {0}": [
+   "potential at least {0}",
+   "potencial al menos {0}",
+   "potenziale almeno {0}",
+   "potencjał co najmniej {0}"
+  ],
+  "{0} Spiele im Tor nicht gezählt": [
+   "{0} matches in goal not counted",
+   "{0} partidos en la portería no contados",
+   "{0} partite in porta non contate",
+   "{0} meczów w bramce nie liczono"
+  ],
+  "1 Spiel im Tor nicht gezählt": [
+   "1 match in goal not counted",
+   "1 partido en la portería no contado",
+   "1 partita in porta non contata",
+   "1 mecz w bramce nie liczony"
+  ],
+  "Maximum schon erreicht: {0} Fähigkeiten bei höchstens 4": [
+   "maximum already reached: {0} skills at 4 or below",
+   "máximo ya alcanzado: {0} habilidades en 4 o menos",
+   "massimo già raggiunto: {0} abilità a 4 o meno",
+   "maksimum już osiągnięte: {0} umiejętności na poziomie 4 lub niżej"
+  ],
+  "Maximum schon erreicht: 1 Fähigkeit bei höchstens 4": [
+   "maximum already reached: 1 skill at 4 or below",
+   "máximo ya alcanzado: 1 habilidad en 4 o menos",
+   "massimo già raggiunto: 1 abilità a 4 o meno",
+   "maksimum już osiągnięte: 1 umiejętność na poziomie 4 lub niżej"
+  ],
+  "beste Fähigkeiten laut Scout höchstens 4": [
+   "best skills per scout at most 4",
+   "mejores habilidades según el ojeador como mucho 4",
+   "abilità migliori secondo l'osservatore al massimo 4",
+   "najlepsze umiejętności według skauta najwyżej 4"
+  ],
+  "Scout: Gesamtniveau {0}": [
+   "Scout: overall level {0}",
+   "Ojeador: nivel general {0}",
+   "Osservatore: livello complessivo {0}",
+   "Skaut: poziom ogólny {0}"
+  ],
+  "schon {0} Jahre": [
+   "already {0} years",
+   "ya {0} años",
+   "già {0} anni",
+   "już {0} lat"
+  ],
+  "So entsteht die Einschätzung": [
+   "How the assessment works",
+   "Cómo se calcula la valoración",
+   "Come nasce la valutazione",
+   "Jak powstaje ocena"
+  ],
+  "Grundlage sind die Sterne in Jugendspielen (nach Minuten gewichtet und bei wenigen Spielen zum Mannschaftsschnitt hin gezogen) und das höchste bekannte Potenzial. Ein Potenzial ab {0} ({1}) heißt „Behalten“. Abzüge gibt es, wenn eine Fähigkeit ihr Maximum schon bei höchstens 4 ({2}) erreicht hat oder ein 17-Jähriger noch nichts aufgedeckt hat. Das Gesamturteil des Scouts und eine Spezialität zählen positiv. Spiele im Tor zählen nicht, wenn Torwart laut Scout nicht zu seinen Stärken gehört. Wer weniger als {3} Tage da ist, wird nicht vorgeschlagen.": [
+   "It is based on the stars in youth matches (weighted by minutes and pulled towards the team average when there are few matches) and the highest known potential. A potential of {0} ({1}) or more means “Keep”. Points are deducted when a skill has already reached its maximum at 4 ({2}) or below, or when a 17-year-old has revealed nothing yet. The scout's overall verdict and a specialty count in his favour. Matches in goal do not count if, according to the scout, goalkeeping is not one of his strengths. Players who arrived less than {3} days ago are not suggested.",
+   "Se basa en las estrellas de los partidos juveniles (ponderadas por minutos y acercadas a la media del equipo cuando hay pocos partidos) y en el mayor potencial conocido. Un potencial de {0} ({1}) o más significa «Mantener». Se resta cuando una habilidad ya alcanzó su máximo en 4 ({2}) o menos, o cuando un jugador de 17 años aún no ha revelado nada. La valoración general del ojeador y una especialidad suman. Los partidos en la portería no cuentan si, según el ojeador, la portería no es uno de sus puntos fuertes. Quien lleva menos de {3} días no se propone.",
+   "Si basa sulle stelle nelle partite giovanili (pesate per minuti e avvicinate alla media della squadra quando le partite sono poche) e sul potenziale più alto conosciuto. Un potenziale da {0} ({1}) in su significa «Mantieni». Ci sono penalità quando un'abilità ha già raggiunto il massimo a 4 ({2}) o meno, o quando un diciassettenne non ha ancora rivelato nulla. Il giudizio complessivo dell'osservatore e una specialità contano a favore. Le partite in porta non contano se, secondo l'osservatore, la porta non è tra i suoi punti forti. Chi è arrivato da meno di {3} giorni non viene proposto.",
+   "Podstawą są gwiazdki w meczach juniorów (ważone minutami i przy małej liczbie meczów przyciągane do średniej drużyny) oraz najwyższy znany potencjał. Potencjał od {0} ({1}) oznacza „Zachowaj”. Punkty odejmuje się, gdy umiejętność osiągnęła już maksimum na poziomie 4 ({2}) lub niżej albo gdy 17-latek nie odkrył jeszcze niczego. Ogólna ocena skauta i specjalność liczą się na plus. Mecze w bramce się nie liczą, jeśli według skauta bramka nie jest jego mocną stroną. Kto jest krócej niż {3} dni, nie jest proponowany."
+  ],
+  "★ = laut Scout eine der drei besten Fähigkeiten. ✓ = Maximum erreicht. Die Sterne hängen auch von der Position ab. Bei wenigen Spielen ist die Einschätzung unsicher. Entlassen ist endgültig, entscheide also selbst auf Hattrick.": [
+   "★ = one of the three best skills according to the scout. ✓ = maximum reached. Stars also depend on the position. With few matches the assessment is uncertain. Releasing is final, so make the decision yourself on Hattrick.",
+   "★ = una de las tres mejores habilidades según el ojeador. ✓ = máximo alcanzado. Las estrellas también dependen de la posición. Con pocos partidos la valoración es incierta. Despedir es definitivo, así que decide tú en Hattrick.",
+   "★ = una delle tre abilità migliori secondo l'osservatore. ✓ = massimo raggiunto. Le stelle dipendono anche dalla posizione. Con poche partite la valutazione è incerta. Il licenziamento è definitivo, quindi decidi tu su Hattrick.",
+   "★ = jedna z trzech najlepszych umiejętności według skauta. ✓ = maksimum osiągnięte. Gwiazdki zależą też od pozycji. Przy małej liczbie meczów ocena jest niepewna. Zwolnienie jest ostateczne, więc zdecyduj sam na Hattricku."
+  ],
+  "In der HRF-Datei stehen keine Jugendspieler. Hat der Verein eine Jugendakademie? In HO „Daten herunterladen“ und die neue HRF-Datei laden.": [
+   "The HRF file contains no youth players. Does the club have a youth academy? In HO run “Download data” and load the new HRF file.",
+   "El archivo HRF no contiene juveniles. ¿Tiene el club cantera? En HO, «Descargar datos» y carga el nuevo archivo HRF.",
+   "Il file HRF non contiene giovani. Il club ha un settore giovanile? In HO «Scarica dati» e carica il nuovo file HRF.",
+   "Plik HRF nie zawiera juniorów. Czy klub ma szkółkę? W HO „Pobierz dane” i wczytaj nowy plik HRF."
   ]
  }
 }

@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { assessYouth, parseYouth, parseYouthDb } from "../src/core/youth";
+
+/** Jugendspieler-Abschnitt wie in HOs HRF; Fähigkeiten als [Wert, Max, Max erreicht] */
+function yp(id: number, first: string, last: string, o: { age?: number; days?: number; promo?: number; arrival?: string; rating?: number; pos?: number; skills?: Record<string, [string, string, boolean]> } = {}) {
+  const lines = [
+    `[youthplayer${id}]`,
+    `FirstName=${first}`,
+    "NickName=",
+    `LastName=${last}`,
+    `Age=${o.age ?? 16}`,
+    `AgeDays=${o.days ?? 10}`,
+    `ArrivalDate=${o.arrival ?? "2026-10-25 21:47:00"}`,
+    `CanBePromotedIn=${o.promo ?? 80}`,
+    "Specialty=0",
+    "InjuryLevel=-1",
+  ];
+  for (const k of ["Keeper", "Defender", "Playmaker", "Winger", "Passing", "Scorer", "SetPieces"]) {
+    const [v, m, r] = o.skills?.[k] ?? ["", "", false];
+    lines.push(`${k}Skill=${v}`, `${k}SkillIsMaxReached=${r ? "True" : "False"}`, `${k}SkillMax=${m}`);
+  }
+  if (o.rating !== undefined) lines.push(`YouthMatchID=${id}9`, "YouthMatchDate=2026-11-22 20:00:00", `PositionCode=${o.pos ?? 108}`, "PlayedMinutes=90", `Rating=${o.rating}`);
+  return lines.join("\n");
+}
+
+const hrf = [
+  "[basics]\nTeamID=1",
+  yp(1, "Achim", "Schwach", { rating: 1.5 }),
+  yp(2, "Luis", "Talent", { rating: 4.5, skills: { Defender: ["", "7", false] } }),
+  yp(3, "Hergen", "Gedeckelt", { rating: 2.5, skills: { Playmaker: ["2", "2", true], Defender: ["4", "4", true] } }),
+  yp(4, "Manuel", "Neu", { arrival: "2026-11-25 10:00:00" }),
+  yp(5, "Otto", "Mittel", { rating: 3 }),
+  yp(6, "Wulf", "Torwart", { rating: 1, pos: 100, skills: { Passing: ["5", "", false] } }),
+].join("\n");
+
+describe("Jugend", () => {
+  it("liest Jugendspieler mit bekannten und unbekannten Fähigkeiten aus der HRF", () => {
+    const list = parseYouth(hrf);
+    expect(list).toHaveLength(6);
+    const t = list.find((p) => p.id === 2)!;
+    expect(t.name).toBe("Luis Talent");
+    expect(t.skills.defending).toEqual({ value: null, max: 7, maxReached: false, top3: null });
+    expect(t.skills.keeper.value).toBeNull();
+    expect(t.matches).toHaveLength(1);
+    expect(t.matches[0].rating).toBe(4.5);
+    expect(list.find((p) => p.id === 3)!.skills.playmaking).toEqual({ value: 2, max: 2, maxReached: true, top3: null });
+  });
+
+  it("schlägt den schwächsten zum Entlassen vor, schützt Talente und Neue", () => {
+    const db = parseYouthDb({
+      youthMatches: [
+        { id: 1, youthmatchid: 11, youthmatchdate: "2026-11-08 20:00:00", positioncode: 107, playedminutes: 90, rating: 1.5 },
+        { id: 1, youthmatchid: 12, youthmatchdate: "2026-11-15 20:00:00", positioncode: 104, playedminutes: 90, rating: 1 },
+      ],
+      youthTop3: [{ id: 6, keepertop3: false, passingtop3: true }],
+      youthScout: [{ youthplayer_id: 6, type: 6, skilllevel: 5 }],
+    })!;
+    const a = assessYouth(parseYouth(hrf, db), new Date("2026-11-29T09:00:00"), 2);
+    expect(a[0].player.id).toBe(1);
+    expect(a[0].releaseRank).toBe(1);
+    expect(a[0].games).toBe(3);
+    const by = (id: number) => a.find((x) => x.player.id === id)!;
+    expect(by(2).verdict).toBe("keep");
+    expect(by(4).verdict).toBe("new");
+    expect(by(3).cappedLow).toEqual(["defending", "playmaking"]);
+    expect(by(3).verdict).toBe("release");
+    // Spiel im Tor zählt nicht, Passspiel 5 ohne bekanntes Maximum heißt mindestens 6
+    expect(by(6).games).toBe(0);
+    expect(by(6).ceiling).toBe(6);
+    expect(by(6).verdict).toBe("keep");
+    expect(by(5).verdict).toBe("neutral");
+  });
+
+  it("kommt ohne HO-Daten aus (ältere tophatt-data.json)", () => {
+    expect(parseYouthDb({ matches: [] })).toBeNull();
+    const a = assessYouth(parseYouth(hrf, null), new Date("2026-11-29T09:00:00"));
+    expect(a.filter((x) => x.verdict === "release")).toHaveLength(3);
+  });
+});

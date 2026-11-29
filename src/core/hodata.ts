@@ -5,6 +5,7 @@
 
 import { type MatchRating, parseMatchRatings } from "./opponent";
 import type { Player, SubSkill } from "./model";
+import { parseYouthDb, type YouthDbData } from "./youth";
 
 export interface HoMatch {
   id: number;
@@ -97,6 +98,8 @@ export interface HoData {
   avatars: Map<number, string>;
   /** Transfers des eigenen Vereins aus HOs Tabelle TRANSFER, neueste zuerst; null = ältere tophatt-data.json ohne Transfers */
   transfers: HoTransfer[] | null;
+  /** Jugend: Spielbewertungen, Top-3-Fähigkeiten, Scout-Urteil; null = ältere tophatt-data.json */
+  youth: YouthDbData | null;
 }
 
 export interface HoTransfer {
@@ -254,6 +257,7 @@ export function parseHoData(json: string): HoData {
           }))
           .sort((a, z) => z.date.getTime() - a.date.getTime())
       : null,
+    youth: parseYouthDb(raw),
   };
 }
 

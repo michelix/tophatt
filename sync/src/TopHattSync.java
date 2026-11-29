@@ -55,6 +55,12 @@ public class TopHattSync {
         section(w, c, "futureTraining", "SELECT * FROM FUTURETRAINING ORDER BY TRAINING_DATE");
         // Käufe und Verkäufe des Vereins (HO lädt sie mit „Daten herunterladen“)
         section(w, c, "transfers", "SELECT TRANSFERID,DATE,SEASON,WEEK,PLAYERID,PLAYERNAME,BUYERID,BUYERNAME,SELLERID,SELLERNAME,PRICE,TSI FROM TRANSFER ORDER BY DATE");
+        // Jugend: alle Jugendspiele je Spieler (HO speichert je Download nur das letzte), Top-3 und Scout-Kommentare
+        section(w, c, "youthMatches", "SELECT DISTINCT ID,YOUTHMATCHID,YOUTHMATCHDATE,POSITIONCODE,PLAYEDMINUTES,RATING FROM YOUTHPLAYER "
+            + "WHERE YOUTHMATCHID IS NOT NULL AND RATING IS NOT NULL ORDER BY ID, YOUTHMATCHDATE");
+        section(w, c, "youthTop3", "SELECT ID,KEEPERTOP3,DEFENDERTOP3,PLAYMAKERTOP3,WINGERTOP3,PASSINGTOP3,SCORERTOP3,SETPIECESTOP3 FROM YOUTHPLAYER "
+            + "WHERE HRF_ID=(SELECT MAX(HRF_ID) FROM YOUTHPLAYER)");
+        section(w, c, "youthScout", "SELECT YOUTHPLAYER_ID,TYPE,SKILLTYPE,SKILLLEVEL FROM YOUTHSCOUTCOMMENT");
         avatars(w, dbDir.toAbsolutePath().getParent().resolve("img").resolve("playersAvatar"));
         w.write("\n}\n");
       }

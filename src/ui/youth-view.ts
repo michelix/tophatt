@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright © 2026 michelix
+// Seite „Jugend“: Nachwuchsspieler mit bekannten Fähigkeiten, Sternen und Hochstufung,
+// dazu die Entlass-Kandidaten, wenn ein Platz für den Scout frei werden muss. Rechenlogik in core/youth.ts.
+import { DEV_SKILL_DE } from "../core/development";
+import { loc } from "../core/locale";
+import { levelName } from "../core/staff";
+import { KEEP_CEILING, NEW_DAYS, YOUTH_SKILLS, YOUTH_SQUAD_MAX, type YouthAssessment } from "../core/youth";
+
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const num = (v: number) => v.toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const day = (d: Date) => d.toLocaleDateString(loc(), { day: "2-digit", month: "2-digit" });
+const SPECIALTY_DE = ["", "Ballzauberer", "schnell", "durchsetzungsstark", "unberechenbar", "Kopfballstark", "Balleroberer", "", "Teamplayer"];
+const POS_DE: Record<number, string> = {
+  100: "TW", 101: "RV", 102: "IV", 103: "IV", 104: "IV", 105: "LV", 106: "RF", 107: "ZM", 108: "ZM", 109: "ZM", 110: "LF", 111: "ST", 112: "ST", 113: "ST",
+};
+
+const VERDICT: Record<YouthAssessment["verdict"], [string, string]> = {
+  release: ["critical", "Entlass-Kandidat"],
+  keep: ["good", "Behalten"],
+  new: ["warning", "Neu, abwarten"],
+  neutral: ["", "Unauffällig"],
+};
+
+export function renderYouth(el: HTMLElement, list: YouthAssessment[], hasDb: boolean, now: Date) {
+  if (!list.length) {
+    el.innerHTML = `<p class="sub">In der HRF-Datei stehen keine Jugendspieler. Hat der Verein eine Jugendakademie? In HO „Daten herunterladen“ und die neue HRF-Datei laden.</p>`;
+    return;
+  }
+  const first = list.find((a) => a.releaseRank === 1);
+  const keep = list.filter((a) => a.verdict === "keep");
+  const soon = [...list].sort((a, z) => a.player.promotableIn - z.player.promotableIn)[0];
+  const full = list.length >= YOUTH_SQUAD_MAX;
+
+  const kpis = `<div class="hkpis pg-kpis">
+    <div class="hkpi"><span class="sub">Plätze belegt</span><b>${list.length} von ${YOUTH_SQUAD_MAX}</b><span class="sub">${full ? "voll: für den Scout muss einer gehen" : "Platz für den Scout frei"}</span></div>
+    <div class="hkpi"><span class="sub">Zuerst entlassen</span><b>${first ? esc(first.player.name) : "–"}</b><span class="sub">${first ? esc(first.reasons[0]) : "kein Kandidat"}</span></div>
+    <div class="hkpi"><span class="sub">Talente</span><b>${keep.length}</b><span class="sub">${esc(keep.map((a) => a.player.name.split(" ").pop()).join(", ") || "noch keins erkennbar")}</span></div>
+    <div class="hkpi"><span class="sub">Als Nächster hochstufbar</span><b>${esc(soon.player.name)}</b><span class="sub">${esc(promo(soon.player.promotableIn))}</span></div>
+  </div>`;
+
+  const candidates = list.filter((a) => a.releaseRank > 0);
+  const reco = first
+    ? `<div class="yo-reco"><b>${full ? "Für den Scout Platz machen:" : "Wenn du Platz brauchst:"} ${esc(first.player.name)} entlassen</b>
+      <p class="sub">${esc(first.reasons.join(" · "))}</p>
+      ${candidates.length > 1 ? `<p class="sub">Danach: ${candidates.slice(1).map((a) => esc(a.player.name)).join(", ")}.</p>` : ""}</div>`
+    : "";
+
+  const rows = list
+    .map((a) => {
+      const p = a.player;
+      const [cls, label] = VERDICT[a.verdict];
+      const stars = a.avgStars === null ? "–" : `${num(a.avgStars)} <span class="sub">(${a.games})</span>`;
+      const last = p.matches[0];
+      const lastTxt = last ? `${day(last.date)} <span>${esc(POS_DE[last.position] ?? "")}</span> ${num(last.rating)}★` : "–";
+      return `<tr class="${a.verdict === "release" ? "yo-rel" : ""}">
+        <td class="num">${a.releaseRank || ""}</td>
+        <td><b>${esc(p.name)}</b>${p.specialty > 0 ? ` <span class="tag">${esc(SPECIALTY_DE[p.specialty] ?? "")}</span>` : ""}${p.injury > 0 ? ` <span class="tag">verletzt</span>` : ""}</td>
+        <td class="num">${p.age}.${p.ageDays}</td>
+        <td>${esc(promo(p.promotableIn))}</td>
+        <td class="num">${stars}</td>
+        <td>${lastTxt}</td>
+        <td class="yo-skills">${skills(a)}</td>
+        <td><span class="status ${cls}">${cls ? "<i></i>" : ""}${esc(label)}</span></td>
+        <td class="sub yo-why">${esc(a.reasons.filter((r, i) => !(i === 0 && a.avgStars !== null)).join(" · ") || "–")}</td>
+      </tr>`;
+    })
+    .join("");
+
+  el.innerHTML = `<p class="sub">Stand der HRF-Datei${hasDb ? " und aller Jugendspiele aus HO" : ", nur das letzte Jugendspiel (für alle Spiele TopHatt.bat starten)"} · ${day(now)}</p>
+    ${kpis}
+    ${reco}
+    <h3 class="pg-h">Alle Jugendspieler <span class="sub">Entlass-Kandidaten zuerst</span></h3>
+    <div class="scroll"><table class="nowrap pg-table yo-table"><thead><tr><th class="num">#</th><th>Spieler</th><th class="num">Alter</th><th>Hochstufen</th><th class="num">Ø Sterne (Spiele)</th><th>Letztes Spiel</th><th>Bekannte Fähigkeiten (aktuell/max.)</th><th>Einschätzung</th><th>Warum</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <details><summary>So entsteht die Einschätzung</summary>
+      <p class="sub">Grundlage sind die Sterne in Jugendspielen (nach Minuten gewichtet und bei wenigen Spielen zum Mannschaftsschnitt hin gezogen) und das höchste bekannte Potenzial. Ein Potenzial ab ${KEEP_CEILING} (${esc(levelName(KEEP_CEILING))}) heißt „Behalten“. Abzüge gibt es, wenn eine Fähigkeit ihr Maximum schon bei höchstens 4 (${esc(levelName(4))}) erreicht hat oder ein 17-Jähriger noch nichts aufgedeckt hat. Das Gesamturteil des Scouts und eine Spezialität zählen positiv. Spiele im Tor zählen nicht, wenn Torwart laut Scout nicht zu seinen Stärken gehört. Wer weniger als ${NEW_DAYS} Tage da ist, wird nicht vorgeschlagen.</p>
+      <p class="sub">★ = laut Scout eine der drei besten Fähigkeiten. ✓ = Maximum erreicht. Die Sterne hängen auch von der Position ab. Bei wenigen Spielen ist die Einschätzung unsicher. Entlassen ist endgültig, entscheide also selbst auf Hattrick.</p>
+    </details>`;
+}
+
+function promo(days: number): string {
+  if (days <= 0) return "jetzt möglich";
+  return days === 1 ? "in 1 Tag" : `in ${days} Tagen`;
+}
+
+function skills(a: YouthAssessment): string {
+  const parts = YOUTH_SKILLS.filter((k) => {
+    const s = a.player.skills[k];
+    return s.value !== null || s.max !== null || s.top3 === true;
+  }).map((k) => {
+    const s = a.player.skills[k];
+    const txt = `<span>${esc(DEV_SKILL_DE[k])}</span> ${s.value ?? "?"}/${s.max ?? "?"}${s.maxReached ? " ✓" : ""}${s.top3 ? " ★" : ""}`;
+    const cls = s.max !== null && s.max >= KEEP_CEILING ? " good" : s.maxReached && (s.max ?? 0) <= 4 ? " low" : "";
+    return `<span class="chip yo-sk${cls}" title="${esc(`${s.value === null ? "?" : levelName(s.value)} / ${s.max === null ? "?" : levelName(s.max)}`)}">${txt}</span>`;
+  });
+  return parts.join(" ") || `<span class="sub">noch nichts aufgedeckt</span>`;
+}

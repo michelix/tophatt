@@ -29,6 +29,8 @@ import { type FinanceSnapshot, type PastWeek, parseFinance, pastWeeks } from "..
 import { renderFinance } from "./finance-view";
 import { initTrainerPage, renderTrainerPage } from "./trainer";
 import { renderProgress } from "./progress-view";
+import { renderYouth } from "./youth-view";
+import { assessYouth, parseYouth } from "../core/youth";
 import { seasonProgress } from "../core/progress";
 import { type PlannedMove, currentBackups, initOrdersPage, loadOrders, ordersBlocking, ordersSummary, plannedMoves, renderOrdersPage, setSubMode, staleOrders, withOrders } from "./orders-view";
 import { teamPlayers } from "../core/hodata";
@@ -559,6 +561,7 @@ function render() {
   renderFinance($("#finOut"), state.finance, state.financeWeeks);
   renderTrainerPage($("#trainerOut"), hrf.raw);
   renderProgressPage();
+  renderYouthPage();
   renderHistory();
   route();
 }
@@ -582,6 +585,16 @@ function renderProgressPage() {
     tierBadge,
     avatar: (id) => `<span class="pg-av" aria-hidden="true">${avatarHtml(id, ho?.avatars, shirtNo(hrf.players.find((p) => p.id === id)!), false)}</span>`,
   });
+}
+
+// --- Jugend ------------------------------------------------------------------------
+
+function renderYouthPage() {
+  const hrf = state.hrf!;
+  const hrfDate = new Date(hrf.team.hrfDate.replace(" ", "T"));
+  const now = isNaN(hrfDate.getTime()) ? new Date() : hrfDate;
+  const youth = state.ho?.youth ?? null;
+  renderYouth($("#youthOut"), assessYouth(parseYouth(hrf.raw, youth), now), !!youth, now);
 }
 
 function renderDataChip() {
@@ -3570,7 +3583,7 @@ function renderSquad() {
 
 // --- Navigation ------------------------------------------------------------------------
 
-const VIEWS = ["spieltag", "aufstellung", "gegner", "kader", "schwachstellen", "entwicklung", "kaderplanung", "transfers", "training", "fortschritt", "trainer", "spielplan", "finanzen", "verlauf"];
+const VIEWS = ["spieltag", "aufstellung", "gegner", "kader", "schwachstellen", "entwicklung", "kaderplanung", "transfers", "training", "fortschritt", "jugend", "trainer", "spielplan", "finanzen", "verlauf"];
 const VIEW_ALIAS: Record<string, string> = { spiel: "spieltag", "": "spieltag", trainingswoche: "training", freundschaftsspiel: "training", historie: "verlauf", trainingsfortschritt: "fortschritt", anweisungen: "aufstellung", elfmeter: "aufstellung", auswechslungen: "aufstellung" };
 let currentView = "";
 

@@ -842,6 +842,12 @@ select.training{border-color:var(--brand);font-weight:600}
 @media (max-width:480px){.pc-sk{grid-template-columns:90px minmax(0,1fr) 110px}}
 /* Trainingsfortschritt */
 .pg-kpis{margin:10px 0 4px}
+.yo-reco{margin:12px 0 4px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);border-left:4px solid var(--critical);background:var(--surface-2)}
+.yo-reco b{font-size:15px}.yo-reco p{margin:4px 0 0}
+.yo-table tr.yo-rel td:first-child{box-shadow:inset 3px 0 0 var(--critical);font-weight:700}
+.yo-skills{white-space:normal!important;min-width:180px;line-height:1.9}
+.yo-sk{font-size:11px;padding:1px 8px}.yo-sk.good{border-color:var(--good);color:var(--good-ink,var(--ink))}.yo-sk.low{opacity:.65}
+.yo-why{white-space:normal!important;min-width:180px;max-width:300px}
 .pg-h{margin:18px 0 8px;font-size:15px}.pg-h .sub{font-weight:400;margin-left:6px}
 .pg-weeks{display:grid;grid-template-columns:repeat(16,minmax(44px,1fr));gap:4px;overflow-x:auto;padding:2px}
 .pg-wk{border-radius:6px;padding:5px 2px;text-align:center;font-size:11px;background:var(--surface-2);color:var(--muted);white-space:nowrap}
@@ -938,6 +944,7 @@ select.training{border-color:var(--brand);font-weight:600}
     <a href="#transfers" data-view="transfers"><svg viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>Transfers</a>
     <a href="#training" data-view="training"><svg viewBox="0 0 24 24"><path d="M6 4v16M18 4v16M6 12h12M3 8v8M21 8v8"/></svg>Trainingswoche</a>
     <a href="#fortschritt" data-view="fortschritt"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M6 16v-3M10 16V9M14 16v-5M18 16V5"/></svg>Trainingsfortschritt</a>
+    <a href="#jugend" data-view="jugend"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><path d="M8 21v-6l-2-3 3-2h6l3 2-2 3v6"/></svg>Jugend</a>
     <a href="#trainer" data-view="trainer"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.5"/><path d="M5 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><path d="M15.5 4.5l3-1.5M18.5 3v3"/></svg>Trainer &amp; Effizienz</a>
     <div class="navgroup">Saison</div>
     <a href="#spielplan" data-view="spielplan"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"/></svg>Spielplan &amp; Tabelle</a>
@@ -1081,6 +1088,11 @@ select.training{border-color:var(--brand);font-weight:600}
     <section class="card" id="fortschritt" data-view="fortschritt">
       <header><h2>Trainingsfortschritt</h2><span class="sub">Was das Training seit Saisonbeginn gebracht hat</span></header>
       <div id="progressOut"></div>
+    </section>
+
+    <section class="card" id="jugend" data-view="jugend">
+      <header><h2>Jugend</h2><span class="sub">Wer verspricht etwas, wer kann gehen, wenn der Scout einen Platz braucht?</span></header>
+      <div id="youthOut"></div>
     </section>
 
     <section class="card" id="finanzen" data-view="finanzen"><header><h2>Finanzen</h2><span class="sub">Kontostand, Wochenbilanz und ob sich Trainer &amp; Personal rechnen</span></header><div id="finOut"></div></section>
