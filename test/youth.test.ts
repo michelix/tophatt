@@ -71,6 +71,12 @@ describe("Jugend", () => {
     expect(by(5).verdict).toBe("neutral");
   });
 
+  it("entlässt bei ähnlichen Sternen eher den Älteren: der Jüngere hat mehr Zeit zum Trainieren", () => {
+    const t = [yp(1, "Jung", "A", { age: 15, days: 60, rating: 1.5 }), yp(2, "Alt", "B", { age: 17, days: 5, rating: 2 }), yp(3, "Mitte", "C", { age: 16, rating: 3 })].join("\n");
+    const a = assessYouth(parseYouth(t), new Date("2026-11-29T09:00:00"), 1);
+    expect(a[0].player.name).toBe("Alt B");
+  });
+
   it("kommt ohne HO-Daten aus (ältere tophatt-data.json)", () => {
     expect(parseYouthDb({ matches: [] })).toBeNull();
     const a = assessYouth(parseYouth(hrf, null), new Date("2026-11-29T09:00:00"));
