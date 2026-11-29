@@ -4,7 +4,8 @@ import { parseHrf } from "../src/core/hrf";
 import { type Player, Role, defaultMatchSettings } from "../src/core/model";
 import { HATSTATS_OBJECTIVE, optimizeLineup } from "../src/core/optimizer";
 import { DEV_SKILLS, type ProjectionPoint } from "../src/core/development";
-import { planWholeSquad } from "../src/core/squadplan";
+import { B_SIZE, planWholeSquad } from "../src/core/squadplan";
+import { TRAININGS, trainingPriority } from "../src/core/training";
 
 const hrf = parseHrf(readFileSync(new URL("./fixtures/team.hrf", import.meta.url), "utf8"));
 const team = { teamSpirit: hrf.team.teamSpirit, confidence: hrf.team.confidence };
@@ -30,13 +31,41 @@ describe("Kaderplanung für den ganzen Kader", () => {
     expect(starters).toEqual(positions.map((p) => p.playerId).sort());
   });
 
-  it("Soll je Mannschaftsteil: Plätze plus je Platz ein Ersatz, im Tor zwei; Ersatzplätze werden nicht überbucht", () => {
+  it("Soll je Mannschaftsteil: Plätze plus ein Ersatz; Ersatzplätze werden nicht überbucht; Bedarf = Elf plus B-Kader", () => {
     for (const g of plan.groups) {
-      expect(g.target).toBe(g.group === "goal" ? 2 : 2 * g.places);
+      expect(g.target).toBe(g.places + 1);
       expect(g.starters.length + g.backups.length).toBeLessThanOrEqual(g.target);
       expect(g.missing).toBe(Math.max(0, g.target - g.starters.length - g.backups.length));
     }
-    expect(plan.target).toBe(plan.groups.reduce((s, g) => s + g.target, 0));
+    expect(plan.places).toBe(11);
+    expect(plan.target).toBe(11 + B_SIZE);
+  });
+
+  it("B-Kader: Ersatz plus Trainees, zusammen 11 mit einem Torwart, Trainees nach Trainingsnutzen", () => {
+    const t = TRAININGS[8];
+    const p = planWholeSquad(hrf.players, positions, flat(), { training: t });
+    const b = p.players.filter((x) => x.role === "backup" || x.role === "bsquad");
+    expect(b.length).toBeLessThanOrEqual(B_SIZE);
+    expect(b.some((x) => x.group === "goal")).toBe(true);
+    // kein überzähliger Feldspieler hat mehr Trainingsnutzen als ein Trainee im Feld; gibt es ihn, ist der B-Kader voll
+    const trainees = p.players.filter((x) => x.role === "bsquad" && x.group !== "goal" && x.player.injury <= 2);
+    const rest = p.players.filter((x) => x.role === "surplus" && x.group !== "goal" && x.player.injury <= 2);
+    if (rest.length) expect(b.length).toBe(B_SIZE);
+    if (trainees.length && rest.length)
+      expect(Math.min(...trainees.map((x) => trainingPriority(x.player, t)))).toBeGreaterThanOrEqual(Math.max(...rest.map((x) => trainingPriority(x.player, t))));
+  });
+
+  it("B-Kader folgt der Trainingswoche: eigene B-Zuordnung geht vor, Rest und „Nicht trainieren“ nie", () => {
+    const t = TRAININGS[8];
+    const base = planWholeSquad(hrf.players, positions, flat(), { training: t });
+    const out = base.players.find((x) => x.role === "surplus" && x.group !== "goal");
+    const inB = base.players.find((x) => x.role === "bsquad" && x.group !== "goal");
+    if (!out || !inB) return;
+    const p = planWholeSquad(hrf.players, positions, flat(), { training: t, own: { [out.player.id]: "B", [inB.player.id]: "R" } });
+    expect(p.players.find((x) => x.player.id === out.player.id)!.role).toBe("bsquad");
+    expect(p.players.find((x) => x.player.id === inB.player.id)!.role).not.toBe("bsquad");
+    const q = planWholeSquad(hrf.players, positions, flat(), { training: t, exclude: new Set([inB.player.id]) });
+    expect(q.players.find((x) => x.player.id === inB.player.id)!.role).not.toBe("bsquad");
   });
 
   it("Torhüter stehen im Tor, Feldspieler nicht", () => {
@@ -55,7 +84,7 @@ describe("Kaderplanung für den ganzen Kader", () => {
     if (!young) return;
     const grown = planWholeSquad(hrf.players, positions, flat({ [young.player.id]: 4 }));
     const x = grown.players.find((y) => y.player.id === young.player.id)!;
-    expect(["talent", "backup"]).toContain(x.role);
+    expect(["talent", "backup", "bsquad"]).toContain(x.role);
     if (x.role === "talent") expect(grown.actions.some((a) => a.kind === "develop" && a.players.includes(x.player.id))).toBe(true);
   });
 
@@ -64,7 +93,7 @@ describe("Kaderplanung für den ganzen Kader", () => {
     const eleven = hrf.players.filter((p) => positions.some((q) => q.playerId === p.id));
     const p2 = planWholeSquad(eleven, positions, flat());
     const field = p2.groups.filter((g) => g.group !== "goal");
-    expect(field.every((g) => g.missing === g.places)).toBe(true);
+    expect(field.every((g) => g.missing === 1)).toBe(true);
     expect(p2.actions.filter((a) => a.kind === "fill").length).toBe(p2.groups.length);
     expect(p2.groups.find((g) => g.group === "goal")!.status).toBe("gap");
   });

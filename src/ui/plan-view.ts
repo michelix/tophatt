@@ -2,7 +2,7 @@
 // Copyright © 2026 michelix
 // Seite Kaderplanung: ganzer Kader mit Rollen, Bedarf je Mannschaftsteil, Schritte, Zeitleiste der Stammbesetzung.
 
-import { ROLE_DE, type SquadPlan, type SquadRole, type PlannedPlayer, USABLE_BACKUP, TALENT_MAX_AGE, TALENT_SHARE } from "../core/squadplan";
+import { ROLE_DE, type SquadPlan, type SquadRole, type PlannedPlayer, B_SIZE, USABLE_BACKUP, TALENT_MAX_AGE, TALENT_SHARE } from "../core/squadplan";
 import { GROUP_SHORT, type GroupPlan, BACKUP_SHARE } from "../core/squad";
 import { fixed, loc } from "../core/locale";
 
@@ -11,7 +11,7 @@ export type PlanFilter = SquadRole | "all";
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const euro = (v: number) => `${Math.round(v).toLocaleString(loc())} €`;
 const de1 = (x: number) => fixed(x, 1);
-const ROLE_ORDER: SquadRole[] = ["starter", "backup", "talent", "surplus"];
+const ROLE_ORDER: SquadRole[] = ["starter", "backup", "bsquad", "talent", "surplus"];
 const STATUS: Record<string, [string, string, string]> = {
   gap: ["critical", "!", "Lücke"],
   thin: ["warning", "–", "dünn"],
@@ -37,7 +37,7 @@ function bar(x: PlannedPlayer, max: number): string {
 
 function groupCard(g: SquadPlan["groups"][number]): string {
   const [cls, icon, label] = STATUS[g.status];
-  const members = [...g.starters, ...g.backups, ...g.talents, ...g.surplus];
+  const members = [...g.starters, ...g.backups, ...g.bsquad, ...g.talents, ...g.surplus];
   const max = Math.max(1e-6, ...members.flatMap((m) => [m.now, m.later]));
   const rows = members
     .map(
@@ -79,7 +79,7 @@ export function planViewHtml(plan: SquadPlan, timelinePlans: GroupPlan[], basis:
   const gaps = plan.groups.filter((g) => g.missing > 0);
   const tile = (k: string, v: string, sub: string, cls = "") => `<div class="tile fin-tile ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="sub">${sub}</div></div>`;
   const kpis = `<div class="tiles show sp-kpis">
-    ${tile("Kader", `${plan.size} Spieler`, `Bedarf ${plan.target}: ${plan.groups.reduce((s, g) => s + g.places, 0)} Plätze und je Platz ein Ersatz`, plan.size > plan.target + 3 ? "neg" : "")}
+    ${tile("Kader", `${plan.size} Spieler`, `Bedarf ${plan.target}: ${plan.places} in der Liga, ${plan.target - plan.places} im B-Kader (Ersatz und Trainees)`, plan.size > plan.target + 2 ? "neg" : "")}
     ${tile("Überzählig", String(surplus), surplus ? `${euro(plan.surplusSalary)} Gehalt pro Woche` : "jeder hat eine Rolle", surplus ? "neg" : "pos")}
     ${tile("Lücken", String(gaps.reduce((s, g) => s + g.missing, 0)), gaps.length ? gaps.map((g) => esc(g.name)).join(", ") : "alle Mannschaftsteile mit Ersatz", gaps.length ? "neg" : "pos")}
     ${tile("Ø Alter", `${fixed(plan.averageAge, 1)} J.`, `Gehalt gesamt ${euro(plan.salary)} pro Woche`)}
@@ -113,5 +113,5 @@ export function planViewHtml(plan: SquadPlan, timelinePlans: GroupPlan[], basis:
     ${groups}
     <h3>Alle Spieler</h3>${seg}${table}
     ${timeline(timelinePlans)}
-    <p class="sub">Berechnet nach ${esc(basis)}. Soll je Mannschaftsteil: Plätze plus je Platz ein Ersatz, im Tor zwei. Ersatz ist, wer heute mindestens ${Math.round(USABLE_BACKUP * 100)} % des schwächsten Stammspielers erreicht, jeder nur einmal. Talent: bis ${TALENT_MAX_AGE} Jahre und in zwei Saisons mindestens ${Math.round(TALENT_SHARE * 100)} % der Stammspieler. Überzählig: weder Stamm, Ersatz noch Talent. Stärke = HO-Positionsstärke, in zwei Saisons mit Training und Altersabbau wie in der Spielerentwicklung.</p>`;
+    <p class="sub">Berechnet nach ${esc(basis)}. Soll je Mannschaftsteil: Plätze plus ein Ersatz, denn in Hattrick ermüdet niemand, Ersatz braucht es nur bei Verletzung oder Sperre. Ersatz ist, wer heute mindestens ${Math.round(USABLE_BACKUP * 100)} % des schwächsten Stammspielers erreicht, jeder nur einmal. B-Kader: ${B_SIZE} Spieler fürs Freundschaftsspiel (nur in Wochen ohne Pokalspiel), der Ersatz und ein Torwart gehören dazu, die übrigen Plätze bekommen die Spieler mit dem größten Nutzen aus dem aktuellen Training, wie in der Trainingswoche; eigene Zuordnungen und „Nicht trainieren“ von dort gelten auch hier. Talent: bis ${TALENT_MAX_AGE} Jahre und in zwei Saisons mindestens ${Math.round(TALENT_SHARE * 100)} % der Stammspieler. Überzählig: weder Stamm, Ersatz, B-Kader noch Talent. Stärke = HO-Positionsstärke, in zwei Saisons mit Training und Altersabbau wie in der Spielerentwicklung.</p>`;
 }

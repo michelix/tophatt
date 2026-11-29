@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright © 2026 michelix
 // Kaderplanung für den ganzen Kader: Jeder Spieler bekommt einen Mannschaftsteil und eine Rolle
-// (Stammspieler, Ersatz, Talent, überzählig). Daraus folgen Bedarf je Mannschaftsteil, Lücken,
+// (Stammspieler, Ersatz, B-Kader, Talent, überzählig). Wie in der Trainingswoche spielt die Elf die Liga und
+// ein B-Kader aus 11 weiteren Spielern das Freundschaftsspiel fürs Training; der Ersatz gehört dazu. Daraus folgen Bedarf je Mannschaftsteil, Lücken,
 // Überhang samt Gehalt und konkrete Schritte. Stärke wie in squad.ts: HO-Positionsstärke heute
 // und mit den projizierten Fertigkeiten (Training und Altersabbau) in zwei Saisons.
 
@@ -10,15 +11,29 @@ import { type LineupSector, lineupSector, playerPositionRating } from "./rating"
 import { DEV_SKILLS, type ProjectionPoint } from "./development";
 import { GROUPS, GROUP_DE } from "./squad";
 import { loc } from "./locale";
+import { type TrainingDef, maxTrainingSlots, trainingPriority } from "./training";
 
-export type SquadRole = "starter" | "backup" | "talent" | "surplus";
+export type SquadRole = "starter" | "backup" | "bsquad" | "talent" | "surplus";
 
 export const ROLE_DE: Record<SquadRole, string> = {
   starter: "Stammspieler",
   backup: "Ersatz",
+  bsquad: "B-Kader",
   talent: "Talent",
   surplus: "Überzählig",
 };
+
+/** Spieler im zweiten Spiel der Woche (Freundschaftsspiel): Ersatzleute plus Trainees, ein Torwart */
+export const B_SIZE = 11;
+
+export interface SquadPlanOptions {
+  /** aktuelles Training: wer davon am meisten hat, kommt in den B-Kader */
+  training?: TrainingDef;
+  /** eigene Zuordnung aus der Trainingswoche: B geht vor, R (Rest) kommt nie in den B-Kader */
+  own?: Record<number, "A" | "B" | "R">;
+  /** Liste „Nicht trainieren“: nie in den B-Kader */
+  exclude?: ReadonlySet<number>;
+}
 
 /** Stellvertretende Position je Mannschaftsteil (wie squad.ts) */
 const GROUP_ROLE: Record<LineupSector, number> = {
@@ -56,10 +71,12 @@ export interface GroupNeed {
   group: LineupSector;
   name: string;
   places: number;
-  /** Soll: Plätze plus je Platz ein Ersatz (Torwart: 2) */
+  /** Soll: Plätze plus ein Ersatz je Mannschaftsteil (Torwart: 2) */
   target: number;
   starters: PlannedPlayer[];
   backups: PlannedPlayer[];
+  /** im B-Kader (Freundschaftsspiel), ohne die Ersatzleute */
+  bsquad: PlannedPlayer[];
   talents: PlannedPlayer[];
   surplus: PlannedPlayer[];
   /** fehlende brauchbare Ersatzleute (> 0 = Lücke) */
@@ -85,7 +102,10 @@ export interface SquadPlan {
   groups: GroupNeed[];
   actions: SquadAction[];
   size: number;
+  /** Plätze der Elf plus B-Kader (11): Ersatz und Trainees spielen zusammen das Freundschaftsspiel */
   target: number;
+  /** Plätze der Elf */
+  places: number;
   surplusSalary: number;
   salary: number;
   averageAge: number;
@@ -108,11 +128,13 @@ const avg = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.le
  * 1. Stammspieler sind die Spieler der Aufstellung, in ihrem Mannschaftsteil.
  * 2. Alle anderen kommen in den Mannschaftsteil, in dem sie relativ zu den Stammspielern dort am stärksten sind,
  *    heute oder in zwei Saisons (das Bessere zählt, damit Talente bei ihrer künftigen Position stehen).
- * 3. Je Mannschaftsteil werden die Ersatzplätze (ein Ersatz je Platz) mit den Stärksten von heute besetzt, sofern
- *    sie einsetzbar sind. Junge Spieler, die in zwei Saisons fast Stammspieler-Niveau erreichen, sind Talente.
- *    Der Rest ist überzählig: kein Platz in Elf, Bank oder Zukunft, kostet aber Gehalt.
+ * 3. Je Mannschaftsteil ein Ersatzplatz (in Hattrick ermüdet niemand, Ersatz braucht es nur bei Verletzung und
+ *    Sperre), besetzt mit dem Stärksten von heute, sofern er einsetzbar ist.
+ * 4. B-Kader fürs Freundschaftsspiel: die Ersatzleute plus Trainees bis 11 Spieler (mit Torwart), Trainees nach
+ *    Nutzen aus dem aktuellen Training. Junge Spieler, die in zwei Saisons fast Stammspieler-Niveau erreichen,
+ *    sind Talente. Der Rest ist überzählig: kein Platz in Liga, Ersatz, B-Kader oder Zukunft, kostet aber Gehalt.
  */
-export function planWholeSquad(players: Player[], positions: FieldPosition[], projection: (p: Player) => ProjectionPoint[]): SquadPlan {
+export function planWholeSquad(players: Player[], positions: FieldPosition[], projection: (p: Player) => ProjectionPoint[], opts: SquadPlanOptions = {}): SquadPlan {
   const byId = new Map(players.map((p) => [p.id, p]));
   const places = new Map<LineupSector, number>(GROUPS.map((g) => [g, 0]));
   const starterGroup = new Map<number, LineupSector>();
@@ -139,13 +161,13 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
   }
   const rel = (p: Player, g: LineupSector) => Math.max(nowV(p, g), laterV(p, g)) / ref.get(g)!;
   const used = GROUPS.filter((g) => places.get(g)! > 0);
-  const target = (g: LineupSector) => (g === "goal" ? 2 : 2 * places.get(g)!);
+  const target = (g: LineupSector) => places.get(g)! + 1;
   // Torhüter bleiben im Tor, Feldspieler im Feld
   const isKeeper = (p: Player) => p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.passing, p.scoring);
   const allowed = (p: Player, g: LineupSector) => (g === "goal") === isKeeper(p) || !used.includes(isKeeper(p) ? "goal" : g);
   const weakestNow = new Map(used.map((g) => [g, Math.max(1e-6, Math.min(...players.filter((p) => starterGroup.get(p.id) === g).map((p) => nowV(p, g))))]));
 
-  // Ersatzplätze: je Mannschaftsteil (Soll − Plätze), vergeben nach Anteil am schwächsten Stammspieler, jeder nur einmal.
+  // Ersatzplätze: je Mannschaftsteil einer, vergeben nach Anteil am schwächsten Stammspieler, jeder nur einmal.
   // So landet ein Stürmer, der auch im Mittelfeld aushelfen könnte, dort, wo er als Ersatz am meisten taugt.
   const backupOf = new Map<number, LineupSector>();
   const free = new Map(used.map((g) => [g, target(g) - places.get(g)!]));
@@ -159,6 +181,28 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
     backupOf.set(p.id, g);
     free.set(g, free.get(g)! - 1);
   }
+
+  // B-Kader: Die Ersatzleute spielen mit, die freien Plätze bekommen die Spieler mit dem größten Trainingsnutzen.
+  const own = opts.own ?? {};
+  const exclude = opts.exclude ?? new Set<number>();
+  const bOf = new Set<number>();
+  const pool = players.filter((p) => !starterGroup.has(p.id) && !backupOf.has(p.id) && p.injury <= 2 && !exclude.has(p.id) && own[p.id] !== "R");
+  let bFree = Math.max(0, B_SIZE - backupOf.size);
+  if (bFree > 0 && ![...backupOf.values()].includes("goal")) {
+    const keeper = pool.filter(isKeeper).sort((a, b) => nowV(b, "goal") - nowV(a, "goal"))[0];
+    if (keeper) {
+      bOf.add(keeper.id);
+      bFree--;
+    }
+  }
+  const benefit = (p: Player) => (opts.training ? trainingPriority(p, opts.training) : 0);
+  const ownB = (p: Player) => (own[p.id] === "B" ? 1 : 0);
+  const field = pool.filter((p) => !isKeeper(p)).sort((a, b) => ownB(b) - ownB(a) || benefit(b) - benefit(a) || a.age - b.age);
+  // so viele bekommen im Freundschaftsspiel Training (Trainingsplätze der besten Formation), der Rest füllt die Elf auf
+  const slots = opts.training ? maxTrainingSlots(opts.training) : { full: 0, partly: 0 };
+  const trainees = new Set(field.slice(0, Math.min(bFree, slots.full + slots.partly)).map((p) => p.id));
+  for (const p of field.slice(0, bFree)) bOf.add(p.id);
+
   const groupOf = (p: Player) =>
     starterGroup.get(p.id) ?? backupOf.get(p.id) ?? used.filter((g) => allowed(p, g)).reduce((a, b) => (rel(p, b) > rel(p, a) ? b : a), used.find((g) => allowed(p, g)) ?? used[0]);
   const planned: PlannedPlayer[] = [];
@@ -185,6 +229,7 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
     const rest = members.filter((p) => !starterGroup.has(p.id)).sort((a, b) => nowV(b, g) - nowV(a, g));
     const slots = target(g) - starters.length;
     const backups: PlannedPlayer[] = [];
+    const bsquad: PlannedPlayer[] = [];
     const talents: PlannedPlayer[] = [];
     const surplus: PlannedPlayer[] = [];
     for (const p of rest) {
@@ -193,13 +238,26 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
       // Ersatz laut Verteilung oben (kurz Verletzte bis 2 Wochen zählen mit)
       if (backupOf.get(p.id) === g) {
         backups.push(make(p, "backup", `${pct(share)} des schwächsten Stammspielers.`));
+      } else if (bOf.has(p.id)) {
+        const why =
+          own[p.id] === "B"
+            ? "Von dir in den B-Kader gesetzt."
+            : g === "goal"
+              ? "Torwart fürs Freundschaftsspiel."
+              : opts.training && trainees.has(p.id)
+                ? `Spielt im Freundschaftsspiel und bekommt dort „${opts.training.name}“-Training.`
+                : opts.training
+                  ? "Füllt die Elf im Freundschaftsspiel auf, ohne Trainingsplatz."
+                  : "Spielt im Freundschaftsspiel.";
+        bsquad.push(make(p, "bsquad", why));
       } else if (isTalent) {
         talents.push(make(p, "talent", `${p.age} Jahre, in zwei Saisons ${pct(laterV(p, g) / startersLater)} der Stammspieler.`));
       } else {
-        const why =
-          backups.length >= slots
-            ? `${g === "goal" ? "Torwart" : GROUP_DE[g]}: ${starters.length + backups.length} reichen für ${places.get(g)} ${places.get(g) === 1 ? "Platz" : "Plätze"}`
-            : `zu schwach als Ersatz (${pct(share)} des schwächsten Stammspielers)`;
+        const why = exclude.has(p.id)
+          ? "steht auf „Nicht trainieren“"
+          : backups.length >= slots
+            ? `${g === "goal" ? "Torwart" : GROUP_DE[g]}: Ersatz ist da, B-Kader voll`
+            : `zu schwach als Ersatz (${pct(share)} des schwächsten Stammspielers), B-Kader voll`;
         surplus.push(make(p, "surplus", `${why}; ${p.age} Jahre, ${Math.round(p.salary).toLocaleString(loc())} €/Woche.`));
       }
     }
@@ -207,7 +265,7 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
     const missing = Math.max(0, target(g) - starters.length - usable);
     const strengthNow = avg(st.map((x) => x.now));
     const strengthLater = avg(st.map((x) => x.later));
-    const count = starters.length + backups.length + talents.length + surplus.length;
+    const count = starters.length + backups.length + bsquad.length + talents.length + surplus.length;
     let status: GroupNeed["status"] = "ok";
     let note = `${count} Spieler für ${places.get(g)} ${places.get(g) === 1 ? "Platz" : "Plätze"}, Soll ${target(g)}.`;
     if (missing > 0 && backups.length === 0) {
@@ -220,8 +278,8 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
       status = "crowded";
       note += ` ${surplus.length} zu viel.`;
     }
-    groups.push({ group: g, name: GROUP_DE[g], places: places.get(g)!, target: target(g), starters: st, backups, talents, surplus, missing, strengthNow, strengthLater, status, note });
-    planned.push(...st, ...backups, ...talents, ...surplus);
+    groups.push({ group: g, name: GROUP_DE[g], places: places.get(g)!, target: target(g), starters: st, backups, bsquad, talents, surplus, missing, strengthNow, strengthLater, status, note });
+    planned.push(...st, ...backups, ...bsquad, ...talents, ...surplus);
   }
 
   // Schritte: Lücken zuerst, dann Nachfolger, Verkauf, Talente
@@ -229,7 +287,7 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
   for (const n of groups.filter((x) => x.missing > 0)) {
     // bester Aushelfer aus anderen Mannschaftsteilen (überzählig oder Ersatz anderswo, ohne dort eine Lücke zu reißen)
     const donors = planned
-      .filter((x) => x.group !== n.group && (x.role === "surplus" || x.role === "talent"))
+      .filter((x) => x.group !== n.group && (x.role === "surplus" || x.role === "talent" || x.role === "bsquad"))
       .map((x) => ({ x, share: nowV(x.player, n.group) / Math.max(1e-6, Math.min(...n.starters.map((s) => s.now))) }))
       .sort((a, b) => b.share - a.share);
     const d = donors[0];
@@ -245,7 +303,7 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
   for (const n of groups) {
     const fading = n.starters.filter((s) => s.now > 0 && (s.now - s.later) / s.now >= 0.1);
     if (!fading.length) continue;
-    const heirs = [...n.talents, ...n.backups].filter((x) => x.later >= Math.min(...fading.map((f) => f.later))).sort((a, b) => b.later - a.later);
+    const heirs = [...n.talents, ...n.backups, ...n.bsquad].filter((x) => x.later >= Math.min(...fading.map((f) => f.later))).sort((a, b) => b.later - a.later);
     actions.push({
       kind: "successor",
       title: `${n.name}: Nachfolger für ${fading.map((f) => f.player.name.split(" ").slice(-1)[0]).join(", ")}`,
@@ -260,7 +318,7 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
     actions.push({
       kind: "sell",
       title: `${surplus.length} Spieler verkaufen oder entlassen`,
-      text: `Sie haben weder in Elf und Bank noch als Talent einen Platz. Zusammen ${Math.round(surplusSalary).toLocaleString(loc())} €/Woche Gehalt. Teuerste zuerst: ${list
+      text: `Sie haben weder in der Elf, als Ersatz, im B-Kader noch als Talent einen Platz. Zusammen ${Math.round(surplusSalary).toLocaleString(loc())} €/Woche Gehalt. Teuerste zuerst: ${list
         .slice(0, 3)
         .map((x) => `${x.player.name} (${Math.round(x.player.salary).toLocaleString(loc())} €)`)
         .join(", ")}.`,
@@ -277,12 +335,14 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
     });
 
   const salary = players.reduce((s, p) => s + p.salary, 0);
+  const placesAll = groups.reduce((s, g) => s + g.places, 0);
   return {
     players: planned,
     groups,
     actions,
     size: players.length,
-    target: groups.reduce((s, g) => s + g.target, 0),
+    target: placesAll + Math.max(B_SIZE, groups.reduce((s, g) => s + g.target - g.places, 0)),
+    places: placesAll,
     surplusSalary,
     salary,
     averageAge: avg(players.map((p) => p.age + p.ageDays / 112)),

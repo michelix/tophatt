@@ -130,7 +130,7 @@ export function searchProfiles(players: Player[], weak: SectorAssessment[], plan
     for (const n of squad.groups) {
       const fading = n.starters.filter((x) => x.now > 0 && (x.now - x.later) / x.now >= 0.1);
       if (!fading.length) continue;
-      const heir = [...n.talents, ...n.backups].some((x) => x.later >= Math.min(...fading.map((f) => f.later)));
+      const heir = [...n.talents, ...n.backups, ...n.bsquad].some((x) => x.later >= Math.min(...fading.map((f) => f.later)));
       if (heir) continue;
       make(n.group, "langfristig", `${fading.map((f) => `${f.player.name} (${f.player.age})`).join(", ")} ${fading.length === 1 ? "verliert" : "verlieren"} bis in zwei Saisons mindestens 10 % Stärke, im Kader rückt niemand nach.`, 3);
     }
@@ -143,6 +143,6 @@ export function searchProfiles(players: Player[], weak: SectorAssessment[], plan
 /** Hinweis, wenn ein Mannschaftsteil zahlenmäßig voll ist, aber zu schwach: kaufen und dort verkaufen */
 function crowdedNote(n: GroupNeed | undefined): string {
   if (!n || !n.surplus.length) return "";
-  const count = n.starters.length + n.backups.length + n.talents.length + n.surplus.length;
+  const count = n.starters.length + n.backups.length + n.bsquad.length + n.talents.length + n.surplus.length;
   return ` Spieler gibt es dort genug (${count}, davon ${n.surplus.length} überzählig), aber keiner ist stark genug. Nach dem Kauf dort verkaufen.`;
 }
