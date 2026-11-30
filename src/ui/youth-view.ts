@@ -5,7 +5,7 @@
 import { DEV_SKILL_DE } from "../core/development";
 import { loc } from "../core/locale";
 import { levelName } from "../core/staff";
-import { assessYouth, KEEP_CEILING, NEW_DAYS, YOUTH_SKILL_DE, YOUTH_SKILLS, YOUTH_SQUAD_MAX, type YouthAssessment, type YouthPlayer, type YouthSkill, type YouthTraining } from "../core/youth";
+import { assessYouth, KEEP_CEILING, NEW_DAYS, YOUTH_SKILL_DE, YOUTH_SKILLS, YOUTH_SQUAD_MAX, type YouthAssessment, type YouthMatch, type YouthPlayer, type YouthSkill, type YouthTraining } from "../core/youth";
 
 const TRAINING_KEY = "tophatt.youthTraining";
 function loadTraining(): YouthTraining {
@@ -41,7 +41,17 @@ const VERDICT: Record<YouthAssessment["verdict"], [string, string]> = {
   neutral: ["", "Unauffällig"],
 };
 
-export function renderYouth(el: HTMLElement, players: YouthPlayer[], hasDb: boolean, now: Date, hoTraining: (YouthTraining & { date: Date | null }) | null = null) {
+/** Name als Link, öffnet die Spielerkarte (wie auf „Trainingsfortschritt“) */
+const nameLink = (p: YouthPlayer) => `<button type="button" class="linkbtn pname-link" data-ydetail="${p.id}">${esc(p.name)}</button>`;
+
+export function renderYouth(
+  el: HTMLElement,
+  players: YouthPlayer[],
+  hasDb: boolean,
+  now: Date,
+  hoTraining: (YouthTraining & { date: Date | null }) | null = null,
+  openCard: (html: string) => void = () => {},
+) {
   // In HO eingetragenes Training gilt; sonst die Auswahl auf dieser Seite
   const fromHo = !!hoTraining && !!(hoTraining.primary || hoTraining.secondary);
   const training: YouthTraining = fromHo ? { primary: hoTraining!.primary, secondary: hoTraining!.secondary } : loadTraining();
@@ -78,7 +88,7 @@ export function renderYouth(el: HTMLElement, players: YouthPlayer[], hasDb: bool
       const lastTxt = last ? `${day(last.date)} <span>${esc(POS_DE[last.position] ?? "")}</span> ${num(last.rating)}★` : "–";
       return `<tr class="${a.verdict === "release" ? "yo-rel" : ""}">
         <td class="num">${a.releaseRank || ""}</td>
-        <td><b>${esc(p.name)}</b>${p.specialty > 0 ? ` <span class="tag">${esc(SPECIALTY_DE[p.specialty] ?? "")}</span>` : ""}${p.injury > 0 ? ` <span class="tag">verletzt</span>` : ""}</td>
+        <td><b>${nameLink(p)}</b>${p.specialty > 0 ? ` <span class="tag">${esc(SPECIALTY_DE[p.specialty] ?? "")}</span>` : ""}${p.injury > 0 ? ` <span class="tag">verletzt</span>` : ""}</td>
         <td class="num">${p.age}.${p.ageDays}</td>
         <td>${esc(promo(p.promotableIn))}</td>
         <td class="num">${stars}</td>
@@ -115,9 +125,95 @@ export function renderYouth(el: HTMLElement, players: YouthPlayer[], hasDb: bool
       const t = loadTraining();
       t[sel.dataset.yotrain as keyof YouthTraining] = (sel.value || null) as YouthSkill | null;
       saveTraining(t);
-      renderYouth(el, players, hasDb, now, hoTraining);
+      renderYouth(el, players, hasDb, now, hoTraining, openCard);
     }),
   );
+  el.querySelectorAll<HTMLElement>("[data-ydetail]").forEach((b) =>
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      const a = list.find((x) => x.player.id === Number(b.dataset.ydetail));
+      if (a) openCard(youthCard(a, training));
+    }),
+  );
+}
+
+/** Spielerkarte eines Jugendspielers: Fähigkeiten mit Potenzial, Einschätzung, alle Jugendspiele */
+function youthCard(a: YouthAssessment, training: YouthTraining): string {
+  const p = a.player;
+  const [cls, label] = VERDICT[a.verdict];
+  const chipCls = cls === "critical" ? " bad" : cls === "good" ? " good" : cls === "warning" ? " warn" : "";
+  const chips = [`<span class="pc-chip${chipCls}"><span>${esc(label)}</span>${a.releaseRank ? ` #${a.releaseRank}` : ""}</span>`];
+  if (p.specialty > 0 && SPECIALTY_DE[p.specialty]) chips.push(`<span class="pc-chip"><span>Spezialität</span>: <span>${esc(SPECIALTY_DE[p.specialty])}</span></span>`);
+  if (p.injury > 0) chips.push(`<span class="pc-chip bad">verletzt</span>`);
+  if (p.scoutOverall !== null) chips.push(`<span class="pc-chip">${esc(`Scout: Gesamtniveau ${levelName(p.scoutOverall)}`)}</span>`);
+
+  const ageTxt = `${p.age} Jahre, ${p.ageDays} Tage`;
+  const head = p.arrival ? `${ageTxt} · in der Jugend seit ${p.arrival.toLocaleDateString(loc(), { day: "2-digit", month: "2-digit", year: "numeric" })}` : ageTxt;
+
+  // Balken: aktueller Wert kräftig, das Potenzial bis zum Maximum hell dahinter
+  const scale = Math.max(8, ...YOUTH_SKILLS.map((k) => p.skills[k].max ?? p.skills[k].value ?? 0));
+  const pct = (v: number) => Math.min(100, (v / scale) * 100).toFixed(1);
+  const rank = (k: YouthSkill) => (k === training.primary ? 2 : k === training.secondary ? 1 : 0);
+  const best = (k: YouthSkill) => p.skills[k].max ?? p.skills[k].value ?? -1;
+  const skillRows = [...YOUTH_SKILLS]
+    .sort((x, y) => rank(y) - rank(x) || best(y) - best(x))
+    .map((k) => {
+      const s = p.skills[k];
+      const known = s.value !== null || s.max !== null;
+      const lvl = (v: number | null) => (v === null ? "?" : `<span>${esc(levelName(v))}</span>`);
+      const val = !known
+        ? `<span>unbekannt</span>`
+        : s.maxReached && s.max !== null && (s.value === null || s.value === s.max)
+          ? `${lvl(s.max)} ✓`
+          : `${lvl(s.value)} / ${lvl(s.max)}`;
+      const bar = `<span class="pc-bar yo-bar">${s.max !== null ? `<i class="pot" style="width:${pct(s.max)}%"></i>` : ""}${s.value !== null ? `<i style="width:${pct(s.value)}%"></i>` : ""}</span>`;
+      const tr = rank(k) > 0;
+      const name = `<span>${esc(DEV_SKILL_DE[k])}</span>`;
+      return `<div class="pc-sk${tr ? " tr" : ""}${known ? "" : " yo-unk"}" title="${esc(`${s.value ?? "?"} / ${s.max ?? "?"}`)}"><span>${tr ? `<b>${name}</b>` : name}${s.top3 ? " ★" : ""}</span>${bar}<span class="v">${val}</span></div>`;
+    })
+    .join("");
+  const trainParts = [
+    training.primary ? `<span>Haupttraining</span>: <span>${esc(YOUTH_SKILL_DE[training.primary])}</span>` : "",
+    training.secondary ? `<span>Nebentraining</span>: <span>${esc(YOUTH_SKILL_DE[training.secondary])}</span>` : "",
+  ].filter(Boolean);
+
+  // Jugendspiele: Verlauf der Sterne und Liste, neueste zuerst
+  const games = p.matches.filter((m) => m.minutes > 0);
+  const notCounted = (m: YouthMatch) => m.position === 100 && p.skills.keeper.top3 === false;
+  let chart = "";
+  if (games.length > 1) {
+    const vals = [...games].reverse().map((m) => m.rating);
+    const W = 360,
+      H = 80;
+    const hi = Math.max(5, Math.ceil(Math.max(...vals)));
+    const x = (i: number) => ((i / (vals.length - 1)) * (W - 12) + 6).toFixed(1);
+    const y = (v: number) => (H - 6 - (v / hi) * (H - 14)).toFixed(1);
+    chart = `<svg class="pc-chart" viewBox="0 0 ${W} ${H + 14}" role="img" aria-label="Sterne">
+      <polyline points="${vals.map((v, i) => `${x(i)},${y(v)}`).join(" ")}" fill="none" stroke="var(--brand)" stroke-width="2.5"/>
+      ${vals.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3" fill="var(--brand)"><title>${num(v)}★</title></circle>`).join("")}
+      <text x="0" y="${H + 12}" font-size="11" fill="var(--muted)">${day(games[games.length - 1].date)}</text>
+      <text x="${W}" y="${H + 12}" font-size="11" fill="var(--muted)" text-anchor="end">${day(games[0].date)}</text></svg>`;
+  }
+  const matchRows = games
+    .map(
+      (m) =>
+        `<tr${notCounted(m) ? ' class="yo-nc"' : ""}><td>${day(m.date)}</td><td>${esc(POS_DE[m.position] ?? "–")}</td><td class="num">${m.minutes}</td><td class="num">${num(m.rating)}★</td><td class="sub">${notCounted(m) ? "im Tor, nicht gezählt" : ""}</td></tr>`,
+    )
+    .join("");
+  const matches = games.length
+    ? `${chart}<div class="scroll"><table class="pg-mini nowrap"><thead><tr><th>Datum</th><th>Position</th><th class="num">Minuten</th><th class="num">Sterne</th><th></th></tr></thead><tbody>${matchRows}</tbody></table></div>`
+    : `<p class="sub">noch kein Jugendspiel</p>`;
+
+  return `<div class="pc-head">
+      <div><h2>${esc(p.name)}</h2><div class="sub">${esc(head)}</div>
+      <div class="sub"><span>Hochstufen</span>: <span>${esc(promo(p.promotableIn))}</span></div></div>
+      <button class="pc-close" aria-label="Schließen">×</button></div>
+    <div class="pc-chips">${chips.join("")}</div>
+    <h3>Bekannte Fähigkeiten (aktuell / max.)</h3>${skillRows}
+    ${trainParts.length ? `<p class="sub">${trainParts.join(" · ")}</p>` : ""}
+    <p class="sub">★ = laut Scout eine der drei besten Fähigkeiten. ✓ = Maximum erreicht.</p>
+    <h3>Einschätzung</h3><div class="pc-train">${why(a.reasons) || "–"}</div>
+    <h3>Jugendspiele</h3>${matches}`;
 }
 
 function trainingSelect(slot: keyof YouthTraining, value: YouthSkill | null, locked: boolean): string {

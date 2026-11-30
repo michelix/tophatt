@@ -594,7 +594,7 @@ function renderYouthPage() {
   const hrfDate = new Date(hrf.team.hrfDate.replace(" ", "T"));
   const now = isNaN(hrfDate.getTime()) ? new Date() : hrfDate;
   const youth = state.ho?.youth ?? null;
-  renderYouth($("#youthOut"), parseYouth(hrf.raw, youth), !!youth, now, hoYouthTraining(youth));
+  renderYouth($("#youthOut"), parseYouth(hrf.raw, youth), !!youth, now, hoYouthTraining(youth), openCardHtml);
 }
 
 function renderDataChip() {
@@ -3372,6 +3372,16 @@ function openPlayerCard(id: number) {
   if (!state.hrf?.players.some((p) => p.id === id)) return;
   cardPlayer = id;
   renderPlayerCard();
+  $("#playerCard").hidden = false;
+  $("#cardScrim").hidden = false;
+  requestAnimationFrame(() => $("#playerCard").classList.add("open"));
+  $<HTMLButtonElement>("#playerCard .pc-close")?.focus();
+}
+
+/** Karte mit fertigem Inhalt (Jugendspieler): gleiche Seitenleiste, aber kein Spieler der A-Mannschaft */
+function openCardHtml(html: string) {
+  cardPlayer = -1;
+  $("#playerCard").innerHTML = html;
   $("#playerCard").hidden = false;
   $("#cardScrim").hidden = false;
   requestAnimationFrame(() => $("#playerCard").classList.add("open"));
