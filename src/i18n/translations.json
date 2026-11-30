@@ -10271,6 +10271,54 @@
    "Completa el once en el amistoso, sin puesto de entrenamiento.",
    "Completa l'undici nell'amichevole, senza posto di allenamento.",
    "Uzupełnia jedenastkę w meczu towarzyskim, bez miejsca treningowego."
+  ],
+  "{0} Jahre, {1} Tage": [
+   "{0} years, {1} days",
+   "{0} años, {1} días",
+   "{0} anni, {1} giorni",
+   "{0} lat, {1} dni"
+  ],
+  "{0} Jahre, {1} Tage · in der Jugend seit {2}": [
+   "{0} years, {1} days · in the youth squad since {2}",
+   "{0} años, {1} días · en la cantera desde {2}",
+   "{0} anni, {1} giorni · nelle giovanili dal {2}",
+   "{0} lat, {1} dni · w juniorach od {2}"
+  ],
+  "Haupttraining": [
+   "Primary training",
+   "Entrenamiento principal",
+   "Allenamento principale",
+   "Trening główny"
+  ],
+  "Jugendspiele": [
+   "Youth matches",
+   "Partidos juveniles",
+   "Partite giovanili",
+   "Mecze juniorów"
+  ],
+  "Sterne": [
+   "Stars",
+   "Estrellas",
+   "Stelle",
+   "Gwiazdki"
+  ],
+  "Minuten": [
+   "Minutes",
+   "Minutos",
+   "Minuti",
+   "Minuty"
+  ],
+  "im Tor, nicht gezählt": [
+   "in goal, not counted",
+   "en la portería, no contado",
+   "in porta, non contata",
+   "w bramce, nie liczony"
+  ],
+  "★ = laut Scout eine der drei besten Fähigkeiten. ✓ = Maximum erreicht.": [
+   "★ = one of the three best skills according to the scout. ✓ = maximum reached.",
+   "★ = una de las tres mejores habilidades según el ojeador. ✓ = máximo alcanzado.",
+   "★ = una delle tre abilità migliori secondo l'osservatore. ✓ = massimo raggiunto.",
+   "★ = jedna z trzech najlepszych umiejętności według skauta. ✓ = maksimum osiągnięte."
   ]
  }
 }
