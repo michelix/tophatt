@@ -5,6 +5,7 @@
 // Personal, Finanzen, Mannschaft, Kader). Quelle ist die HRF-Datei aus HO; das Archiv
 // bleibt erhalten, auch wenn alte HRF-Dateien gelöscht werden.
 
+import { trainedSkill } from "./development";
 import { parseHrf, parseSections } from "./hrf";
 import { loc } from "./locale";
 
@@ -329,6 +330,35 @@ export function skillChanges(prev: WeekSnapshot, cur: WeekSnapshot): SkillUp[] {
     for (const k of SKILL_KEYS) if (p[k] !== o[k]) out.push({ id: p.id, name: p.name, skill: k, from: o[k], to: p[k] });
   }
   return out;
+}
+
+export interface SkillGroup {
+  skill: SkillKey;
+  /** true = Aufstiege, false = Verluste */
+  up: boolean;
+  /** in der Vorwoche trainierte Fähigkeit (deren Freitagstraining führt zu dieser Woche) */
+  trained: boolean;
+  players: { name: string; from: number; to: number }[];
+}
+
+/**
+ * Fähigkeitssprünge zum Anzeigen gruppiert: je Fähigkeit und Richtung eine Gruppe.
+ * Reihenfolge: trainierte Fähigkeit, übrige Aufstiege, Verluste; innerhalb nach Anzahl Spieler, dann SKILL_KEYS.
+ */
+export function skillGroups(prev: WeekSnapshot, cur: WeekSnapshot): SkillGroup[] {
+  const trained = trainedSkill(prev.training.type);
+  const map = new Map<string, SkillGroup>();
+  for (const u of skillChanges(prev, cur)) {
+    const up = u.to > u.from;
+    const key = `${u.skill}|${up}`;
+    let g = map.get(key);
+    if (!g) map.set(key, (g = { skill: u.skill, up, trained: up && u.skill === trained, players: [] }));
+    g.players.push({ name: u.name, from: u.from, to: u.to });
+  }
+  const rank = (g: SkillGroup) => (g.trained ? 0 : g.up ? 1 : 2);
+  const groups = [...map.values()];
+  for (const g of groups) g.players.sort((a, b) => a.name.localeCompare(b.name, loc()));
+  return groups.sort((a, b) => rank(a) - rank(b) || b.players.length - a.players.length || SKILL_KEYS.indexOf(a.skill) - SKILL_KEYS.indexOf(b.skill));
 }
 
 /** Was hat sich von einer Woche zur nächsten geändert? Einstellungen zuerst, dann Folgen. */

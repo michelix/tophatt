@@ -6,7 +6,9 @@
 import {
   type Change,
   type HistoryArchive,
+  type SkillGroup,
   type WeekSnapshot,
+  SKILL_DE,
   archiveCsv,
   diffWeeks,
   euro,
@@ -14,6 +16,7 @@ import {
   mergeSnapshot,
   parseArchive,
   serializeArchive,
+  skillGroups,
   snapshotFromHrf,
   weekMetrics,
   weekOf,
@@ -292,6 +295,19 @@ function chip(c: Change): string {
   return `<span class="hchip ${cls}">${esc(c.label)}${val}</span>`;
 }
 
+/** Fähigkeiten: je Fähigkeit und Richtung eine Zeile, trainierte mit Stern zuerst */
+function skillBlock(groups: SkillGroup[]): string {
+  if (!groups.length) return "";
+  const rows = groups
+    .map((g) => {
+      const head = `<span class="hsk-head ${g.up ? "up" : "down"}"><span aria-hidden="true">${g.up ? "▲" : "▼"}</span> <span>${esc(SKILL_DE[g.skill])}</span>${g.trained ? ` <span class="hsk-star" title="trainiert">★</span>` : ""}</span>`;
+      const players = g.players.map((p) => `<span class="hsk-p"><span>${esc(p.name)}</span> <span class="ft">${p.from}→<b>${p.to}</b></span></span>`).join("");
+      return `<div class="hsk-row ${g.up ? "up" : "down"}">${head}<span class="hsk-list">${players}</span></div>`;
+    })
+    .join("");
+  return `<div class="hgroup hskills"><span class="sub">Fähigkeiten</span><div class="hsk">${rows}</div></div>`;
+}
+
 function settingsLine(w: WeekSnapshot): string {
   const s = w.staff;
   const parts = [
@@ -370,13 +386,13 @@ export function renderHistory() {
       const prev = i > 0 ? weeks[i - 1] : null;
       const ch = prev ? diffWeeks(prev, w) : [];
       const settings = ch.filter((c) => c.kind === "setting" || c.kind === "staff");
-      const skills = ch.filter((c) => c.kind === "skill");
+      const skills = prev ? skillBlock(skillGroups(prev, w)) : "";
       const other = ch.filter((c) => c.kind === "result" || c.kind === "squad");
       const group = (title: string, list: Change[], max = 99) =>
         list.length ? `<div class="hgroup"><span class="sub">${title}</span>${list.slice(0, max).map(chip).join("")}${list.length > max ? `<span class="sub">+${list.length - max} weitere</span>` : ""}</div>` : "";
       const body = prev
         ? ch.length
-          ? group("Einstellungen", settings) + group("Fähigkeiten", skills, 12) + group("Ergebnisse und Kader", other)
+          ? group("Einstellungen", settings) + skills + group("Ergebnisse und Kader", other)
           : `<p class="sub">Keine Änderungen zur Vorwoche.</p>`
         : `<p class="sub">Startpunkt des Verlaufs.</p>`;
       return `<article class="hweek">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { archiveCsv, diffWeeks, emptyArchive, mergeArchives, mergeSnapshot, parseArchive, serializeArchive, snapshotFromHrf, weekMetrics, weekOf } from "../src/core/history";
+import { archiveCsv, diffWeeks, emptyArchive, mergeArchives, mergeSnapshot, parseArchive, serializeArchive, skillGroups, snapshotFromHrf, weekMetrics, weekOf } from "../src/core/history";
 
 const text = readFileSync("test/fixtures/team.hrf", "utf8");
 
@@ -84,6 +84,28 @@ describe("Verlauf", () => {
     const csv = archiveCsv(a.weeks);
     expect(csv.split("\r\n")).toHaveLength(3);
     expect(csv).toContain("2026-11-20;96;");
+  });
+
+  it("gruppiert Fähigkeitsänderungen nach Fähigkeit, trainierte zuerst, Verluste zuletzt", () => {
+    const prev = snapshotFromHrf(text)!;
+    prev.training = { ...prev.training, type: 8 }; // Spielaufbau trainiert
+    const cur = structuredClone(prev);
+    const [a, b, c, d] = cur.squad;
+    a.stamina += 1;
+    b.stamina += 1;
+    c.playmaking += 2;
+    d.stamina -= 1;
+    a.scoring += 1;
+    const g = skillGroups(prev, cur);
+    expect(g.map((x) => [x.skill, x.up, x.trained])).toEqual([
+      ["playmaking", true, true],
+      ["stamina", true, false],
+      ["scoring", true, false],
+      ["stamina", false, false],
+    ]);
+    expect(g[0].players).toEqual([{ name: c.name, from: c.playmaking - 2, to: c.playmaking }]);
+    expect(g[1].players.map((p) => p.name)).toEqual([a.name, b.name].sort((x, y) => x.localeCompare(y)));
+    expect(skillGroups(prev, structuredClone(prev))).toEqual([]);
   });
 
   it("überlebt Export und Import und verwirft kaputte Daten", () => {
