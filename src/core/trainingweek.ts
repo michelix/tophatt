@@ -27,7 +27,15 @@ const isKeeperType = (p: Player) => p.keeper >= Math.max(p.defending, p.playmaki
  * Vorschlag für die Kader: A = Stammelf der Liga, B = bis zu 11 weitere Spieler (ein Torwart, sonst nach
  * Trainingsnutzen), Rest = alle übrigen. Eigene Zuordnungen (`own`) gehen vor.
  */
-export function suggestSquads(players: Player[], leagueIds: number[], t: TrainingDef | undefined, own: Record<number, SquadTier> = {}, exclude: ReadonlySet<number> = new Set()): Map<number, SquadTier> {
+export function suggestSquads(
+  players: Player[],
+  leagueIds: number[],
+  t: TrainingDef | undefined,
+  own: Record<number, SquadTier> = {},
+  exclude: ReadonlySet<number> = new Set(),
+  /** Trainee-Sterne: mehr Sterne kommen zuerst in den B-Kader */
+  stars: ReadonlyMap<number, number> = new Map(),
+): Map<number, SquadTier> {
   const out = new Map<number, SquadTier>();
   const a = new Set(leagueIds);
   for (const p of players) if (a.has(p.id)) out.set(p.id, "A");
@@ -36,7 +44,7 @@ export function suggestSquads(players: Player[], leagueIds: number[], t: Trainin
   // ein Torwart für das zweite Spiel, der beste übrige
   const keeper = rest.filter(isKeeperType).sort((x, y) => y.keeper - x.keeper)[0];
   // wer nicht mehr trainiert werden soll (Verkauf, Entlassung), gehört nicht in die Trainingsgruppe
-  const field = rest.filter((p) => p !== keeper && !isKeeperType(p) && !exclude.has(p.id)).sort((x, y) => benefit(y) - benefit(x) || x.age - y.age);
+  const field = rest.filter((p) => p !== keeper && !isKeeperType(p) && !exclude.has(p.id)).sort((x, y) => (stars.get(y.id) ?? 0) - (stars.get(x.id) ?? 0) || benefit(y) - benefit(x) || x.age - y.age);
   const b = [...(keeper ? [keeper] : []), ...field.slice(0, keeper ? 10 : 11)];
   for (const p of b) out.set(p.id, "B");
   for (const p of rest) if (!out.has(p.id)) out.set(p.id, "R");

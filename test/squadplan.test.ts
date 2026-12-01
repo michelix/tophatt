@@ -68,6 +68,31 @@ describe("Kaderplanung für den ganzen Kader", () => {
     expect(q.players.find((x) => x.player.id === inB.player.id)!.role).not.toBe("bsquad");
   });
 
+  it("Trainee-Sterne gehen im B-Kader vor; künftige Trainer sind nie überzählig", () => {
+    const t = TRAININGS[8];
+    const base = planWholeSquad(hrf.players, positions, flat(), { training: t });
+    // Konkurrenz: zehn junge Spielmacher mehr; der Feldspieler mit dem kleinsten Trainingsnutzen fällt heraus, mit Sternen nicht
+    const mid = base.players.find((x) => x.role === "bsquad" && x.group === "innerMidfield")!.player;
+    const crowd = [...hrf.players, ...Array.from({ length: 10 }, (_, i) => ({ ...mid, id: 900000 + i, age: 17, playmaking: 6 }))];
+    const c0 = planWholeSquad(crowd, positions, flat(), { training: t });
+    const loser = c0.players
+      .filter((x) => x.role === "surplus" && x.group !== "goal" && x.player.injury <= 2)
+      .sort((a, b) => trainingPriority(a.player, t) - trainingPriority(b.player, t))[0];
+    expect(loser).toBeDefined();
+    const p = planWholeSquad(crowd, positions, flat(), { training: t, stars: new Map([[loser.player.id, 2]]) });
+    const got = p.players.find((x) => x.player.id === loser.player.id)!;
+    expect(got.role).toBe("bsquad");
+    expect(got.reason).toContain("-Training");
+    // ein B-Kader-Spieler auf „Nicht trainieren“ wird überzählig, als künftiger Trainer aber nicht
+    const inB = base.players.find((x) => x.role === "bsquad" && x.group !== "goal" && x.player.injury <= 0)!;
+    const exclude = new Set([inB.player.id]);
+    const ex = planWholeSquad(hrf.players, positions, flat(), { training: t, exclude });
+    expect(ex.players.find((x) => x.player.id === inB.player.id)!.role).toBe("surplus");
+    const q = planWholeSquad(hrf.players, positions, flat(), { training: t, exclude, futureCoaches: new Set([inB.player.id]) });
+    expect(q.players.find((x) => x.player.id === inB.player.id)!.role).toBe("coach");
+    expect(q.surplusSalary).toBeCloseTo(ex.surplusSalary - inB.player.salary, 6);
+  });
+
   it("Torhüter stehen im Tor, Feldspieler nicht", () => {
     const isKeeper = (p: Player) => p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.passing, p.scoring);
     for (const x of plan.players) if (x.role !== "starter") expect(x.group === "goal").toBe(isKeeper(x.player));

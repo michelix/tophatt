@@ -36,6 +36,8 @@ import { type PlannedMove, currentBackups, initOrdersPage, loadOrders, ordersBlo
 import { teamPlayers } from "../core/hodata";
 import { type SquadPlan, planWholeSquad } from "../core/squadplan";
 import { type PlanFilter, planViewHtml } from "./plan-view";
+import { suggestStars } from "../core/trainees";
+import { cycleStars, futureCoaches, isOwnCoach, plannedCoach, setSuggestedStars, starHtml, starMap, starsOf, toggleOwnCoach } from "./stars";
 import { avatarHtml, cutoutAvatars } from "./avatar";
 import { LEVEL_DE } from "../core/staff";
 import { type PortfolioEntry, ROLE_DE as PF_ROLE_DE, SETTLED_EXPERIENCE, attackOf, defenceOf, trainingPortfolio } from "../core/portfolio";
@@ -457,8 +459,8 @@ function compute() {
     scheduleFormations();
     if (!state.manualEdited) state.manual = formationPositions();
     state.week = trainingWeekNow();
-    refreshFriendly();
     state.setup = trainingSetup();
+    refreshFriendly();
     state.outlooks = new Map(hrf.players.map((p) => [p.id, outlookFor(p, startSkills(p), state.setup!, trainingShare(p.id))]));
     const projections = new Map(hrf.players.map((p) => [p.id, project(startSkills(p), p.age, p.ageDays, state.setup!, trainingShare(p.id), 32)]));
     state.projection = (p) => projections.get(p.id)!;
@@ -513,11 +515,57 @@ function refreshFriendly() {
   const m = state.match;
   const leagueInWeek = !w || !m || m.date.getTime() < w.window.end.getTime();
   const positions = state.manual.length ? state.manual : state.league.lineup.positions;
+  refreshStars();
   try {
-    state.friendly = planFriendly(hrf.players, { positions: leagueInWeek ? positions : [] }, hrf.team.trainingType, bruisedOk(), w?.played, hrf.team.formationExperience, state.noTrain);
+    state.friendly = planFriendly(hrf.players, { positions: leagueInWeek ? positions : [] }, hrf.team.trainingType, bruisedOk(), w?.played, hrf.team.formationExperience, state.noTrain, starMap());
   } catch {
     state.friendly = null;
   }
+}
+
+/** Trainee-Sterne neu vorschlagen: aktuelles Training, verglichen mit den Stammspielern der eigenen Aufstellung */
+function refreshStars() {
+  const hrf = state.hrf;
+  if (!hrf || !state.setup) return setSuggestedStars(new Map());
+  const starters = state.manual.length === 11 ? state.manual : (state.league?.lineup.positions ?? []);
+  setSuggestedStars(suggestStars(hrf.players, starters, state.setup, startSkills));
+}
+
+/**
+ * Trainees mit mindestens zwei Sternen (oder eigener Markierung), die diese Woche in keinem Spiel auf einer
+ * Trainingsposition stehen (gespielt oder geplant: Liga-Aufstellung und zweites Spiel)
+ */
+function untrainedTrainees(): Player[] {
+  const hrf = state.hrf;
+  const t = hrf && TRAININGS[hrf.team.trainingType];
+  if (!hrf || !t || !state.week) return [];
+  const { league } = weekMatches();
+  const rows = weekRows(hrf.players, new Map(), t, state.week.played, league ? state.manual : [], secondLineup()?.lineup.positions ?? []);
+  const keeperType = (p: Player) => p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.scoring, p.passing);
+  return rows
+    .filter((r) => r.factor === 0 && r.player.injury < 1 && !state.noTrain.has(r.player.id) && starsOf(r.player.id) >= 2 && (t.skill === "keeper" || !keeperType(r.player)))
+    .map((r) => r.player)
+    .sort((a, b) => starsOf(b.id) - starsOf(a.id) || a.age - b.age);
+}
+
+function traineeAlert(): string {
+  const list = untrainedTrainees();
+  if (!list.length) return "";
+  const t = TRAININGS[state.hrf!.team.trainingType]!;
+  return `<div class="tw-alert trainee-alert"><b>Trainees ohne Training:</b> <span>Diese Woche in keinem Spiel auf einer „${esc(t.name)}“-Position.</span> ${list
+    .map((p) => `${starHtml(p.id)}<button type="button" class="linkbtn pname-link" data-detail="${p.id}">${esc(p.name)}</button> (${p.age})`)
+    .join(", ")}</div>`;
+}
+
+/** Sterne oder künftiger Trainer geändert: Planung und alle Ansichten mit Namen neu */
+function starsChanged() {
+  tierCache = null;
+  refreshFriendly();
+  refreshSquadPlan();
+  renderLineup();
+  renderTrainingWeek();
+  renderPlan();
+  if (cardPlayer > 0) renderPlayerCard();
 }
 
 /** Anteil Training der Trainingsfertigkeit pro Woche: Liga- oder Freundschaftsspiel auf Trainingsposition */
@@ -1367,13 +1415,13 @@ function editPitch(): string {
     return `<div class="slot${picked}" draggable="${state.editMode}" data-role="${role}" data-pid="${pos.playerId}" style="${style}" title="${esc(ratingTitle)}">
       <div class="role">${ROLE_DE[role]}</div>
       <div class="token av tk-${tierOf(pos.playerId) ?? "R"} ${fc}">${p ? tokenFace(p) : "?"}${p ? `<span class="stat">${de(playerPositionRating(p, role, pos.behaviour), 1)}</span>` : ""}${warn ? `<span class="warn" title="${esc(warnText(p!))}">!</span>` : ""}${trainingBadge(pos.playerId)}${pos.behaviour ? `<span class="bh" title="${BEHAVIOUR_DE[pos.behaviour]}">${BEHAVIOUR_SHORT[pos.behaviour]}</span>` : ""}</div>
-      <div class="pname">${esc((p?.name ?? "?").split(" ").slice(-1)[0])}</div>
+      <div class="pname">${p ? starHtml(p.id) : ""}${esc((p?.name ?? "?").split(" ").slice(-1)[0])}</div>
       <div class="meta">Form ${p?.form ?? "-"} · Kond. ${p?.stamina ?? "-"} ${tags}</div>
       ${movePills(pos.playerId, moves, byId)}
     </div>`;
   });
   const mine = manualEval();
-  return `${rolesBar(C, byId)}<div class="field">${FIELD_LINES}<div class="pitch edit">${slots.join("")}</div>
+  return `${traineeAlert()}${rolesBar(C, byId)}<div class="field">${FIELD_LINES}<div class="pitch edit">${slots.join("")}</div>
     <div class="stats-strip"><span>${formationLabel(formationCode(state.manual))}</span><span><b>${mine.hatStats.toFixed(0)}</b> HatStats${hsDiff(mine.hatStats - L.hatStats)}</span><span>${state.manual.length}/11</span></div></div>
     ${benchHtml(C)}
     <div class="flow-legend"><span><i style="color:#3ddc6a"></i>passende Position</span><span><i style="color:#ffd23f"></i>geht</span><span><i style="color:#ff5a4a"></i>schwach</span><span><i style="color:#b4bcc4"></i>Notlösung</span><span>gilt für Ring und Linien · Zahl = Positionsstärke · ! = Warnung · OFF/DEF/MIT/AUS = Verhalten</span><span class="tk-legend"><i class="tk-A"></i>A-Kader <i class="tk-B"></i>B-Kader <i class="tk-R"></i>Rest · Kreisfarbe = Kader (änderbar unter Trainingswoche)</span><span><b class="lg-out">▼</b> raus · <b class="lg-in">▲</b> rein · <b class="lg-swap">⇄</b> Tausch, mit Minute (* = nur unter Bedingung) · <b class="lg-bad">!</b> passt nicht mehr zur Aufstellung · antippen öffnet die Anweisungen · Res. = Reserve (zweite Bankreihe)</span>${state.week ? `<span><b class="trb done">✓</b> diese Woche schon trainiert · <b class="trb half">½</b> halb · ohne Zeichen = noch nicht trainiert</span>` : ""}</div>
@@ -1432,7 +1480,7 @@ function benchHtml(C: Lineup): string {
     return `<div class="bslot${picked}" draggable="${state.editMode}" data-bench="${slot}" data-pid="${p.id}" title="${esc(`${BENCH_DE[slot]}: ${p.name}, Stärke ${v.toFixed(2)}, Form ${p.form}, Kondition ${p.stamina}${own ? "" : " · automatisch gewählt"}`)}">
       <div class="role">${BENCH_SHORT[slot]}</div>
       <div class="token av tk-${tierOf(p.id) ?? "R"}">${tokenFace(p)}<span class="stat">${de(v, 1)}</span>${trainingBadge(p.id)}</div>
-      <div class="pname">${esc(p.name.split(" ").slice(-1)[0])}</div>
+      <div class="pname">${starHtml(p.id)}${esc(p.name.split(" ").slice(-1)[0])}</div>
       ${moves.has(p.id) ? movePills(p.id, moves, byId) : `<div class="meta">${own ? "von dir" : "auto"}</div>`}
       ${backups[slot] ? `<div class="bk-res" title="${esc(`Reserve: Ist ${p.name} schon eingewechselt und wird auf dieser Position noch ein Ersatz gebraucht, kommt ${byId.get(backups[slot]!)?.name ?? "?"}.`)}">Res. ${esc((byId.get(backups[slot]!)?.name ?? "?").split(" ").slice(-1)[0])}</div>` : ""}
     </div>`;
@@ -1676,7 +1724,7 @@ function poolHtml(): string {
     const tier = tierOf(p.id) ?? "R";
     return `<div class="pchip ht tier-${tier}${off ? " off" : ""}${tf >= DONE_FACTOR ? " tr-done" : tf > 0 ? " tr-half" : state.week ? " tr-open" : ""}${pick?.kind === "pool" && pick.id === p.id ? " picked" : ""}" ${off || !state.editMode ? "" : `draggable="true"`} data-pid="${p.id}">
       <span class="pc-tile token av tk-${tier}">${tokenFace(p)}${shirtNo(p) ? `<span class="no">${shirtNo(p)}</span>` : ""}</span>
-      <span class="pc-main"><span class="pc-line"><span class="n">${esc(p.name)}</span><span class="muted">${p.age} J. <button type="button" class="pinfo" data-detail="${p.id}" title="Details zu ${esc(p.name)}" aria-label="Details zu ${esc(p.name)}">i</button></span></span>
+      <span class="pc-main"><span class="pc-line"><span class="n">${starHtml(p.id)}${esc(p.name)}</span><span class="muted">${p.age} J. <button type="button" class="pinfo" data-detail="${p.id}" title="Details zu ${esc(p.name)}" aria-label="Details zu ${esc(p.name)}">i</button></span></span>
       <span class="pc-bars">${bars}</span>
       <span class="m">${g} ${m.value.toFixed(1)} · Form ${p.form} · Kond. ${p.stamina}${st}</span></span></div>`;
   };
@@ -2591,7 +2639,7 @@ function refreshSquadPlan() {
   const B = weakBasis();
   if (!hrf || !B) return;
   state.squadPlan = state.projection
-    ? planWholeSquad(hrf.players, B.positions, state.projection, { training: TRAININGS[hrf.team.trainingType], own: state.squadOwn, exclude: state.noTrain })
+    ? planWholeSquad(hrf.players, B.positions, state.projection, { training: TRAININGS[hrf.team.trainingType], own: state.squadOwn, exclude: state.noTrain, stars: starMap(), futureCoaches: futureCoaches() })
     : null;
   state.profiles = searchProfiles(hrf.players, state.weak, state.plans, state.squadPlan);
 }
@@ -2872,7 +2920,7 @@ function renderDevChart() {
 
 function renderPlan() {
   if (!state.squadPlan) return;
-  $("#planOut").innerHTML = planViewHtml(state.squadPlan, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter);
+  $("#planOut").innerHTML = planViewHtml(state.squadPlan, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter, starHtml);
 }
 
 function renderSchedule() {
@@ -2976,7 +3024,7 @@ function squadTiers(): Map<number, SquadTier> {
   const t = TRAININGS[hrf.team.trainingType];
   const lc = leagueChoice();
   const ids = (lc ? lc.pick.positions : (state.league?.lineup.positions ?? [])).map((p) => p.playerId);
-  return suggestSquads(hrf.players, ids, t, state.squadOwn, state.noTrain);
+  return suggestSquads(hrf.players, ids, t, state.squadOwn, state.noTrain, starMap());
 }
 
 /** Kaderzuordnung ohne eigene Änderungen (zum Vergleichen) */
@@ -3136,7 +3184,7 @@ function renderTrainingWeek() {
       .map((p) => {
         const pl = byId.get(p.playerId);
         const lvl = trainingFor(p.role, t);
-        return `<span class="tw-pl${lvl === "voll" ? " tr" : lvl === "teilweise" ? " half" : ""}">${tierBadge(p.playerId)}${esc((pl?.name ?? "?").split(" ").slice(-1)[0])} <i>${positionShort(p.role)}</i></span>`;
+        return `<span class="tw-pl${lvl === "voll" ? " tr" : lvl === "teilweise" ? " half" : ""}">${tierBadge(p.playerId)}${starHtml(p.playerId)}${esc((pl?.name ?? "?").split(" ").slice(-1)[0])} <i>${positionShort(p.role)}</i></span>`;
       })
       .join("");
     const differs = lc && cur !== lc.pick.formation;
@@ -3159,7 +3207,7 @@ function renderTrainingWeek() {
       .sort((a, b) => a.role - b.role)
       .map((p) => {
         const lvl = trainingFor(p.role, t);
-        return `<span class="tw-pl${lvl === "voll" ? " tr" : lvl === "teilweise" ? " half" : ""}">${tierBadge(p.playerId)}${esc((byId.get(p.playerId)?.name ?? "?").split(" ").slice(-1)[0])} <i>${positionShort(p.role)}</i></span>`;
+        return `<span class="tw-pl${lvl === "voll" ? " tr" : lvl === "teilweise" ? " half" : ""}">${tierBadge(p.playerId)}${starHtml(p.playerId)}${esc((byId.get(p.playerId)?.name ?? "?").split(" ").slice(-1)[0])} <i>${positionShort(p.role)}</i></span>`;
       })
       .join("");
   const pct = (x: number | null) => (x === null ? "–" : `${Math.round(x * 100)} %`);
@@ -3221,7 +3269,7 @@ function renderTrainingWeek() {
         const seg = (["A", "B", "R"] as SquadTier[])
           .map((x) => `<button type="button" class="kd-btn kd-${x}${r.tier === x ? " on" : ""}" data-twtier="${p.id}:${x}" title="${TIER_NAME[x]}${suggested.get(p.id) === x ? " (Vorschlag)" : ""}">${x === "R" ? "–" : x}</button>`)
           .join("");
-        return `<tr${state.noTrain.has(p.id) ? ' class="nt"' : ""}><td><span class="tw-name">${miniFace(p)}<button type="button" class="linkbtn pname-link" data-detail="${p.id}">${esc(p.name)}</button>${own && own !== suggested.get(p.id) ? ` <span class="muted" title="von dir zugeordnet">✎</span>` : ""}</span></td><td>${p.age}</td><td>${p[t.skill]}</td>
+        return `<tr${state.noTrain.has(p.id) ? ' class="nt"' : ""}><td><span class="tw-name">${miniFace(p)}<button type="button" class="linkbtn pname-link" data-detail="${p.id}">${esc(p.name)}</button>${starHtml(p.id, true)}${own && own !== suggested.get(p.id) ? ` <span class="muted" title="von dir zugeordnet">✎</span>` : ""}</span></td><td>${p.age}</td><td>${p[t.skill]}</td>
           <td><span class="tw-nb" style="width:${Math.max(3, Math.round((56 * r.benefit) / maxB))}px" title="Trainingsnutzen ${r.benefit.toFixed(1)}"></span></td>
           <td>${slot(r.leagueRole, r.playedSources)}</td><td>${slot(r.secondRole)}</td><td>${status(r)}</td><td class="kd-seg">${seg}</td></tr>`;
       })
@@ -3278,7 +3326,7 @@ function renderTrainingWeek() {
       <p class="sub">Grundlage ist das letzte Spiel je Spieler laut HO-Download. Hat jemand in beiden Spielen gespielt, zählt nur das letzte.</p></div>`;
   }
 
-  out.innerHTML = `${closedCard}${hero}<div class="tw-games">${leagueCard}${secondCard}</div>${alert}${noTrainCard}${squads}${rules}`;
+  out.innerHTML = `${closedCard}${hero}<div class="tw-games">${leagueCard}${secondCard}</div>${traineeAlert()}${alert}${noTrainCard}${squads}${rules}`;
   const dl = $<HTMLButtonElement>("#dlFriendly");
   dl.textContent = second?.kind === "pokal" ? "Pokal-Aufstellung für HO speichern" : "Freundschaftsspiel für HO speichern";
   $("#friendlyIdLabel").firstChild!.textContent = second?.kind === "pokal" ? "Spiel-ID Pokalspiel" : "Spiel-ID Freundschaftsspiel";
@@ -3486,6 +3534,8 @@ function renderPlayerCard() {
       <button class="pc-close" aria-label="Schließen">×</button></div>
     <div class="pc-chips">${chips.join("")}</div>
     <div class="pc-kader"><span class="sub">Kader</span><span class="kd-seg">${seg}</span><span class="sub">Vorschlag: ${TIER_NAME[suggested ?? "R"]}</span></div>
+    <div class="pc-kader"><span class="sub">Trainee</span>${starHtml(p.id, true)}<span class="sub">${esc(starsOf(p.id) ? `${starsOf(p.id)} von 3` : "kein Trainee")}</span></div>
+    <div class="pc-kader"><label class="pc-coach"><input type="checkbox" data-pccoach${plannedCoach() === p.id ? " checked disabled" : isOwnCoach(p.id) ? " checked" : ""}> künftiger Trainer${plannedCoach() === p.id ? " (Trainer-Planung)" : ""}</label></div>
     <h3>Fertigkeiten</h3>${skillRows}
     <h3>Beste Positionen</h3><div class="pc-poss">${posCards}</div>
     ${trainHtml ? `<h3>Training und Entwicklung</h3>${trainHtml}` : ""}
@@ -3506,6 +3556,19 @@ function initPlayerCard() {
     },
     true,
   );
+  // Trainee-Sterne weiterschalten, wo immer sie als Knopf stehen (Capture: vor Editor und Zeilen-Klicks)
+  document.addEventListener(
+    "click",
+    (e) => {
+      const s = (e.target as HTMLElement).closest<HTMLElement>("[data-star]");
+      if (!s) return;
+      e.stopPropagation();
+      e.preventDefault();
+      cycleStars(Number(s.dataset.star));
+      starsChanged();
+    },
+    true,
+  );
   document.addEventListener("dblclick", (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>("#aufstellung [data-pid], #kader [data-pid]");
     if (el) openPlayerCard(Number(el.dataset.pid));
@@ -3517,6 +3580,11 @@ function initPlayerCard() {
   $("#playerCard").addEventListener("click", (e) => {
     const el = e.target as HTMLElement;
     if (el.closest(".pc-close")) return closePlayerCard();
+    if (el.matches("[data-pccoach]")) {
+      toggleOwnCoach(cardPlayer);
+      starsChanged();
+      return;
+    }
     const tb = el.closest<HTMLElement>("[data-pctier]");
     if (tb) {
       const tier = tb.dataset.pctier as SquadTier;
