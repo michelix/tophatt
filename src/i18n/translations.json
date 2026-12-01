@@ -10319,6 +10319,222 @@
    "★ = una de las tres mejores habilidades según el ojeador. ✓ = máximo alcanzado.",
    "★ = una delle tre abilità migliori secondo l'osservatore. ✓ = massimo raggiunto.",
    "★ = jedna z trzech najlepszych umiejętności według skauta. ✓ = maksimum osiągnięte."
+  ],
+  "Künftiger Trainer": [
+   "Future coach",
+   "Futuro entrenador",
+   "Futuro allenatore",
+   "Przyszły trener"
+  ],
+  "künftiger Trainer": [
+   "future coach",
+   "futuro entrenador",
+   "futuro allenatore",
+   "przyszły trener"
+  ],
+  "Trainee": [
+   "Trainee",
+   "Aprendiz",
+   "Allievo",
+   "Wychowanek"
+  ],
+  "kein Trainee": [
+   "no trainee",
+   "sin aprendiz",
+   "nessun allievo",
+   "brak wychowanka"
+  ],
+  "Kein Trainee.": [
+   "No trainee.",
+   "Sin aprendiz.",
+   "Nessun allievo.",
+   "Brak wychowanka."
+  ],
+  "Von dir: kein Trainee.": [
+   "Set by you: no trainee.",
+   "Elegido por ti: sin aprendiz.",
+   "Scelto da te: nessun allievo.",
+   "Twój wybór: brak wychowanka."
+  ],
+  "{0} von 3": [
+   "{0} of 3",
+   "{0} de 3",
+   "{0} su 3",
+   "{0} z 3"
+  ],
+  "Vorschlag: {0} Sterne.": [
+   "Suggestion: {0} stars.",
+   "Sugerencia: {0} estrellas.",
+   "Proposta: {0} stelle.",
+   "Propozycja: {0} gwiazdki."
+  ],
+  "Vorschlag: {0} Stern.": [
+   "Suggestion: {0} star.",
+   "Sugerencia: {0} estrella.",
+   "Proposta: {0} stella.",
+   "Propozycja: {0} gwiazdka."
+  ],
+  "Von dir: {0} Sterne.": [
+   "Set by you: {0} stars.",
+   "Elegido por ti: {0} estrellas.",
+   "Scelto da te: {0} stelle.",
+   "Twój wybór: {0} gwiazdki."
+  ],
+  "Von dir: {0} Stern.": [
+   "Set by you: {0} star.",
+   "Elegido por ti: {0} estrella.",
+   "Scelto da te: {0} stella.",
+   "Twój wybór: {0} gwiazdka."
+  ],
+  "Klick ändert.": [
+   "Click to change.",
+   "Haz clic para cambiar.",
+   "Clic per cambiare.",
+   "Kliknij, aby zmienić."
+  ],
+  "Trainees ohne Training:": [
+   "Trainees without training:",
+   "Aprendices sin entrenamiento:",
+   "Allievi senza allenamento:",
+   "Wychowankowie bez treningu:"
+  ],
+  "Diese Woche in keinem Spiel auf einer „{0}“-Position.": [
+   "Not on a “{0}” position in any match this week.",
+   "Esta semana en ningún partido en una posición de «{0}».",
+   "Questa settimana in nessuna partita in una posizione «{0}».",
+   "W tym tygodniu w żadnym meczu na pozycji „{0}”."
+  ],
+  "Soll Trainer werden (Führung {0}, Erfahrung {1}). Nicht verkaufen.": [
+   "Meant to become coach (leadership {0}, experience {1}). Don't sell.",
+   "Será entrenador (liderazgo {0}, experiencia {1}). No vender.",
+   "Diventerà allenatore (leadership {0}, esperienza {1}). Non vendere.",
+   "Ma zostać trenerem (przywództwo {0}, doświadczenie {1}). Nie sprzedawać."
+  ],
+  "Spielt auch im B-Kader (Freundschaftsspiel)": [
+   "Also plays in the B squad (friendly)",
+   "También juega en la plantilla B (amistoso)",
+   "Gioca anche nella rosa B (amichevole)",
+   "Gra też w kadrze B (mecz towarzyski)"
+  ],
+  "Trainer-Planung": [
+   "Coach planning",
+   "Planificación del entrenador",
+   "Pianificazione allenatore",
+   "Planowanie trenera"
+  ],
+  "Von dir": [
+   "Set by you",
+   "Elegido por ti",
+   "Scelto da te",
+   "Twój wybór"
+  ],
+  "{0} Stern": [
+   "{0} star",
+   "{0} estrella",
+   "{0} stella",
+   "{0} gwiazdka"
+  ],
+  "Rückgängig": [
+   "Undo",
+   "Deshacer",
+   "Annulla",
+   "Cofnij"
+  ],
+  "halb": [
+   "half",
+   "media",
+   "metà",
+   "połowa"
+  ],
+  "{0} voll": [
+   "{0} full",
+   "{0} completo",
+   "{0} completo",
+   "{0} pełny"
+  ],
+  "{0} halb": [
+   "{0} half",
+   "{0} medio",
+   "{0} metà",
+   "{0} połowa"
+  ],
+  "noch niemand": [
+   "nobody yet",
+   "nadie todavía",
+   "ancora nessuno",
+   "jeszcze nikt"
+  ],
+  "gespielt und geplant": [
+   "played and planned",
+   "jugado y planificado",
+   "giocato e pianificato",
+   "rozegrane i zaplanowane"
+  ],
+  "Trainingsplätze dieser Woche": [
+   "Training places this week",
+   "Puestos de entrenamiento esta semana",
+   "Posti di allenamento questa settimana",
+   "Miejsca treningowe w tym tygodniu"
+  ],
+  "Trainingsplatz diese Woche": [
+   "Training place this week",
+   "Puesto de entrenamiento esta semana",
+   "Posto di allenamento questa settimana",
+   "Miejsce treningowe w tym tygodniu"
+  ],
+  "Liga-Aufstellung und zweites Spiel, wie in der Trainingswoche": [
+   "league lineup and second match, as in the training week",
+   "alineación de liga y segundo partido, como en la semana de entrenamiento",
+   "formazione di campionato e seconda partita, come nella settimana di allenamento",
+   "skład ligowy i drugi mecz, jak w tygodniu treningowym"
+  ],
+  "Einteilung für die Trainingswoche übernehmen": [
+   "Apply this split to the training week",
+   "Aplicar esta división a la semana de entrenamiento",
+   "Applica questa suddivisione alla settimana di allenamento",
+   "Zastosuj ten podział w tygodniu treningowym"
+  ],
+  "Stammspieler → A, Ersatz und B-Kader → B, alle anderen → –. Eigene Sterne gehen zurück auf den Vorschlag.": [
+   "Starters → A, backups and B squad → B, everyone else → –. Your own stars go back to the suggestion.",
+   "Titulares → A, suplentes y plantilla B → B, el resto → –. Tus estrellas vuelven a la sugerencia.",
+   "Titolari → A, riserve e rosa B → B, tutti gli altri → –. Le tue stelle tornano alla proposta.",
+   "Podstawowi → A, rezerwowi i kadra B → B, pozostali → –. Twoje gwiazdki wracają do propozycji."
+  ],
+  "Einteilung übernommen: A, B und – wie in der Kaderplanung.": [
+   "Split applied: A, B and – as in squad planning.",
+   "División aplicada: A, B y – como en la planificación de plantilla.",
+   "Suddivisione applicata: A, B e – come nella pianificazione della rosa.",
+   "Podział zastosowany: A, B i – jak w planowaniu kadry."
+  ],
+  "{0} J.: {1} {2} → {3} in einer Saison mit vollem Training, {4}.": [
+   "{0} y.: {1} {2} → {3} in one season with full training, {4}.",
+   "{0} a.: {1} {2} → {3} en una temporada con entrenamiento completo, {4}.",
+   "{0} a.: {1} {2} → {3} tra una stagione con allenamento completo, {4}.",
+   "{0} l.: {1} {2} → {3} za jeden sezon przy pełnym treningu, {4}."
+  ],
+  "Platz {0} von {1} Trainees": [
+   "rank {0} of {1} trainees",
+   "puesto {0} de {1} aprendices",
+   "posto {0} di {1} allievi",
+   "miejsce {0} z {1} wychowanków"
+  ],
+  "kein Trainingsplatz frei ({0} pro Woche)": [
+   "no training place left ({0} per week)",
+   "ningún puesto de entrenamiento libre ({0} por semana)",
+   "nessun posto di allenamento libero ({0} a settimana)",
+   "brak wolnego miejsca treningowego ({0} na tydzień)"
+  ],
+  "Trainee-Sterne: ☆ = Vorschlag. So viele Spieler bis {0} Jahre, wie es pro Woche volle Trainingsplätze gibt, gereiht danach, wo die trainierte Fertigkeit nach einer Saison vollem Training steht: das beste Drittel ★★★, dann ★★, dann ★. ★ = von dir gesetzt; ein Klick auf die Sterne schaltet weiter. Mehr Sterne bekommen im Freundschaftsspiel zuerst einen Trainingsplatz. Künftiger Trainer: in der Trainer-Planung als Trainer aus dem Kader gewählt oder auf der Spielerkarte markiert; er ist nie überzählig.": [
+   "Trainee stars: ☆ = suggestion. As many players up to {0} years as there are full training places per week, ranked by where the trained skill stands after one season of full training: the best third ★★★, then ★★, then ★. ★ = set by you; clicking the stars cycles them. More stars get a training place in the friendly first. Future coach: chosen in the coach planning as a coach from the squad or marked on the player card; never surplus.",
+   "Estrellas de aprendiz: ☆ = sugerencia. Tantos jugadores de hasta {0} años como puestos de entrenamiento completo hay por semana, ordenados según dónde quede la habilidad entrenada tras una temporada de entrenamiento completo: el mejor tercio ★★★, luego ★★, luego ★. ★ = elegido por ti; un clic en las estrellas las cambia. Más estrellas reciben antes un puesto de entrenamiento en el amistoso. Futuro entrenador: elegido en la planificación del entrenador como entrenador de la plantilla o marcado en la ficha del jugador; nunca sobrante.",
+   "Stelle allievo: ☆ = proposta. Tanti giocatori fino a {0} anni quanti sono i posti di allenamento completo a settimana, ordinati in base a dove arriva l’abilità allenata dopo una stagione di allenamento completo: il terzo migliore ★★★, poi ★★, poi ★. ★ = scelto da te; un clic sulle stelle le cambia. Più stelle ricevono prima un posto di allenamento nell’amichevole. Futuro allenatore: scelto nella pianificazione dell’allenatore come allenatore dalla rosa o segnato nella scheda giocatore; mai in esubero.",
+   "Gwiazdki wychowanków: ☆ = propozycja. Tylu zawodników do {0} lat, ile jest pełnych miejsc treningowych w tygodniu, uszeregowanych według tego, gdzie trenowana umiejętność będzie po jednym sezonie pełnego treningu: najlepsza trzecia część ★★★, potem ★★, potem ★. ★ = twój wybór; kliknięcie gwiazdek je zmienia. Więcej gwiazdek dostaje pierwsze miejsce treningowe w meczu towarzyskim. Przyszły trener: wybrany w planowaniu trenera jako trener z kadry lub oznaczony na karcie zawodnika; nigdy zbędny."
+  ],
+  "Trainee-Sterne mit Training: {0} statt {1} (halbes Training zählt halb).": [
+   "Trainee stars with training: {0} instead of {1} (half training counts half).",
+   "Estrellas de aprendiz con entrenamiento: {0} en vez de {1} (el entrenamiento a medias cuenta la mitad).",
+   "Stelle allievo con allenamento: {0} invece di {1} (l'allenamento a metà conta la metà).",
+   "Gwiazdki wychowanków z treningiem: {0} zamiast {1} (połowa treningu liczy się w połowie)."
   ]
  }
 }

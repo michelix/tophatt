@@ -144,4 +144,13 @@ describe("Nicht trainieren und fast voll Trainierte", () => {
     const before = new Map([[id, { full: 89, partly: 0, sources: ["gespielt"] }]]);
     expect(onTraining(planTrainingLineup(hrf.players, hrf.team.trainingType, before))).not.toContain(id);
   });
+  it("Trainee-Sterne bekommen zuerst einen vollen Trainingsplatz", () => {
+    const full = (plan: ReturnType<typeof planTrainingLineup>) => plan.lineup.positions.filter((p) => trainingFor(p.role, t) === "voll").map((p) => p.playerId);
+    const first = planTrainingLineup(hrf.players, hrf.team.trainingType, new Map(), true);
+    const isKeeper = (p: (typeof hrf.players)[number]) => p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.scoring, p.passing);
+    const left = hrf.players.find((p) => !full(first).includes(p.id) && p.injury < 0 && !isKeeper(p))!;
+    expect(left).toBeDefined();
+    const starred = planTrainingLineup(hrf.players, hrf.team.trainingType, new Map(), true, {}, undefined, new Set(), new Map([[left.id, 1]]));
+    expect(full(starred)).toContain(left.id);
+  });
 });

@@ -4,7 +4,7 @@ import { parseHrf } from "../src/core/hrf";
 import { type Player, Role, defaultMatchSettings } from "../src/core/model";
 import { HATSTATS_OBJECTIVE, optimizeLineup } from "../src/core/optimizer";
 import { DEV_SKILLS, type ProjectionPoint } from "../src/core/development";
-import { B_SIZE, planWholeSquad } from "../src/core/squadplan";
+import { B_SIZE, planWholeSquad, tiersFromPlan } from "../src/core/squadplan";
 import { TRAININGS, trainingPriority } from "../src/core/training";
 
 const hrf = parseHrf(readFileSync(new URL("./fixtures/team.hrf", import.meta.url), "utf8"));
@@ -66,6 +66,40 @@ describe("Kaderplanung für den ganzen Kader", () => {
     expect(p.players.find((x) => x.player.id === inB.player.id)!.role).not.toBe("bsquad");
     const q = planWholeSquad(hrf.players, positions, flat(), { training: t, exclude: new Set([inB.player.id]) });
     expect(q.players.find((x) => x.player.id === inB.player.id)!.role).not.toBe("bsquad");
+  });
+
+  it("Trainee-Sterne gehen im B-Kader vor; künftige Trainer sind nie überzählig", () => {
+    const t = TRAININGS[8];
+    const base = planWholeSquad(hrf.players, positions, flat(), { training: t });
+    // Konkurrenz: zehn junge Spielmacher mehr; der Feldspieler mit dem kleinsten Trainingsnutzen fällt heraus, mit Sternen nicht
+    const mid = base.players.find((x) => x.role === "bsquad" && x.group === "innerMidfield")!.player;
+    const crowd = [...hrf.players, ...Array.from({ length: 10 }, (_, i) => ({ ...mid, id: 900000 + i, age: 17, playmaking: 6 }))];
+    const c0 = planWholeSquad(crowd, positions, flat(), { training: t });
+    const loser = c0.players
+      .filter((x) => x.role === "surplus" && x.group !== "goal" && x.player.injury <= 2)
+      .sort((a, b) => trainingPriority(a.player, t) - trainingPriority(b.player, t))[0];
+    expect(loser).toBeDefined();
+    const p = planWholeSquad(crowd, positions, flat(), { training: t, stars: new Map([[loser.player.id, 2]]) });
+    const got = p.players.find((x) => x.player.id === loser.player.id)!;
+    expect(got.role).toBe("bsquad");
+    expect(got.reason).toContain("-Training");
+    // ein B-Kader-Spieler auf „Nicht trainieren“ wird überzählig, als künftiger Trainer aber nicht
+    const inB = base.players.find((x) => x.role === "bsquad" && x.group !== "goal" && x.player.injury <= 0)!;
+    const exclude = new Set([inB.player.id]);
+    const ex = planWholeSquad(hrf.players, positions, flat(), { training: t, exclude });
+    expect(ex.players.find((x) => x.player.id === inB.player.id)!.role).toBe("surplus");
+    const q = planWholeSquad(hrf.players, positions, flat(), { training: t, exclude, futureCoaches: new Set([inB.player.id]) });
+    expect(q.players.find((x) => x.player.id === inB.player.id)!.role).toBe("coach");
+    expect(q.surplusSalary).toBeCloseTo(ex.surplusSalary - inB.player.salary, 6);
+  });
+
+  it("Einteilung für die Trainingswoche: Stammspieler A, Ersatz und B-Kader B, sonst Rest", () => {
+    const p = planWholeSquad(hrf.players, positions, flat(), { training: TRAININGS[8] });
+    const tiers = tiersFromPlan(p);
+    expect(tiers.size).toBe(hrf.players.length);
+    for (const x of p.players) expect(tiers.get(x.player.id)).toBe(x.role === "starter" ? "A" : x.role === "backup" || x.role === "bsquad" ? "B" : "R");
+    expect([...tiers.values()].filter((v) => v === "A").length).toBe(11);
+    expect([...tiers.values()].filter((v) => v === "B").length).toBeLessThanOrEqual(B_SIZE);
   });
 
   it("Torhüter stehen im Tor, Feldspieler nicht", () => {

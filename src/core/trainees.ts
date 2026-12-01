@@ -1,0 +1,80 @@
+// SPDX-License-Identifier: LGPL-3.0-or-later
+// Copyright © 2026 michelix
+// Trainees: Wer profitiert am meisten vom aktuellen Training? So viele Spieler, wie es volle Trainingsplätze pro Woche
+// gibt, bekommen 1 bis 3 Sterne, gereiht danach, wo die trainierte Fertigkeit nach einer Saison vollem Training steht.
+// Eine Saison, nicht zwei: Niedrige Stufen steigen so schnell, dass nach zwei Saisons fast jeder junge Spieler
+// gleichauf läge; nach einer Saison zählen Alter und heutiger Wert noch sichtbar. Kein Vergleich mit den Stammspielern
+// mehr: Der hing davon ab, wie viele ZM gerade aufgestellt sind, und ergab mit nur einem starken ZM keine Sterne.
+
+import type { Player } from "./model";
+import { type DevSkill, type TrainingSetup, DEV_SKILL_DE, project, trainedSkill } from "./development";
+import { TRAININGS, maxTrainingSlots } from "./training";
+import { fixed } from "./locale";
+
+/** Hochrechnung über eine Saison */
+export const STAR_WEEKS = 16;
+/** Sterne gibt es nur für junge Spieler: dort steckt das Potenzial */
+export const STAR_MAX_AGE = 23;
+/** Mindestens so viele Stufen muss das Training in einer Saison bringen */
+export const STAR_MIN_GAIN = 0.5;
+
+export type Stars = 0 | 1 | 2 | 3;
+
+export interface StarRating {
+  stars: Stars;
+  skill: DevSkill;
+  /** trainierte Fertigkeit heute und nach einer Saison vollem Training */
+  now: number;
+  later: number;
+  reason: string;
+}
+
+const isKeeperType = (p: Player) => p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.scoring, p.passing);
+
+/** Sterne nach Rang unter den Trainees: oberes Drittel der Trainingsplätze ★★★, mittleres ★★, unteres ★ */
+export const starsForRank = (rank: number, places: number): Stars =>
+  rank < 1 || rank > places ? 0 : ((3 - Math.floor(((rank - 1) * 3) / places)) as Stars);
+
+/**
+ * Vorschlag für die Sterne: So viele Trainees, wie es pro Woche volle Trainingsplätze gibt (Spielaufbau: 3 ZM je Spiel,
+ * also 6). Gereiht nach der trainierten Fertigkeit nach einer Saison vollem Training (darin stecken Alter, heutiger Wert
+ * und Trainingseinstellung). Die Besten bekommen ★★★, dann ★★, dann ★; wer keinen Platz hat, keinen Stern.
+ * `start` liefert die Fertigkeiten mit Unterstufen (wie in der Spielerentwicklung).
+ */
+export function suggestStars(players: Player[], setup: TrainingSetup, start: (p: Player) => Record<DevSkill, number>): Map<number, StarRating> {
+  const out = new Map<number, StarRating>();
+  const skill = trainedSkill(setup.type);
+  const t = TRAININGS[setup.type];
+  if (!skill || !t) return out;
+  const places = 2 * maxTrainingSlots(t).full;
+  const d1 = (x: number) => fixed(x, 1);
+  const cands = players
+    .filter((p) => p.age <= STAR_MAX_AGE && (skill === "keeper" || !isKeeperType(p)))
+    .map((p) => {
+      const s = start(p);
+      const proj = project(s, p.age, p.ageDays, setup, 1, STAR_WEEKS);
+      return { p, now: s[skill], later: proj[proj.length - 1].values[skill] };
+    })
+    .filter((c) => c.later - c.now >= STAR_MIN_GAIN)
+    .sort((a, b) => b.later - a.later || a.p.age - b.p.age);
+  cands.forEach((c, i) => {
+    const stars = starsForRank(i + 1, places);
+    const rank = stars ? `Platz ${i + 1} von ${places} Trainees` : `kein Trainingsplatz frei (${places} pro Woche)`;
+    const reason = `${c.p.age} J.: ${DEV_SKILL_DE[skill]} ${d1(c.now)} → ${d1(c.later)} in einer Saison mit vollem Training, ${rank}.`;
+    out.set(c.p.id, { stars, skill, now: c.now, later: c.later, reason });
+  });
+  return out;
+}
+
+/** Eigene Sterne gehen vor; ohne eigene Wahl gilt der Vorschlag */
+export function effectiveStars(id: number, suggested: ReadonlyMap<number, StarRating>, own: Readonly<Record<number, number>>): Stars {
+  const o = own[id];
+  if (o === 0 || o === 1 || o === 2 || o === 3) return o;
+  return suggested.get(id)?.stars ?? 0;
+}
+
+/** Klick auf die Sterne: Vorschlag → 0 → 1 → 2 → 3 → Vorschlag */
+export function nextOwnStars(current: number | undefined): Stars | undefined {
+  if (current === undefined) return 0;
+  return current >= 3 ? undefined : ((current + 1) as Stars);
+}
