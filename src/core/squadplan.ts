@@ -12,6 +12,7 @@ import { DEV_SKILLS, type ProjectionPoint } from "./development";
 import { GROUPS, GROUP_DE } from "./squad";
 import { loc } from "./locale";
 import { type TrainingDef, maxTrainingSlots, trainingPriority } from "./training";
+import type { SquadTier } from "./trainingweek";
 
 export type SquadRole = "starter" | "backup" | "bsquad" | "talent" | "coach" | "surplus";
 
@@ -119,6 +120,11 @@ export interface SquadPlan {
 }
 
 const valueIn = (p: Player, g: LineupSector) => playerPositionRating(p, GROUP_ROLE[g]);
+
+/** Kadereinteilung für die Trainingswoche aus dem Plan: Stammspieler = A, Ersatz und B-Kader = B, alle anderen = Rest */
+export function tiersFromPlan(plan: SquadPlan): Map<number, SquadTier> {
+  return new Map(plan.players.map((x) => [x.player.id, x.role === "starter" ? "A" : x.role === "backup" || x.role === "bsquad" ? "B" : "R"]));
+}
 
 function atPoint(p: Player, pt: ProjectionPoint): Player {
   const q = { ...p, age: pt.age, ageDays: pt.ageDays };

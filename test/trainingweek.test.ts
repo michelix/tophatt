@@ -4,7 +4,7 @@ import { parseHrf } from "../src/core/hrf";
 import { Location, Tactic, defaultMatchSettings } from "../src/core/model";
 import { FORMATIONS, HATSTATS_OBJECTIVE, optimizeLineup } from "../src/core/optimizer";
 import { TRAININGS, addPlanned, planFriendly, trainingFor, trainingPriority, weekFactor } from "../src/core/training";
-import { chooseLeagueFormation, forgotten, planCup, suggestSquads, weekRows } from "../src/core/trainingweek";
+import { chooseLeagueFormation, forgotten, planCup, suggestSquads, weekRows, weekSlots } from "../src/core/trainingweek";
 
 const hrf = parseHrf(readFileSync(new URL("./fixtures/team.hrf", import.meta.url), "utf8"));
 const team = { teamSpirit: hrf.team.teamSpirit, confidence: hrf.team.confidence };
@@ -78,6 +78,27 @@ describe("Trainingswoche", () => {
     expect(planCup(hrf.players, T, before, settings, team, { formationExperience: hrf.team.formationExperience, minExperience: 0, allowBruised: false, opponent: strongOpp }).recommended).toBe("training");
   });
 
+  it("Pokal mit Trainee-Sternen: ein Trainee ersetzt auf einer Trainingsposition einen Spieler ohne Sterne", () => {
+    const before = addPlanned(new Map(), perFormation.find((f) => f.code === "442")!.positions, t, "Liga");
+    const opts = { formationExperience: hrf.team.formationExperience, minExperience: 0, allowBruised: false, opponent: null };
+    const plain = planCup(hrf.players, T, before, settings, team, opts);
+    const mixed0 = plain.variants.find((v) => v.key === "mixed") ?? plain.variants[0];
+    // jemand, der im Pokal nicht spielt und diese Woche noch kein Training hat, bekommt Sterne
+    const inMixed = new Set(mixed0.positions.map((p) => p.playerId));
+    const isKeeper = (p: (typeof hrf.players)[number]) => p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.scoring, p.passing);
+    const cand = hrf.players.find((p) => !inMixed.has(p.id) && p.injury < 0 && !isKeeper(p) && !before.has(p.id))!;
+    expect(cand).toBeDefined();
+    const starred = planCup(hrf.players, T, before, settings, team, { ...opts, stars: new Map([[cand.id, 3]]) });
+    const best = starred.variants.find((v) => v.key === starred.recommended)!;
+    const train = starred.variants.find((v) => v.key === "training")!;
+    expect(train.positions.some((p) => p.playerId === cand.id && trainingFor(p.role, t) !== "keins")).toBe(true);
+    expect(train.starGain).toBe(3);
+    // die Empfehlung bringt ihm Training, wenn das ohne zu viel Stärke geht; mindestens aber nicht weniger Sterne als vorher
+    expect(best.starGain).toBeGreaterThanOrEqual(0);
+    const mixed = starred.variants.find((v) => v.key === "mixed");
+    if (mixed) expect(mixed.starGain).toBeGreaterThanOrEqual(starred.variants[0].starGain);
+  });
+
   it("Wochenübersicht und ‚nicht vergessen‘", () => {
     const league = perFormation.find((f) => f.code === "442")!.positions;
     const f = planFriendly(hrf.players, { positions: league }, T, false, new Map(), hrf.team.formationExperience);
@@ -86,5 +107,23 @@ describe("Trainingswoche", () => {
     expect(rows.filter((r) => r.factor >= 1).length).toBe(9);
     for (const r of forgotten(rows, t)) expect(r.factor).toBe(0);
     expect(weekFactor(undefined)).toBe(0);
+  });
+
+  it("Trainingsplätze der Woche: Spielaufbau höchstens 6 voll (ZM) und 4 halb (Flügel), Liga zuerst", () => {
+    const PM = 8;
+    const tp = TRAININGS[PM];
+    const league = perFormation.find((f) => f.code === "442")!.positions;
+    const f = planFriendly(hrf.players, { positions: league }, PM, false, new Map(), hrf.team.formationExperience);
+    const rows = weekRows(hrf.players, suggestSquads(hrf.players, league.map((p) => p.playerId), tp), tp, new Map(), league, f.lineup.positions);
+    const s = weekSlots(rows, tp);
+    expect(s.maxFull).toBe(6);
+    expect(s.maxHalf).toBe(4);
+    expect(s.full.length).toBeLessThanOrEqual(6);
+    expect(s.half.length).toBeLessThanOrEqual(4);
+    // 4-4-2 in der Liga: zwei ZM voll, zwei Flügel halb; jeder Eintrag nennt seine Position
+    expect(s.full.filter((r) => r.sources.some((x) => x === "Liga ZM")).length).toBe(2);
+    expect(s.half.filter((r) => r.sources.some((x) => x === "Liga FL")).length).toBeGreaterThanOrEqual(1);
+    const firstFriendly = s.full.findIndex((r) => !r.leagueRole);
+    if (firstFriendly >= 0) expect(s.full.slice(firstFriendly).every((r) => !r.leagueRole)).toBe(true);
   });
 });

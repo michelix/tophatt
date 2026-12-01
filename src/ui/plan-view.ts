@@ -26,6 +26,16 @@ const ACTION_ICON: Record<string, string> = { fill: "!", successor: "↻", sell:
 const roleChip = (r: SquadRole) => `<span class="sp-role ${r}">${ROLE_DE[r]}${r === "backup" ? ` <span class="sp-b" title="Spielt auch im B-Kader (Freundschaftsspiel)">· B</span>` : ""}</span>`;
 type StarFn = (id: number, click?: boolean) => string;
 let star: StarFn = () => "";
+let slot: (id: number) => string = () => "";
+
+export interface PlanUi {
+  /** Trainee-Sterne am Namen (mit `click` als Knopf) */
+  star?: StarFn;
+  /** Zeichen für einen Trainingsplatz in dieser Woche */
+  slot?: (id: number) => string;
+  /** Block „Trainingsplätze dieser Woche“ */
+  week?: string;
+}
 
 function trend(now: number, later: number): string {
   if (!now) return "";
@@ -78,8 +88,9 @@ function timeline(P: GroupPlan[]): string {
   </details>`;
 }
 
-export function planViewHtml(plan: SquadPlan, timelinePlans: GroupPlan[], basis: string, filter: PlanFilter, starFn?: StarFn): string {
-  star = starFn ?? (() => "");
+export function planViewHtml(plan: SquadPlan, timelinePlans: GroupPlan[], basis: string, filter: PlanFilter, ui: PlanUi = {}): string {
+  star = ui.star ?? (() => "");
+  slot = ui.slot ?? (() => "");
   const count = (r: SquadRole) => plan.players.filter((x) => x.role === r).length;
   const inTab = (f: PlanFilter) => plan.players.filter((x) => inFilter(x.role, f)).length;
   const surplus = count("surplus");
@@ -108,7 +119,7 @@ export function planViewHtml(plan: SquadPlan, timelinePlans: GroupPlan[], basis:
     .filter((x) => inFilter(x.role, filter))
     .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || b.later - a.later)
     .map(
-      (x) => `<tr class="${x.role}"><td><b>${esc(x.player.name)}</b> ${star(x.player.id, true)}</td><td class="num">${x.player.age}</td><td>${GROUP_SHORT[x.group]}</td><td>${roleChip(x.role)}</td>
+      (x) => `<tr class="${x.role}"><td><b>${esc(x.player.name)}</b> ${star(x.player.id, true)}${slot(x.player.id)}</td><td class="num">${x.player.age}</td><td>${GROUP_SHORT[x.group]}</td><td>${roleChip(x.role)}</td>
         <td class="num">${de1(x.now)}</td><td class="num">${de1(x.later)} ${trend(x.now, x.later)}</td><td class="num">${euro(x.player.salary)}</td><td class="sub">${esc(x.reason)}</td></tr>`,
     )
     .join("");
@@ -116,11 +127,14 @@ export function planViewHtml(plan: SquadPlan, timelinePlans: GroupPlan[], basis:
 
   return `${kpis}
     <h3>Was zu tun ist</h3>${actions}
+    <h3>Trainingswoche</h3>
+    <div class="sp-apply"><button type="button" class="btn primary" data-planapply>Einteilung für die Trainingswoche übernehmen</button><span class="sub">Stammspieler → A, Ersatz und B-Kader → B, alle anderen → –. Eigene Sterne gehen zurück auf den Vorschlag.</span></div>
+    ${ui.week ?? ""}
     <h3>Bedarf je Mannschaftsteil</h3>
     <p class="sub">Jeder Spieler steht einmal, dort, wo er gebraucht wird. Balken: heute (voll) und in zwei Saisons (Umriss).</p>
     ${groups}
     <h3>Alle Spieler</h3>${seg}${table}
     ${timeline(timelinePlans)}
     <p class="sub">Berechnet nach ${esc(basis)}. Soll je Mannschaftsteil: Plätze plus ein Ersatz, denn in Hattrick ermüdet niemand, Ersatz braucht es nur bei Verletzung oder Sperre. Ersatz ist, wer heute mindestens ${Math.round(USABLE_BACKUP * 100)} % des schwächsten Stammspielers erreicht, jeder nur einmal. B-Kader: ${B_SIZE} Spieler fürs Freundschaftsspiel (nur in Wochen ohne Pokalspiel), der Ersatz und ein Torwart gehören dazu, die übrigen Plätze bekommen die Spieler mit dem größten Nutzen aus dem aktuellen Training, wie in der Trainingswoche; eigene Zuordnungen und „Nicht trainieren“ von dort gelten auch hier. Talent: bis ${TALENT_MAX_AGE} Jahre und in zwei Saisons mindestens ${Math.round(TALENT_SHARE * 100)} % der Stammspieler. Überzählig: weder Stamm, Ersatz, B-Kader noch Talent. Stärke = HO-Positionsstärke, in zwei Saisons mit Training und Altersabbau wie in der Spielerentwicklung.</p>
-    <p class="sub">Trainee-Sterne: ☆ = Vorschlag für Spieler bis ${STAR_MAX_AGE} Jahre, je nachdem, wo die trainierte Fertigkeit nach einer Saison vollem Training steht (★★★ über dem besten Stammspieler von heute, ★★ über dem Durchschnitt, ★ über dem schwächsten). ★ = von dir gesetzt; ein Klick auf die Sterne schaltet weiter. Mehr Sterne bekommen im Freundschaftsspiel zuerst einen Trainingsplatz. Künftiger Trainer: in der Trainer-Planung als Trainer aus dem Kader gewählt oder auf der Spielerkarte markiert; er ist nie überzählig.</p>`;
+    <p class="sub">Trainee-Sterne: ☆ = Vorschlag. So viele Spieler bis ${STAR_MAX_AGE} Jahre, wie es pro Woche volle Trainingsplätze gibt, gereiht danach, wo die trainierte Fertigkeit nach einer Saison vollem Training steht: das beste Drittel ★★★, dann ★★, dann ★. ★ = von dir gesetzt; ein Klick auf die Sterne schaltet weiter. Mehr Sterne bekommen im Freundschaftsspiel zuerst einen Trainingsplatz. Künftiger Trainer: in der Trainer-Planung als Trainer aus dem Kader gewählt oder auf der Spielerkarte markiert; er ist nie überzählig.</p>`;
 }

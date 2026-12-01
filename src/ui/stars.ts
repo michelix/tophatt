@@ -63,6 +63,19 @@ export function cycleStars(id: number) {
 
 const n = (s: number) => `${s} ${s === 1 ? "Stern" : "Sterne"}`;
 
+/** Alle eigenen Sterne verwerfen (zurück zum Vorschlag); liefert den alten Stand fürs Rückgängigmachen */
+export function resetOwnStars(): Record<number, number> {
+  const old = { ...own };
+  for (const k of Object.keys(own)) delete own[Number(k)];
+  write(STARS_KEY, own);
+  return old;
+}
+export function restoreOwnStars(old: Record<number, number>) {
+  for (const k of Object.keys(own)) delete own[Number(k)];
+  Object.assign(own, old);
+  write(STARS_KEY, own);
+}
+
 export function starTitle(id: number): string {
   const s = starsOf(id);
   const r = suggested.get(id);

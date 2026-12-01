@@ -9,7 +9,7 @@ import { Attitude, Location, Role, Tactic, styleRange, type Hrf, type Lineup, ty
 import { HATSTATS_OBJECTIVE, formationLabel, hatStatsOf, optimizeLineup, type OptimizeResult } from "../core/optimizer";
 import { type LineupSector, RATING_SECTORS, type RatingSector, type SectorRatings, lineupSector, playerPositionRating, ratingLabel } from "../core/rating";
 import { DONE_FACTOR, FORMATION_PREFERENCE, TRAININGS, type TrainingWindow, type WeekMinutes, addPlanned, planningWindow, formationSlots, maxTrainingSlots, planFriendly, planTrainingLineup, playedThisWeek, positionShort, trainingFor, trainingPriority, trainingWindow, weekFactor, type FriendlyPlan } from "../core/training";
-import { type CupPlan, type CupVariant, type LeagueChoice, type SquadTier, type WeekRow, TIER_NAME, chooseLeagueFormation, forgotten, planCup, slotText, suggestSquads, weekRows } from "../core/trainingweek";
+import { type CupPlan, type CupVariant, type LeagueChoice, type SquadTier, type WeekRow, type WeekSlots, TIER_NAME, chooseLeagueFormation, forgotten, planCup, slotText, suggestSquads, weekRows, weekSlots } from "../core/trainingweek";
 import { advise, type Advice } from "../core/advisor";
 import { type HoData, type HoMatch, MATCH_TYPE_DE, WEATHER_DE, applyHoSubskills, parseHoData, roundOf, standings, upcomingMatches } from "../core/hodata";
 import { DEV_SKILL_DE, type DevSkill, type PlayerOutlook, type ProjectionPoint, type TrainingSetup, mainSkills, outlookFor, project, skillsOf } from "../core/development";
@@ -34,10 +34,10 @@ import { hoYouthTraining, parseYouth } from "../core/youth";
 import { seasonProgress } from "../core/progress";
 import { type PlannedMove, currentBackups, initOrdersPage, loadOrders, ordersBlocking, ordersSummary, plannedMoves, renderOrdersPage, setSubMode, staleOrders, withOrders } from "./orders-view";
 import { teamPlayers } from "../core/hodata";
-import { type SquadPlan, planWholeSquad } from "../core/squadplan";
+import { type SquadPlan, planWholeSquad, tiersFromPlan } from "../core/squadplan";
 import { type PlanFilter, planViewHtml } from "./plan-view";
 import { suggestStars } from "../core/trainees";
-import { cycleStars, futureCoaches, isOwnCoach, plannedCoach, setSuggestedStars, starHtml, starMap, starsOf, toggleOwnCoach } from "./stars";
+import { cycleStars, futureCoaches, isOwnCoach, plannedCoach, resetOwnStars, restoreOwnStars, setSuggestedStars, starHtml, starMap, starsOf, toggleOwnCoach } from "./stars";
 import { avatarHtml, cutoutAvatars } from "./avatar";
 import { LEVEL_DE } from "../core/staff";
 import { type PortfolioEntry, ROLE_DE as PF_ROLE_DE, SETTLED_EXPERIENCE, attackOf, defenceOf, trainingPortfolio } from "../core/portfolio";
@@ -523,12 +523,11 @@ function refreshFriendly() {
   }
 }
 
-/** Trainee-Sterne neu vorschlagen: aktuelles Training, verglichen mit den Stammspielern der eigenen Aufstellung */
+/** Trainee-Sterne neu vorschlagen: die besten Kandidaten für die vollen Trainingsplätze des aktuellen Trainings */
 function refreshStars() {
   const hrf = state.hrf;
   if (!hrf || !state.setup) return setSuggestedStars(new Map());
-  const starters = state.manual.length === 11 ? state.manual : (state.league?.lineup.positions ?? []);
-  setSuggestedStars(suggestStars(hrf.players, starters, state.setup, startSkills));
+  setSuggestedStars(suggestStars(hrf.players, state.setup, startSkills));
 }
 
 /**
@@ -2920,7 +2919,75 @@ function renderDevChart() {
 
 function renderPlan() {
   if (!state.squadPlan) return;
-  $("#planOut").innerHTML = planViewHtml(state.squadPlan, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter, starHtml);
+  const slots = currentWeekSlots();
+  const slotOf = new Map<number, { full: boolean; where: string }>();
+  for (const r of slots?.full ?? []) slotOf.set(r.player.id, { full: true, where: r.sources.join(", ") });
+  for (const r of slots?.half ?? []) slotOf.set(r.player.id, { full: false, where: r.sources.join(", ") });
+  const slotBadge = (id: number) => {
+    const s = slotOf.get(id);
+    return s ? ` <span class="tslot${s.full ? "" : " half"}" title="${esc(`Trainingsplatz diese Woche: ${s.full ? "voll" : "halb"} (${s.where})`)}">${s.full ? "▲" : "△"}</span>` : "";
+  };
+  $("#planOut").innerHTML = planViewHtml(state.squadPlan, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter, { star: starHtml, slot: slotBadge, week: weekSlotsHtml(slots) });
+}
+
+/** Trainingsplätze der laufenden Woche: gespielt laut HRF plus Liga-Aufstellung und zweites Spiel */
+function currentWeekSlots(): WeekSlots | null {
+  const hrf = state.hrf;
+  const t = hrf && TRAININGS[hrf.team.trainingType];
+  if (!hrf || !t || !state.week) return null;
+  const { league } = weekMatches();
+  return weekSlots(weekRows(hrf.players, new Map(), t, state.week.played, league ? state.manual : [], secondLineup()?.lineup.positions ?? []), t);
+}
+
+function weekSlotsHtml(s: WeekSlots | null): string {
+  if (!s) return "";
+  const t = TRAININGS[state.hrf!.team.trainingType]!;
+  const list = (rows: WeekRow[]) =>
+    rows.length
+      ? rows.map((r) => `<span class="ws-p">${starHtml(r.player.id)}<button type="button" class="linkbtn pname-link" data-detail="${r.player.id}">${esc(r.player.name.split(" ").slice(-1)[0])}</button> <span class="muted">${esc(r.sources.join(", "))}</span></span>`).join("")
+      : `<span class="muted">noch niemand</span>`;
+  // „halb“ zählt auch Spieler mit zu wenig Minuten auf voller Position, daher dort keine Höchstzahl
+  const line = (label: string, rows: WeekRow[], max?: number) =>
+    `<div class="ws-row"><span class="ws-k">${esc(label)} <b class="${max && rows.length < max ? "warn" : ""}">${max ? `${rows.length} von ${max}` : rows.length}</b></span><span class="ws-list">${list(rows)}</span></div>`;
+  return `<div class="ws card">
+    <div class="sub">Trainingsplätze dieser Woche · gespielt und geplant (Liga-Aufstellung und zweites Spiel, wie in der Trainingswoche)</div>
+    ${line(`${t.name} voll`, s.full, s.maxFull)}${s.maxHalf || s.half.length ? line(`${t.name} halb`, s.half) : ""}
+  </div>`;
+}
+
+/** Kaderplanung als A/B/–-Einteilung der Trainingswoche übernehmen; eigene Sterne zurück auf den Vorschlag */
+function applyPlanTiers() {
+  const plan = state.squadPlan;
+  if (!plan) return;
+  const prevOwn = { ...state.squadOwn };
+  const prevStars = resetOwnStars();
+  const target = tiersFromPlan(plan);
+  state.squadOwn = {};
+  const sugg = squadTiers();
+  const own: Record<number, SquadTier> = {};
+  for (const [id, tier] of target) if (sugg.get(id) !== tier) own[id] = tier;
+  state.squadOwn = own;
+  saveOwnSquads();
+  starsChanged();
+  undoToast("Einteilung übernommen: A, B und – wie in der Kaderplanung.", () => {
+    state.squadOwn = prevOwn;
+    saveOwnSquads();
+    restoreOwnStars(prevStars);
+    starsChanged();
+  });
+}
+
+function undoToast(text: string, undo: () => void) {
+  const t = document.createElement("div");
+  t.className = "toast undo";
+  t.innerHTML = `<span>${esc(text)}</span> <button type="button" class="linkbtn">Rückgängig</button>`;
+  const remove = () => t.remove();
+  t.querySelector("button")!.addEventListener("click", () => {
+    undo();
+    remove();
+  });
+  document.body.append(t);
+  setTimeout(remove, 8000);
 }
 
 function renderSchedule() {
@@ -3067,7 +3134,7 @@ function scheduleCup() {
   }
   const leagueIn = weekMatches().league;
   const before = addPlanned(state.week.played, leagueIn ? state.manual : [], t, "Liga");
-  const key = `${cup.id}|${hrf.team.trainingType}|${state.manual.map((p) => `${p.role}:${p.playerId}`).join(",")}|${bruisedOk()}|${$<HTMLSelectElement>("#minExp").value}|${[...state.noTrain].join(",")}`;
+  const key = `${cup.id}|${hrf.team.trainingType}|${state.manual.map((p) => `${p.role}:${p.playerId}`).join(",")}|${bruisedOk()}|${$<HTMLSelectElement>("#minExp").value}|${[...state.noTrain].join(",")}|${[...starMap()].map(([id, s]) => `${id}:${s}`).join(",")}`;
   if (state.cup?.key === key) return;
   clearTimeout(cupTimer);
   cupTimer = window.setTimeout(() => {
@@ -3083,6 +3150,7 @@ function scheduleCup() {
         allowBruised: bruisedOk(),
         opponent: prof ? { ratings: prof.average, tactic: prof.tactic, level: null } : null,
         exclude: state.noTrain,
+        stars: starMap(),
       });
       state.cup = { key, plan, opponent: cup.homeId === teamId ? cup.awayName : cup.homeName, known: !!prof };
       if (!state.cupPick || !plan.variants.some((v) => v.key === state.cupPick)) state.cupPick = plan.recommended;
@@ -3090,6 +3158,9 @@ function scheduleCup() {
       state.cup = null;
     }
     renderTrainingWeek();
+    // Trainingsplätze und Warnungen hängen vom zweiten Spiel ab
+    renderPlan();
+    renderLineup();
   }, 60);
 }
 
@@ -3722,6 +3793,7 @@ function initNav() {
     if (b) document.getElementById(b.dataset.goto!)?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("#planOut").addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("[data-planapply]")) return applyPlanTiers();
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-planfilter]");
     if (!b) return;
     state.planFilter = b.dataset.planfilter as PlanFilter;
