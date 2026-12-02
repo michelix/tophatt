@@ -5,7 +5,7 @@
 import { DEV_SKILL_DE } from "../core/development";
 import { loc } from "../core/locale";
 import { levelName } from "../core/staff";
-import { assessYouth, KEEP_CEILING, NEW_DAYS, YOUTH_SKILL_DE, YOUTH_SKILLS, YOUTH_SQUAD_MAX, type YouthAssessment, type YouthMatch, type YouthPlayer, type YouthSkill, type YouthTraining } from "../core/youth";
+import { assessYouth, KEEP_CEILING, NEW_DAYS, promotionPlan, RMA_GOOD, RMA_HIGH, RMA_TOP, rmaLabel, YOUTH_SKILL_DE, YOUTH_SKILLS, YOUTH_SQUAD_MAX, type Rma, type YouthAssessment, type YouthMatch, type YouthPlayer, type YouthSkill, type YouthTraining } from "../core/youth";
 
 const TRAINING_KEY = "tophatt.youthTraining";
 function loadTraining(): YouthTraining {
@@ -92,6 +92,7 @@ export function renderYouth(
         <td class="num">${p.age}.${p.ageDays}</td>
         <td>${esc(promo(p.promotableIn))}</td>
         <td class="num">${stars}</td>
+        <td class="num">${rmaCell(a.rma)}</td>
         <td>${lastTxt}</td>
         <td class="yo-skills">${skills(a)}</td>
         <td><span class="status ${cls}">${cls ? "<i></i>" : ""}${esc(label)}</span></td>
@@ -115,9 +116,11 @@ export function renderYouth(
     </div>
     ${reco}
     <h3 class="pg-h">Alle Jugendspieler <span class="sub">Entlass-Kandidaten zuerst</span></h3>
-    <div class="scroll"><table class="nowrap pg-table yo-table"><thead><tr><th class="num">#</th><th>Spieler</th><th class="num">Alter</th><th>Hochstufen</th><th class="num">Ø Sterne (Spiele)</th><th>Letztes Spiel</th><th>Bekannte Fähigkeiten (aktuell / max.)</th><th>Einschätzung</th><th>Warum</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="scroll"><table class="nowrap pg-table yo-table"><thead><tr><th class="num">#</th><th>Spieler</th><th class="num">Alter</th><th>Hochstufen</th><th class="num">Ø Sterne (Spiele)</th><th class="num" title="Rate-My-Academy-Wert wie im HO-Jugendmodul">RMA</th><th>Letztes Spiel</th><th>Bekannte Fähigkeiten (aktuell / max.)</th><th>Einschätzung</th><th>Warum</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${planner(players, now)}
     <details><summary>So entsteht die Einschätzung</summary>
       <p class="sub">Grundlage sind die Sterne in Jugendspielen (nach Minuten gewichtet und bei wenigen Spielen zum Mannschaftsschnitt hin gezogen) und das höchste bekannte Potenzial. Ein Potenzial ab ${KEEP_CEILING} (${esc(levelName(KEEP_CEILING))}) heißt „Behalten“. Abzüge gibt es, wenn eine Fähigkeit ihr Maximum schon bei höchstens 4 (${esc(levelName(4))}) erreicht hat. Das Alter zieht ab: Je älter ein Spieler ist, desto weniger Zeit bleibt ihm zum Trainieren, bevor er hochgestuft werden muss. Das Gesamturteil des Scouts und eine Spezialität zählen positiv, ebenso Stärken in den trainierten Fähigkeiten (Haupttraining voll, Nebentraining halb). Ist eine trainierte Fähigkeit schon bei höchstens 4 ausgereizt, gibt es einen Abzug. Spiele im Tor zählen nicht, wenn Torwart laut Scout nicht zu seinen Stärken gehört. Wer weniger als ${NEW_DAYS} Tage da ist, wird nicht vorgeschlagen.</p>
+      <p class="sub">RMA (Rate My Academy) rechnet TopHatt wie HO im Jugendmodul: Jede Fähigkeit bringt Punkte bis zu ihrem Potenzial, höhere Stufen zählen mehr (Gewichte: Verteidigung 230, Torschuss 210, Spielaufbau 200, Passspiel 180, Flügelspiel 140, Torwart 130, Standards 40). Ist das Maximum unbekannt, zählt die aktuelle Stufe + 1; ist gar nichts bekannt, das Gesamturteil des Scouts − 1 (sonst 3). Es zählt der höhere von Feldspieler- und Torwartwert, eine Spezialität bringt 200 Punkte. Für jeden Tag, den ein Spieler bei der frühesten Beförderung älter als 17 ist, gehen 10 Punkte ab. Ab ${RMA_GOOD} ist der Wert überdurchschnittlich, ab ${RMA_HIGH} hoch (dann „Behalten“), ab ${RMA_TOP} sehr hoch. Der RMA fließt in die Einschätzung ein.</p>
       <p class="sub">★ = laut Scout eine der drei besten Fähigkeiten. ✓ = Maximum erreicht. Die Sterne hängen auch von der Position ab. Bei wenigen Spielen ist die Einschätzung unsicher. Entlassen ist endgültig, entscheide also selbst auf Hattrick.</p>
     </details>`;
   el.querySelectorAll<HTMLSelectElement>("[data-yotrain]").forEach((sel) =>
@@ -213,7 +216,54 @@ function youthCard(a: YouthAssessment, training: YouthTraining): string {
     ${trainParts.length ? `<p class="sub">${trainParts.join(" · ")}</p>` : ""}
     <p class="sub">★ = laut Scout eine der drei besten Fähigkeiten. ✓ = Maximum erreicht.</p>
     <h3>Einschätzung</h3><div class="pc-train">${why(a.reasons) || "–"}</div>
+    <h3>RMA ${rmaCell(a.rma)}</h3>${rmaBreakdown(a.rma)}
     <h3>Jugendspiele</h3>${matches}`;
+}
+
+const RMA_SOURCE: Record<Rma["parts"][number]["source"], string> = { max: "Maximum", current: "aktuell + 1", assumed: "geschätzt" };
+const int = (v: number) => Math.round(v).toLocaleString(loc());
+
+/** RMA-Wert mit HOs Farbstufe */
+function rmaCell(r: Rma): string {
+  const cls = r.score >= RMA_TOP ? " top" : r.score >= RMA_HIGH ? " high" : r.score >= RMA_GOOD ? " good" : "";
+  const label = rmaLabel(r.score);
+  return `<span class="yo-rma${cls}"${label ? ` title="${esc(label)}"` : ""}>${int(r.score)}</span>`;
+}
+
+/** Aufschlüsselung des RMA auf der Spielerkarte */
+function rmaBreakdown(r: Rma): string {
+  const isKeeper = r.keeper > r.field;
+  const rows = r.parts
+    .map((x) => {
+      const counted = isKeeper ? x.skill === "keeper" || x.skill === "defending" || x.skill === "setPieces" : x.skill !== "keeper";
+      return `<tr${counted ? "" : ' class="yo-nc"'}><td>${esc(DEV_SKILL_DE[x.skill])}</td><td><span>${esc(levelName(x.potential))}</span></td><td><span>${esc(RMA_SOURCE[x.source])}</span></td><td class="num">${int(x.points)}</td></tr>`;
+    })
+    .join("");
+  const lines = [
+    `<span>${isKeeper ? "Torwartwert" : "Feldspielerwert"}</span> ${int(Math.max(r.field, r.keeper))}${r.specialtyBonus ? ` <span>(mit Spezialität)</span>` : ""}`,
+    r.penalty ? `<span>Alter bei Beförderung</span> −${int(r.penalty)} <span>(${r.daysOver17} Tage über 17)</span>` : "",
+    `<b>= ${int(r.score)}</b>`,
+  ].filter(Boolean);
+  return `<div class="scroll"><table class="pg-mini nowrap"><thead><tr><th>Fähigkeit</th><th>Potenzial</th><th>Quelle</th><th class="num">Punkte</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="sub">${lines.join(" · ")}</p>`;
+}
+
+/** Beförderungsplaner: wer wann frühestens hoch darf und wie alt er dann ist */
+function planner(players: YouthPlayer[], now: Date): string {
+  const plan = promotionPlan(players, now);
+  if (!plan.length) return "";
+  const rows = plan
+    .map((e) => {
+      const p = e.player;
+      const when = p.promotableIn <= 0 ? "jetzt möglich" : e.date.toLocaleDateString(loc(), { day: "2-digit", month: "2-digit", year: "numeric" });
+      const note = e.daysOver17 > 0 ? `<span class="status warning"><i>!</i><span>schon ${e.daysOver17} Tage über 17</span></span>` : `<span class="sub">mit 17</span>`;
+      return `<tr><td>${esc(when)}</td><td>${nameLink(p)}</td><td class="num">${e.age}.${e.ageDays}</td><td>${note}</td></tr>`;
+    })
+    .join("");
+  const late = plan.filter((e) => e.daysOver17 > 0).length;
+  return `<h3 class="pg-h">Beförderungsplaner <span class="sub">früheste Beförderung</span></h3>
+    ${late ? `<p class="sub">${late} ${late === 1 ? "Spieler ist" : "Spieler sind"} bei der frühesten Beförderung schon älter als 17. Wer älter hochkommt, hat weniger Zeit zum Trainieren; HO zieht dafür 10 RMA-Punkte je Tag ab. Rechtzeitig entscheiden: befördern oder entlassen.</p>` : ""}
+    <div class="scroll"><table class="nowrap pg-table"><thead><tr><th>Ab</th><th>Spieler</th><th class="num">Alter dann</th><th>Hinweis</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
 function trainingSelect(slot: keyof YouthTraining, value: YouthSkill | null, locked: boolean): string {

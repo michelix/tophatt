@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assessYouth, hoYouthTraining, parseYouth, parseYouthDb } from "../src/core/youth";
+import { assessYouth, hoYouthTraining, parseYouth, parseYouthDb, promotionPlan, rateMyAcademy } from "../src/core/youth";
 
 /** Jugendspieler-Abschnitt wie in HOs HRF; Fähigkeiten als [Wert, Max, Max erreicht] */
 function yp(id: number, first: string, last: string, o: { age?: number; days?: number; promo?: number; arrival?: string; rating?: number; pos?: number; skills?: Record<string, [string, string, boolean]> } = {}) {
@@ -120,5 +120,56 @@ describe("Jugend", () => {
     expect(parseYouthDb({ matches: [] })).toBeNull();
     const a = assessYouth(parseYouth(hrf, null), new Date("2026-11-29T09:00:00"));
     expect(a.filter((x) => x.verdict === "release")).toHaveLength(3);
+  });
+
+  describe("RMA wie im HO-Jugendmodul", () => {
+    // Werte aus dem echten HO-Jugendmodul (Dezember 2026), Namen geändert
+    const adler = yp(10, "Wulf", "Adler", {
+      age: 16,
+      days: 47,
+      promo: 84,
+      skills: { Defender: ["4", "5", false], Passing: ["5", "", false], Scorer: ["", "4", false] },
+    });
+    const scout = ["ScoutComment0Text=x", "ScoutComment0Type=6", "ScoutComment0SkillType=5", "ScoutComment0SkillLevel=0"].join("\n");
+    const welz = yp(11, "Andi", "Welz", { age: 17, days: 8, promo: 74, skills: { Playmaker: ["2", "2", true] } });
+
+    it("rechnet Potenzial, Scout-Gesamturteil und Alter bei der Beförderung wie HO", () => {
+      const [a, w] = parseYouth(`${adler}\n${scout}\n${welz}`);
+      const r = rateMyAcademy(a);
+      expect(r.daysOver17).toBe(19);
+      expect(r.penalty).toBe(190);
+      expect(r.score).toBe(2076);
+      expect(r.parts.find((x) => x.skill === "passing")).toMatchObject({ potential: 6, source: "current" });
+      // unbekannt, Scout sagt „durchschnittlich“: eine Stufe darunter
+      expect(r.parts.find((x) => x.skill === "playmaking")).toMatchObject({ potential: 4, source: "assumed" });
+      const rw = rateMyAcademy(w);
+      expect(rw.daysOver17).toBe(82);
+      expect(rw.score).toBe(390);
+    });
+
+    it("nimmt Spezialität und Potenzial aus HO, wenn die HRF sie nicht kennt", () => {
+      const fresh = yp(12, "Rein", "Hart", { age: 16, days: 20, promo: 92 });
+      expect(rateMyAcademy(parseYouth(fresh)[0]).score).toBe(1309);
+      const db = parseYouthDb({
+        youthMatches: [],
+        youthSpecialty: [{ id: 12, specialty: 2 }],
+        youthScout: [{ youthplayer_id: 12, type: 5, skilltype: 4, skilllevel: 6 }],
+      })!;
+      const p = parseYouth(fresh, db)[0];
+      expect(p.specialty).toBe(2);
+      expect(p.skills.playmaking.max).toBe(6);
+      expect(rateMyAcademy(p).score).toBe(Math.round(1309 + 200 + 200 * (0.87 ** 4 + 0.87 ** 3 + 0.87 ** 2)));
+    });
+
+    it("wertet hohen RMA als Talent und plant die Beförderungen", () => {
+      const now = new Date("2026-12-02T06:00:00");
+      const ps = parseYouth(`${adler}\n${scout}\n${welz}`);
+      const a = assessYouth(ps, now);
+      expect(a.find((x) => x.player.id === 10)!.reasons).toContain("RMA 2076: überdurchschnittlich");
+      expect(a.find((x) => x.player.id === 11)!.reasons).toContain("bei der Beförderung 82 Tage über 17");
+      const plan = promotionPlan(ps, now);
+      expect(plan.map((e) => e.player.id)).toEqual([11, 10]);
+      expect(plan[0]).toMatchObject({ age: 17, ageDays: 82, daysOver17: 82 });
+    });
   });
 });
