@@ -10685,6 +10685,54 @@
    "TopHatt calcula el RMA (Rate My Academy) como el módulo juvenil de HO: cada habilidad da puntos hasta su potencial, los niveles altos cuentan más (pesos: defensa 230, anotación 210, jugadas 200, pases 180, lateral 140, portería 130, balón parado 40). Si el máximo es desconocido, cuenta el nivel actual + 1; si no se sabe nada, el juicio global del ojeador − 1 (si no, 3). Cuenta el mayor entre el valor de jugador de campo y el de portero; una especialidad suma 200 puntos. Por cada día que un jugador tenga más de 17 años en el ascenso más temprano se restan 10 puntos. Desde {0} el valor está por encima de la media, desde {1} es alto (entonces «Mantener»), desde {2} muy alto. El RMA entra en la valoración.",
    "TopHatt calcola l'RMA (Rate My Academy) come il modulo giovanili di HO: ogni abilità dà punti fino al suo potenziale, i livelli alti contano di più (pesi: difesa 230, attacco 210, regia 200, passaggi 180, cross 140, parate 130, calci piazzati 40). Se il massimo è sconosciuto, conta il livello attuale + 1; se non si sa nulla, il giudizio complessivo dell'osservatore − 1 (altrimenti 3). Conta il maggiore tra valore da giocatore di movimento e da portiere; una specialità aggiunge 200 punti. Per ogni giorno in cui un giocatore ha più di 17 anni alla promozione più precoce si tolgono 10 punti. Da {0} il valore è sopra la media, da {1} alto (allora «Mantieni»), da {2} molto alto. L'RMA entra nella valutazione.",
    "TopHatt liczy RMA (Rate My Academy) jak moduł juniorów HO: każda umiejętność daje punkty aż do potencjału, wyższe poziomy liczą się bardziej (wagi: obrona 230, skuteczność 210, rozgrywanie 200, podania 180, skrzydło 140, bramkarstwo 130, stałe fragmenty 40). Jeśli maksimum jest nieznane, liczy się obecny poziom + 1; jeśli nic nie wiadomo, ogólna ocena skauta − 1 (inaczej 3). Liczy się wyższa z wartości gracza z pola i bramkarza; specjalność daje 200 punktów. Za każdy dzień, o który zawodnik przy najwcześniejszym awansie jest starszy niż 17 lat, odejmuje się 10 punktów. Od {0} wartość jest powyżej średniej, od {1} wysoka (wtedy „Zachowaj”), od {2} bardzo wysoka. RMA wchodzi do oceny."
+  ],
+  "Haupt": [
+   "Primary",
+   "Principal",
+   "Principale",
+   "Główny"
+  ],
+  "Neben": [
+   "Secondary",
+   "Secundario",
+   "Secondario",
+   "Dodatkowy"
+  ],
+  "Trainingsempfehlung": [
+   "Training recommendation",
+   "Recomendación de entrenamiento",
+   "Consiglio di allenamento",
+   "Zalecenie treningowe"
+  ],
+  "Am meisten bringt": [
+   "Most benefit from",
+   "Lo que más aporta",
+   "Rende di più",
+   "Najwięcej daje"
+  ],
+  "Dein Jugendtraining ist das lohnendste": [
+   "Your youth training is the most rewarding",
+   "Tu entrenamiento juvenil es el más rentable",
+   "Il tuo allenamento giovanile è il più redditizio",
+   "Twój trening juniorów jest najbardziej opłacalny"
+  ],
+  "Dein Training erreicht {0} % davon.": [
+   "Your training reaches {0} % of that.",
+   "Tu entrenamiento alcanza el {0} % de eso.",
+   "Il tuo allenamento ne raggiunge il {0} %.",
+   "Twój trening osiąga {0} % tego."
+  ],
+  "Profitieren am meisten": [
+   "Benefit most",
+   "Más se benefician",
+   "Ne beneficiano di più",
+   "Najwięcej zyskują"
+  ],
+  "Trainingsnutzen wie in HO: Bei einem 15-Jährigen zählt, wie hoch er in der Fähigkeit noch kommen kann, kurz vor 17 zählt der aktuelle Wert doppelt. Fähigkeiten, deren Maximum erreicht ist oder unter 4 ({0}) liegt, bringen nichts, ebenso Spieler ab 17. Ein unbekanntes Maximum schätzt TopHatt wie beim RMA. Entlass-Kandidaten zählen nicht. Nebentraining zählt halb. Ob die A-Mannschaft dasselbe trainiert, entscheidest du.": [
+   "Training benefit as in HO: for a 15-year-old what counts is how high he can still get in the skill; shortly before 17 the current value counts double. Skills whose maximum is reached or below 4 ({0}) bring nothing, nor do players aged 17 or more. TopHatt estimates an unknown maximum as for RMA. Release candidates don't count. Secondary training counts half. Whether the first team trains the same is up to you.",
+   "Beneficio del entrenamiento como en HO: en un jugador de 15 años cuenta hasta dónde puede llegar en la habilidad; poco antes de los 17 el valor actual cuenta el doble. Las habilidades con el máximo alcanzado o por debajo de 4 ({0}) no aportan nada, tampoco los jugadores de 17 o más. TopHatt estima un máximo desconocido como en el RMA. Los candidatos a despedir no cuentan. El entrenamiento secundario cuenta la mitad. Si el primer equipo entrena lo mismo lo decides tú.",
+   "Beneficio dell'allenamento come in HO: per un quindicenne conta fin dove può ancora arrivare nell'abilità; poco prima dei 17 il valore attuale conta il doppio. Le abilità con il massimo raggiunto o sotto 4 ({0}) non rendono nulla, così come i giocatori dai 17 anni. TopHatt stima un massimo sconosciuto come per l'RMA. I candidati al licenziamento non contano. L'allenamento secondario conta la metà. Se la prima squadra allena lo stesso lo decidi tu.",
+   "Korzyść z treningu jak w HO: u 15-latka liczy się, jak wysoko może jeszcze dojść w umiejętności; tuż przed 17 obecna wartość liczy się podwójnie. Umiejętności z osiągniętym maksimum lub poniżej 4 ({0}) nic nie dają, podobnie zawodnicy od 17 lat. TopHatt szacuje nieznane maksimum jak przy RMA. Kandydaci do zwolnienia się nie liczą. Trening dodatkowy liczy się w połowie. Czy pierwsza drużyna trenuje to samo, decydujesz ty."
   ]
  }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assessYouth, hoYouthTraining, parseYouth, parseYouthDb, promotionPlan, rateMyAcademy } from "../src/core/youth";
+import { assessYouth, hoYouthTraining, parseYouth, parseYouthDb, promotionPlan, rateMyAcademy, trainingAdvice, trainingUsefulness } from "../src/core/youth";
 
 /** Jugendspieler-Abschnitt wie in HOs HRF; Fähigkeiten als [Wert, Max, Max erreicht] */
 function yp(id: number, first: string, last: string, o: { age?: number; days?: number; promo?: number; arrival?: string; rating?: number; pos?: number; skills?: Record<string, [string, string, boolean]> } = {}) {
@@ -172,4 +172,36 @@ describe("Jugend", () => {
       expect(plan[0]).toMatchObject({ age: 17, ageDays: 82, daysOver17: 82 });
     });
   });
+
+  describe("Trainingsempfehlung", () => {
+    it("rechnet den Trainingsnutzen wie HO: mit 15 zählt das Maximum, mit 17 nichts mehr", () => {
+      const [young, old, capped] = parseYouth(
+        [
+          yp(20, "Jung", "Eins", { age: 15, days: 0, skills: { Playmaker: ["2", "6", false] } }),
+          yp(21, "Alt", "Zwei", { age: 17, days: 1, skills: { Playmaker: ["4", "6", false] } }),
+          yp(22, "Deckel", "Drei", { age: 15, days: 0, skills: { Playmaker: ["3", "3", true] } }),
+        ].join("\n"),
+      );
+      // 224 Tage bis 17: Maximum 6 → 6,99 × 100 + 100 × 2
+      expect(trainingUsefulness(young, "playmaking")).toBe(899);
+      expect(trainingUsefulness(old, "playmaking")).toBe(0);
+      expect(trainingUsefulness(capped, "playmaking")).toBe(0);
+    });
+
+    it("empfiehlt Haupt- und Nebentraining nach Summe und vergleicht mit dem eigenen", () => {
+      const ps = parseYouth(
+        [
+          yp(30, "A", "Pass", { age: 15, days: 10, skills: { Passing: ["3", "7", false] } }),
+          yp(31, "B", "Pass", { age: 15, days: 20, skills: { Passing: ["2", "6", false], Defender: ["2", "5", false] } }),
+          yp(32, "C", "Def", { age: 15, days: 30, skills: { Defender: ["3", "6", false] } }),
+        ].join("\n"),
+      );
+      const tr = { primary: "scoring" as const, secondary: null };
+      const adv = trainingAdvice(assessYouth(ps, new Date("2026-12-02T06:00:00"), 0, tr), tr);
+      expect(adv.best).toEqual({ primary: "passing", secondary: "defending" });
+      expect(adv.options[0].players.map((b) => b.player.id)).toEqual([30, 31, 32]);
+      expect(adv.currentValue).toBeLessThan(adv.bestValue);
+    });
+  });
 });
+
