@@ -10535,6 +10535,156 @@
    "Estrellas de aprendiz con entrenamiento: {0} en vez de {1} (el entrenamiento a medias cuenta la mitad).",
    "Stelle allievo con allenamento: {0} invece di {1} (l'allenamento a metà conta la metà).",
    "Gwiazdki wychowanków z treningiem: {0} zamiast {1} (połowa treningu liczy się w połowie)."
+  ],
+  "Maximum": [
+   "Maximum",
+   "Máximo",
+   "Massimo",
+   "Maksimum"
+  ],
+  "aktuell + 1": [
+   "current + 1",
+   "actual + 1",
+   "attuale + 1",
+   "obecny + 1"
+  ],
+  "Fähigkeit": [
+   "Skill",
+   "Habilidad",
+   "Abilità",
+   "Umiejętność"
+  ],
+  "Potenzial": [
+   "Potential",
+   "Potencial",
+   "Potenziale",
+   "Potencjał"
+  ],
+  "Quelle": [
+   "Source",
+   "Fuente",
+   "Fonte",
+   "Źródło"
+  ],
+  "Punkte": [
+   "Points",
+   "Puntos",
+   "Punti",
+   "Punkty"
+  ],
+  "Torwartwert": [
+   "Goalkeeper value",
+   "Valor de portero",
+   "Valore da portiere",
+   "Wartość bramkarza"
+  ],
+  "Feldspielerwert": [
+   "Outfield value",
+   "Valor de jugador de campo",
+   "Valore da giocatore di movimento",
+   "Wartość gracza z pola"
+  ],
+  "mit Spezialität": [
+   "with specialty",
+   "con especialidad",
+   "con specialità",
+   "ze specjalnością"
+  ],
+  "Alter bei Beförderung": [
+   "Age at promotion",
+   "Edad al ascender",
+   "Età alla promozione",
+   "Wiek przy awansie"
+  ],
+  "{0} Tage über 17": [
+   "{0} days over 17",
+   "{0} días por encima de 17",
+   "{0} giorni oltre i 17",
+   "{0} dni ponad 17"
+  ],
+  "Beförderungsplaner": [
+   "Promotion planner",
+   "Planificador de ascensos",
+   "Pianificatore delle promozioni",
+   "Planer awansów"
+  ],
+  "früheste Beförderung": [
+   "earliest promotion",
+   "ascenso más temprano",
+   "promozione più precoce",
+   "najwcześniejszy awans"
+  ],
+  "Ab": [
+   "From",
+   "Desde",
+   "Da",
+   "Od"
+  ],
+  "Alter dann": [
+   "Age then",
+   "Edad entonces",
+   "Età allora",
+   "Wiek wtedy"
+  ],
+  "mit 17": [
+   "at 17",
+   "con 17",
+   "a 17",
+   "w wieku 17"
+  ],
+  "schon {0} Tage über 17": [
+   "already {0} days over 17",
+   "ya {0} días por encima de 17",
+   "già {0} giorni oltre i 17",
+   "już {0} dni ponad 17"
+  ],
+  "bei der Beförderung {0} Tage über 17": [
+   "{0} days over 17 at promotion",
+   "{0} días por encima de 17 al ascender",
+   "{0} giorni oltre i 17 alla promozione",
+   "{0} dni ponad 17 przy awansie"
+  ],
+  "überdurchschnittlich": [
+   "above average",
+   "por encima de la media",
+   "sopra la media",
+   "powyżej średniej"
+  ],
+  "RMA {0}: überdurchschnittlich": [
+   "RMA {0}: above average",
+   "RMA {0}: por encima de la media",
+   "RMA {0}: sopra la media",
+   "RMA {0}: powyżej średniej"
+  ],
+  "RMA {0}: hoch": [
+   "RMA {0}: high",
+   "RMA {0}: alto",
+   "RMA {0}: alto",
+   "RMA {0}: wysoki"
+  ],
+  "RMA {0}: sehr hoch": [
+   "RMA {0}: very high",
+   "RMA {0}: muy alto",
+   "RMA {0}: molto alto",
+   "RMA {0}: bardzo wysoki"
+  ],
+  "{0} Spieler ist bei der frühesten Beförderung schon älter als 17. Wer älter hochkommt, hat weniger Zeit zum Trainieren; HO zieht dafür 10 RMA-Punkte je Tag ab. Rechtzeitig entscheiden: befördern oder entlassen.": [
+   "{0} player is already older than 17 at the earliest promotion. Whoever comes up older has less time to train; HO deducts 10 RMA points per day for it. Decide in time: promote or release.",
+   "{0} jugador ya tiene más de 17 años en el ascenso más temprano. Quien sube mayor tiene menos tiempo para entrenar; HO resta 10 puntos RMA por día. Decide a tiempo: ascender o despedir.",
+   "{0} giocatore ha già più di 17 anni alla promozione più precoce. Chi sale più vecchio ha meno tempo per allenarsi; HO toglie 10 punti RMA al giorno. Decidi in tempo: promuovere o licenziare.",
+   "{0} zawodnik ma już ponad 17 lat przy najwcześniejszym awansie. Kto awansuje starszy, ma mniej czasu na trening; HO odejmuje za to 10 punktów RMA dziennie. Zdecyduj na czas: awansować czy zwolnić."
+  ],
+  "{0} Spieler sind bei der frühesten Beförderung schon älter als 17. Wer älter hochkommt, hat weniger Zeit zum Trainieren; HO zieht dafür 10 RMA-Punkte je Tag ab. Rechtzeitig entscheiden: befördern oder entlassen.": [
+   "{0} players are already older than 17 at the earliest promotion. Whoever comes up older has less time to train; HO deducts 10 RMA points per day for it. Decide in time: promote or release.",
+   "{0} jugadores ya tienen más de 17 años en el ascenso más temprano. Quien sube mayor tiene menos tiempo para entrenar; HO resta 10 puntos RMA por día. Decide a tiempo: ascender o despedir.",
+   "{0} giocatori hanno già più di 17 anni alla promozione più precoce. Chi sale più vecchio ha meno tempo per allenarsi; HO toglie 10 punti RMA al giorno. Decidi in tempo: promuovere o licenziare.",
+   "{0} zawodników ma już ponad 17 lat przy najwcześniejszym awansie. Kto awansuje starszy, ma mniej czasu na trening; HO odejmuje za to 10 punktów RMA dziennie. Zdecyduj na czas: awansować czy zwolnić."
+  ],
+  "RMA (Rate My Academy) rechnet TopHatt wie HO im Jugendmodul: Jede Fähigkeit bringt Punkte bis zu ihrem Potenzial, höhere Stufen zählen mehr (Gewichte: Verteidigung 230, Torschuss 210, Spielaufbau 200, Passspiel 180, Flügelspiel 140, Torwart 130, Standards 40). Ist das Maximum unbekannt, zählt die aktuelle Stufe + 1; ist gar nichts bekannt, das Gesamturteil des Scouts − 1 (sonst 3). Es zählt der höhere von Feldspieler- und Torwartwert, eine Spezialität bringt 200 Punkte. Für jeden Tag, den ein Spieler bei der frühesten Beförderung älter als 17 ist, gehen 10 Punkte ab. Ab {0} ist der Wert überdurchschnittlich, ab {1} hoch (dann „Behalten“), ab {2} sehr hoch. Der RMA fließt in die Einschätzung ein.": [
+   "TopHatt calculates RMA (Rate My Academy) like HO's youth module: every skill earns points up to its potential, higher levels count more (weights: defending 230, scoring 210, playmaking 200, passing 180, winger 140, goalkeeping 130, set pieces 40). If the maximum is unknown, the current level + 1 counts; if nothing is known, the scout's overall verdict − 1 (otherwise 3). The higher of the outfield and goalkeeper value counts, a specialty adds 200 points. For every day a player is older than 17 at the earliest promotion, 10 points are deducted. From {0} the value is above average, from {1} high (then “Keep”), from {2} very high. RMA is part of the assessment.",
+   "TopHatt calcula el RMA (Rate My Academy) como el módulo juvenil de HO: cada habilidad da puntos hasta su potencial, los niveles altos cuentan más (pesos: defensa 230, anotación 210, jugadas 200, pases 180, lateral 140, portería 130, balón parado 40). Si el máximo es desconocido, cuenta el nivel actual + 1; si no se sabe nada, el juicio global del ojeador − 1 (si no, 3). Cuenta el mayor entre el valor de jugador de campo y el de portero; una especialidad suma 200 puntos. Por cada día que un jugador tenga más de 17 años en el ascenso más temprano se restan 10 puntos. Desde {0} el valor está por encima de la media, desde {1} es alto (entonces «Mantener»), desde {2} muy alto. El RMA entra en la valoración.",
+   "TopHatt calcola l'RMA (Rate My Academy) come il modulo giovanili di HO: ogni abilità dà punti fino al suo potenziale, i livelli alti contano di più (pesi: difesa 230, attacco 210, regia 200, passaggi 180, cross 140, parate 130, calci piazzati 40). Se il massimo è sconosciuto, conta il livello attuale + 1; se non si sa nulla, il giudizio complessivo dell'osservatore − 1 (altrimenti 3). Conta il maggiore tra valore da giocatore di movimento e da portiere; una specialità aggiunge 200 punti. Per ogni giorno in cui un giocatore ha più di 17 anni alla promozione più precoce si tolgono 10 punti. Da {0} il valore è sopra la media, da {1} alto (allora «Mantieni»), da {2} molto alto. L'RMA entra nella valutazione.",
+   "TopHatt liczy RMA (Rate My Academy) jak moduł juniorów HO: każda umiejętność daje punkty aż do potencjału, wyższe poziomy liczą się bardziej (wagi: obrona 230, skuteczność 210, rozgrywanie 200, podania 180, skrzydło 140, bramkarstwo 130, stałe fragmenty 40). Jeśli maksimum jest nieznane, liczy się obecny poziom + 1; jeśli nic nie wiadomo, ogólna ocena skauta − 1 (inaczej 3). Liczy się wyższa z wartości gracza z pola i bramkarza; specjalność daje 200 punktów. Za każdy dzień, o który zawodnik przy najwcześniejszym awansie jest starszy niż 17 lat, odejmuje się 10 punktów. Od {0} wartość jest powyżej średniej, od {1} wysoka (wtedy „Zachowaj”), od {2} bardzo wysoka. RMA wchodzi do oceny."
   ]
  }
 }

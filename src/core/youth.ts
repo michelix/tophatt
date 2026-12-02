@@ -77,6 +77,10 @@ export interface YouthDbData {
   matches: Map<number, YouthMatch[]>;
   top3: Map<number, Partial<Record<YouthSkill, boolean | null>>>;
   scoutOverall: Map<number, number>;
+  /** Potenzial laut Scout-Kommentar (Typ 5), falls Hattrick das Maximum nicht mitliefert */
+  scoutMax: Map<number, Partial<Record<YouthSkill, number>>>;
+  /** Spezialität, die HO kennt (YOUTHPLAYER.SPECIALTY oder Scout-Kommentar Typ 9), auch wenn die HRF 0 schreibt */
+  specialty: Map<number, number>;
   /** Jugendtraining, das der Nutzer in HO je Jugendspiel einträgt (Tabelle YOUTHTRAINING) */
   training: { matchId: number; primary: number | null; secondary: number | null }[];
 }
@@ -93,6 +97,33 @@ const hrfDate = (v: string | undefined): Date | null => {
   return isNaN(d.getTime()) ? null : d;
 };
 
+/** Skill-Nummern der Scout-Kommentare (HO ScoutCommentSkillTypeID) */
+const SCOUT_SKILL: Record<number, YouthSkill> = { 1: "keeper", 3: "defending", 4: "playmaking", 5: "winger", 6: "scoring", 7: "setPieces", 8: "passing" };
+
+interface ScoutInfo {
+  overall: number | null;
+  max: Partial<Record<YouthSkill, number>>;
+  specialty: number;
+}
+
+/** Scout-Kommentare aus der HRF (ScoutComment0Type …), wie HO sie liest. Beim Gesamturteil (Typ 6) steht die Stufe in SkillType. */
+function hrfScout(p: Map<string, string>): ScoutInfo {
+  const out: ScoutInfo = { overall: null, max: {}, specialty: 0 };
+  for (let i = 0; i < 20; i++) {
+    const type = hrfNum(p, `scoutcomment${i}type`);
+    if (type === null) {
+      if (!p.has(`scoutcomment${i}text`)) break;
+      continue;
+    }
+    const st = hrfNum(p, `scoutcomment${i}skilltype`);
+    const lvl = hrfNum(p, `scoutcomment${i}skilllevel`);
+    if (type === 6 && st !== null) out.overall = st;
+    else if (type === 5 && st !== null && lvl !== null && SCOUT_SKILL[st]) out.max[SCOUT_SKILL[st]] = lvl;
+    else if (type === 9 && st !== null && st > 0) out.specialty = st;
+  }
+  return out;
+}
+
 export function parseYouth(hrfText: string, db?: YouthDbData | null): YouthPlayer[] {
   const out: YouthPlayer[] = [];
   for (const s of parseSections(hrfText)) {
@@ -101,12 +132,15 @@ export function parseYouth(hrfText: string, db?: YouthDbData | null): YouthPlaye
     const p = s.props;
     const id = Number(m[1]);
     const top3 = db?.top3.get(id) ?? {};
+    const scout = hrfScout(p);
+    const scoutMax = { ...scout.max, ...(db?.scoutMax.get(id) ?? {}) };
     const skills = {} as Record<YouthSkill, YouthSkillInfo>;
     for (const k of YOUTH_SKILLS) {
       const key = HRF_SKILL[k];
       skills[k] = {
         value: hrfNum(p, key),
-        max: hrfNum(p, key + "max"),
+        // wie HO: Potenzial aus dem Scout-Kommentar, solange Hattrick kein Maximum nennt
+        max: hrfNum(p, key + "max") ?? scoutMax[k] ?? null,
         maxReached: (p.get(key + "ismaxreached") ?? "").toLowerCase() === "true",
         top3: top3[k] ?? null,
       };
@@ -128,11 +162,11 @@ export function parseYouth(hrfText: string, db?: YouthDbData | null): YouthPlaye
       ageDays: hrfNum(p, "agedays") ?? 0,
       arrival: hrfDate(p.get("arrivaldate")),
       promotableIn: hrfNum(p, "canbepromotedin") ?? 0,
-      specialty: hrfNum(p, "specialty") ?? 0,
+      specialty: hrfNum(p, "specialty") || db?.specialty.get(id) || scout.specialty,
       injury: hrfNum(p, "injurylevel") ?? -1,
       skills,
       matches: [...all.values()].sort((a, z) => z.date.getTime() - a.date.getTime()),
-      scoutOverall: db?.scoutOverall.get(id) ?? null,
+      scoutOverall: db?.scoutOverall.get(id) ?? scout.overall,
     });
   }
   return out;
@@ -160,16 +194,108 @@ export function parseYouthDb(raw: Record<string, unknown>): YouthDbData | null {
     top3.set(n(r.id), t);
   }
   const scoutOverall = new Map<number, number>();
+  const scoutMax = new Map<number, Partial<Record<YouthSkill, number>>>();
+  const specialty = new Map<number, number>();
   for (const r of Array.isArray(raw.youthScout) ? (raw.youthScout as Row[]) : []) {
+    const id = n(r.youthplayer_id);
     // Typ 6 = „Durchschnittliches Fähigkeitsniveau“ (HO CommentType.AVERAGE_SKILL_LEVEL)
-    if (n(r.type) === 6 && r.skilllevel !== null) scoutOverall.set(n(r.youthplayer_id), n(r.skilllevel));
+    if (n(r.type) === 6 && r.skilllevel !== null) scoutOverall.set(id, n(r.skilllevel));
+    // Typ 5 = Potenzial einer Fähigkeit, Typ 9 = Spezialität (Nummer in SKILLTYPE)
+    const skill = SCOUT_SKILL[n(r.skilltype)];
+    if (n(r.type) === 5 && skill && r.skilllevel !== null && r.skilllevel !== undefined) scoutMax.set(id, { ...scoutMax.get(id), [skill]: n(r.skilllevel) });
+    if (n(r.type) === 9 && n(r.skilltype) > 0) specialty.set(id, n(r.skilltype));
   }
+  for (const r of Array.isArray(raw.youthSpecialty) ? (raw.youthSpecialty as Row[]) : []) if (n(r.specialty) > 0) specialty.set(n(r.id), n(r.specialty));
   const training = (Array.isArray(raw.youthTraining) ? (raw.youthTraining as Row[]) : []).map((r) => ({
     matchId: n(r.matchid),
     primary: r.training1 === null || r.training1 === undefined ? null : n(r.training1),
     secondary: r.training2 === null || r.training2 === undefined ? null : n(r.training2),
   }));
-  return { matches, top3, scoutOverall, training };
+  return { matches, top3, scoutOverall, scoutMax, specialty, training };
+}
+
+// --- RMA (Rate My Academy) --------------------------------------------------------------
+// Wie HO (YouthPlayer.calculateRateMyAcademyScore, Spalte „RMA“ im Jugendmodul): Punkte je Fähigkeit bis zum
+// Potenzial, die höheren Stufen zählen mehr; Feldspieler- oder Torwartwert, je nachdem was höher ist;
+// dazu die Spezialität und ein Abzug für jeden Tag, den der Spieler bei der frühesten Beförderung älter als 17 ist.
+
+/** Gewicht je Fähigkeit (HO) */
+export const RMA_WEIGHT: Record<YouthSkill, number> = { keeper: 130, defending: 230, playmaking: 200, winger: 140, passing: 180, scoring: 210, setPieces: 40 };
+/** HOs Farbstufen: ab 2000 überdurchschnittlich, ab 2400 hoch, ab 3000 sehr hoch */
+export const RMA_GOOD = 2000;
+export const RMA_HIGH = 2400;
+export const RMA_TOP = 3000;
+/** Hattrick-Jahr in Tagen */
+export const YEAR_DAYS = 112;
+/** Spezialitätsnummer, die HO als „Balleroberer“ (Regainer) führt und schwächer wertet */
+const REGAINER = 8;
+
+export interface RmaPart {
+  skill: YouthSkill;
+  /** Stufe, bis zu der gezählt wird */
+  potential: number;
+  /** max = Maximum bekannt, current = aktuelle Stufe + 1, assumed = geschätzt */
+  source: "max" | "current" | "assumed";
+  points: number;
+}
+
+export interface Rma {
+  /** Endwert wie in HO */
+  score: number;
+  field: number;
+  keeper: number;
+  specialtyBonus: number;
+  /** Alter bei der frühesten Beförderung in Tagen (Jahre × 112 + Tage) */
+  ageAtPromotion: number;
+  /** Tage über 17 bei der frühesten Beförderung (0 = jünger) */
+  daysOver17: number;
+  /** Abzug fürs Alter (10 je Tag über 17, nur ab 16 Jahren) */
+  penalty: number;
+  parts: RmaPart[];
+}
+
+/** Alter bei der frühesten Beförderung, in Tagen gezählt (17 Jahre = 1904) */
+export const ageAtPromotion = (p: YouthPlayer) => p.age * YEAR_DAYS + p.ageDays + Math.max(0, p.promotableIn);
+
+export function rateMyAcademy(p: YouthPlayer): Rma {
+  let field = 0;
+  let keeper = 0;
+  const parts: RmaPart[] = [];
+  for (const k of YOUTH_SKILLS) {
+    const s = p.skills[k];
+    let potential: number;
+    let source: RmaPart["source"];
+    if (s.max !== null) {
+      potential = s.max;
+      source = "max";
+    } else if (s.value !== null) {
+      potential = s.value + 1;
+      source = "current";
+    } else {
+      // unbekannt: Torwart 1, Standards 3, sonst Gesamturteil des Scouts − 1, ohne Urteil 3
+      potential = k === "keeper" ? 1 : k === "setPieces" ? 3 : p.scoutOverall !== null ? p.scoutOverall - 1 : 3;
+      source = "assumed";
+    }
+    let points = 0;
+    for (let lvl = 1; lvl <= potential; lvl++) points += RMA_WEIGHT[k] * Math.pow(0.87, 8 - lvl);
+    parts.push({ skill: k, potential, source, points });
+    if (k === "keeper") keeper += points * 2.2;
+    else if (k === "defending" || k === "setPieces") {
+      field += points;
+      keeper += points * 2.2;
+    } else field += points;
+  }
+  let specialtyBonus = 0;
+  if (p.specialty > 0) {
+    specialtyBonus = p.specialty === REGAINER ? 100 : 200;
+    field += specialtyBonus;
+    keeper += 100;
+  }
+  const atPromotion = ageAtPromotion(p);
+  const daysOver17 = Math.max(0, atPromotion - 17 * YEAR_DAYS);
+  // HO zieht erst ab 16 Jahren ab; befördert wird frühestens mit 17, die Differenz ist also nie negativ
+  const penalty = p.age >= 16 ? 10 * daysOver17 : 0;
+  return { score: Math.round(Math.max(field, keeper)) - penalty, field, keeper, specialtyBonus, ageAtPromotion: atPromotion, daysOver17, penalty, parts };
 }
 
 // --- Einschätzung -------------------------------------------------------------------
@@ -191,6 +317,8 @@ export interface YouthAssessment {
   /** höher = mehr Aussicht */
   score: number;
   verdict: YouthVerdict;
+  /** RMA-Wert wie in HO */
+  rma: Rma;
   /** Rang unter den Entlass-Kandidaten (1 = zuerst entlassen), sonst 0 */
   releaseRank: number;
   reasons: string[];
@@ -205,6 +333,10 @@ const KEEPER_POS = 100;
 /** Abzug je Lebensjahr über 15½ */
 const AGE_WEIGHT = 0.6;
 const AGE_BASE = 15.5;
+/** RMA eines frischen 15-Jährigen ohne Aufgedecktes (alles geschätzt): Nullpunkt für den Bonus */
+const RMA_BASE = 1300;
+/** Bonus/Abzug je 500 RMA-Punkte über/unter RMA_BASE */
+const RMA_FACTOR = 0.4;
 
 /** Jugendtraining laut Hattrick: Haupt- und Nebentraining (Nebentraining wirkt schwächer) */
 export interface YouthTraining {
@@ -288,6 +420,9 @@ export function assessYouth(players: YouthPlayer[], now: Date, candidates = 3, t
     }
     // Alter: Wer älter ist, hat weniger Trainingszeit bis zum Hochstufen (Hattrick-Jahr = 112 Tage)
     score -= AGE_WEIGHT * Math.max(0, p.age + p.ageDays / 112 - AGE_BASE);
+    // RMA wie in HO: Potenzial aller Fähigkeiten, Spezialität, Alter bei der Beförderung
+    const rma = rateMyAcademy(p);
+    score += (RMA_FACTOR * (rma.score - RMA_BASE)) / 500;
 
     const daysHere = p.arrival ? Math.floor((now.getTime() - p.arrival.getTime()) / 864e5) : null;
     const reasons: string[] = [];
@@ -303,11 +438,13 @@ export function assessYouth(players: YouthPlayer[], now: Date, candidates = 3, t
     if (known.length === 0) reasons.push("noch nichts aufgedeckt");
     if (p.scoutOverall !== null) reasons.push(`Scout: Gesamtniveau ${levelName(p.scoutOverall)}`);
     if (p.age >= 17) reasons.push(`schon ${p.age} Jahre`);
+    if (rma.daysOver17 > 0) reasons.push(`bei der Beförderung ${rma.daysOver17} Tage über 17`);
+    if (rma.score >= RMA_GOOD) reasons.push(`RMA ${rma.score}: ${rmaLabel(rma.score)}`);
 
     let verdict: YouthVerdict = "neutral";
     if (daysHere !== null && daysHere < NEW_DAYS) verdict = "new";
-    else if ((ceiling !== null && ceiling >= KEEP_CEILING) || (p.scoutOverall ?? 0) >= 6 || (avgStars !== null && avgStars >= 4 && games.length >= 2)) verdict = "keep";
-    return { player: p, avgStars, games: games.length, ceiling, ceilingSkill, cappedLow, daysHere, score, verdict, releaseRank: 0, reasons };
+    else if ((ceiling !== null && ceiling >= KEEP_CEILING) || (p.scoutOverall ?? 0) >= 6 || (avgStars !== null && avgStars >= 4 && games.length >= 2) || rma.score >= RMA_HIGH) verdict = "keep";
+    return { player: p, avgStars, games: games.length, ceiling, ceilingSkill, cappedLow, daysHere, score, verdict, rma, releaseRank: 0, reasons };
   });
 
   const order = list.filter((a) => a.verdict === "neutral").sort((a, z) => a.score - z.score);
@@ -319,3 +456,37 @@ export function assessYouth(players: YouthPlayer[], now: Date, candidates = 3, t
 }
 
 const fmt = (v: number) => v.toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/** HOs Einstufung des RMA-Werts (Farben im Jugendmodul) */
+export function rmaLabel(score: number): string {
+  return score >= RMA_TOP ? "sehr hoch" : score >= RMA_HIGH ? "hoch" : score >= RMA_GOOD ? "überdurchschnittlich" : "";
+}
+
+// --- Beförderungsplaner ---------------------------------------------------------------
+
+export interface PromotionEntry {
+  player: YouthPlayer;
+  /** Datum der frühesten Beförderung */
+  date: Date;
+  /** Alter dann: Jahre und Tage */
+  age: number;
+  ageDays: number;
+  /** Tage über 17 zu diesem Zeitpunkt */
+  daysOver17: number;
+}
+
+/** Wer wann frühestens befördert werden kann und wie alt er dann ist, früheste zuerst */
+export function promotionPlan(players: YouthPlayer[], now: Date): PromotionEntry[] {
+  return players
+    .map((p) => {
+      const at = ageAtPromotion(p);
+      return {
+        player: p,
+        date: new Date(now.getTime() + Math.max(0, p.promotableIn) * 864e5),
+        age: Math.floor(at / YEAR_DAYS),
+        ageDays: at % YEAR_DAYS,
+        daysOver17: Math.max(0, at - 17 * YEAR_DAYS),
+      };
+    })
+    .sort((a, z) => a.date.getTime() - z.date.getTime() || z.daysOver17 - a.daysOver17);
+}

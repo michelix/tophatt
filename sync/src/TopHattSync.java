@@ -62,6 +62,8 @@ public class TopHattSync {
             + "WHERE HRF_ID=(SELECT MAX(HRF_ID) FROM YOUTHPLAYER)");
         section(w, c, "youthTraining", "SELECT MATCHID,MATCHTYP,TRAINING1,TRAINING2 FROM YOUTHTRAINING");
         section(w, c, "youthScout", "SELECT YOUTHPLAYER_ID,TYPE,SKILLTYPE,SKILLLEVEL FROM YOUTHSCOUTCOMMENT");
+        // Spezialität, die HO kennt (aus Jugendspielen); die HRF schreibt dort oft 0
+        section(w, c, "youthSpecialty", "SELECT ID, MAX(SPECIALTY) AS SPECIALTY FROM YOUTHPLAYER WHERE SPECIALTY > 0 GROUP BY ID");
         avatars(w, dbDir.toAbsolutePath().getParent().resolve("img").resolve("playersAvatar"));
         w.write("\n}\n");
       }
