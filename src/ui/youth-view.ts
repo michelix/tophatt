@@ -5,7 +5,7 @@
 import { DEV_SKILL_DE } from "../core/development";
 import { loc } from "../core/locale";
 import { levelName } from "../core/staff";
-import { assessYouth, KEEP_CEILING, NEW_DAYS, promotionPlan, RMA_GOOD, RMA_HIGH, RMA_TOP, rmaLabel, YOUTH_SKILL_DE, YOUTH_SKILLS, YOUTH_SQUAD_MAX, type Rma, type YouthAssessment, type YouthMatch, type YouthPlayer, type YouthSkill, type YouthTraining } from "../core/youth";
+import { assessYouth, KEEP_CEILING, NEW_DAYS, promotionPlan, RMA_GOOD, RMA_HIGH, RMA_TOP, rmaLabel, trainingAdvice, YOUTH_SKILL_DE, YOUTH_SKILLS, YOUTH_SQUAD_MAX, type Rma, type YouthAssessment, type YouthMatch, type YouthPlayer, type YouthSkill, type YouthTraining } from "../core/youth";
 
 const TRAINING_KEY = "tophatt.youthTraining";
 function loadTraining(): YouthTraining {
@@ -114,6 +114,7 @@ export function renderYouth(
             : "Wähle das Training deiner Jugend oder trage es in HO im Jugendmodul ein, dann zählt es mit."
       }</span>
     </div>
+    ${advice(list, training)}
     ${reco}
     <h3 class="pg-h">Alle Jugendspieler <span class="sub">Entlass-Kandidaten zuerst</span></h3>
     <div class="scroll"><table class="nowrap pg-table yo-table"><thead><tr><th class="num">#</th><th>Spieler</th><th class="num">Alter</th><th>Hochstufen</th><th class="num">Ø Sterne (Spiele)</th><th class="num" title="Rate-My-Academy-Wert wie im HO-Jugendmodul">RMA</th><th>Letztes Spiel</th><th>Bekannte Fähigkeiten (aktuell / max.)</th><th>Einschätzung</th><th>Warum</th></tr></thead><tbody>${rows}</tbody></table></div>
@@ -293,4 +294,31 @@ function skills(a: YouthAssessment): string {
     return `<span class="chip yo-sk${cls}" title="${esc(`${s.value ?? "?"} / ${s.max ?? "?"}`)}">${txt}</span>`;
   });
   return parts.join(" ") || `<span class="sub">noch nichts aufgedeckt</span>`;
+}
+
+/** Trainingsempfehlung: welches Haupt- und Nebentraining den Spielern am meisten bringt, die bleiben */
+function advice(list: YouthAssessment[], training: YouthTraining): string {
+  const adv = trainingAdvice(list, training);
+  if (!adv.best.primary) return "";
+  const top = adv.options[0].total || 1;
+  const pairTxt = (t: YouthTraining) => [t.primary, t.secondary].filter(Boolean).map((k) => YOUTH_SKILL_DE[k!]).join(" + ");
+  const same = adv.best.primary === training.primary && adv.best.secondary === training.secondary;
+  const share = adv.bestValue > 0 ? Math.round((100 * adv.currentValue) / adv.bestValue) : 0;
+  const head = !training.primary
+    ? `<b><span>Am meisten bringt</span>: ${esc(pairTxt(adv.best))}</b>`
+    : same
+      ? `<b><span>Dein Jugendtraining ist das lohnendste</span>: ${esc(pairTxt(adv.best))}</b>`
+      : `<b><span>Am meisten bringt</span>: ${esc(pairTxt(adv.best))}</b> <span class="sub"><span>Dein Training erreicht ${share} % davon.</span></span>`;
+  const rows = adv.options
+    .map((o) => {
+      const mark = o.skill === training.primary ? ` <span class="tag train">Haupt</span>` : o.skill === training.secondary ? ` <span class="tag train">Neben</span>` : "";
+      const who = o.players.slice(0, 3).map((b) => esc(b.player.name.split(" ").pop()!)).join(", ");
+      return `<tr><td><span>${esc(YOUTH_SKILL_DE[o.skill])}</span>${mark}</td><td class="yo-adv"><span class="pc-bar"><i style="width:${((100 * o.total) / top).toFixed(1)}%"></i></span></td><td class="num">${o.total.toLocaleString(loc())}</td><td class="num">${o.players.length}</td><td>${who || "–"}</td></tr>`;
+    })
+    .join("");
+  return `<details class="yo-advice"${same ? "" : " open"}><summary>Trainingsempfehlung</summary>
+    <p>${head}</p>
+    <div class="scroll"><table class="nowrap pg-table"><thead><tr><th>Training</th><th>Nutzen</th><th class="num">Punkte</th><th class="num">Spieler</th><th>Profitieren am meisten</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="sub">Trainingsnutzen wie in HO: Bei einem 15-Jährigen zählt, wie hoch er in der Fähigkeit noch kommen kann, kurz vor 17 zählt der aktuelle Wert doppelt. Fähigkeiten, deren Maximum erreicht ist oder unter 4 (${esc(levelName(4))}) liegt, bringen nichts, ebenso Spieler ab 17. Ein unbekanntes Maximum schätzt TopHatt wie beim RMA. Entlass-Kandidaten zählen nicht. Nebentraining zählt halb. Ob die A-Mannschaft dasselbe trainiert, entscheidest du.</p>
+  </details>`;
 }

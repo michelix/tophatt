@@ -490,3 +490,64 @@ export function promotionPlan(players: YouthPlayer[], now: Date): PromotionEntry
     })
     .sort((a, z) => a.date.getTime() - z.date.getTime() || z.daysOver17 - a.daysOver17);
 }
+
+// --- Trainingsempfehlung ----------------------------------------------------------------
+// Nach HOs „Trainingsnutzen“ (YouthPlayer.getTrainingUsefulness): je Spieler und Fähigkeit eine gewichtete Summe aus
+// erreichbarem Maximum und aktuellem Wert. Mit 15,0 zählt nur das Maximum (100 %), mit 17,0 nur der aktuelle Wert (200 %).
+// Über 17 bringt Training laut HO nichts mehr. Anders als HO schätzt TopHatt ein unbekanntes Maximum wie beim RMA
+// (Gesamturteil des Scouts − 1, sonst 3) statt mit „göttlich“: sonst sähe jede unbekannte Fähigkeit am lohnendsten aus.
+
+/** HO: Training lohnt nicht mehr, wenn das Maximum schon erreicht ist oder unter 4 (schwach) liegt */
+const USEFUL_MAX = 4;
+/** Gewicht des Nebentrainings im Vergleich zum Haupttraining */
+const SECONDARY_WEIGHT = 0.5;
+
+export interface TrainingBenefit {
+  player: YouthPlayer;
+  usefulness: number;
+}
+
+export interface TrainingOption {
+  skill: YouthSkill;
+  /** Summe des Trainingsnutzens über alle Spieler, die bleiben sollen */
+  total: number;
+  /** Spieler mit Nutzen, bester zuerst */
+  players: TrainingBenefit[];
+}
+
+export interface TrainingAdvice {
+  options: TrainingOption[];
+  best: YouthTraining;
+  /** Wert der besten Kombination und der aktuellen (Haupt voll, Neben halb) */
+  bestValue: number;
+  currentValue: number;
+}
+
+/** Trainingsnutzen eines Spielers in einer Fähigkeit (0 = lohnt nicht) */
+export function trainingUsefulness(p: YouthPlayer, k: YouthSkill): number {
+  const s = p.skills[k];
+  const until17 = (17 - p.age) * YEAR_DAYS - p.ageDays;
+  if (until17 <= 0 || s.maxReached || (s.max !== null && s.max < USEFUL_MAX)) return 0;
+  const factorMax = until17 / 2.24; // 15,0: 100 … 17,0: 0
+  const factorCurrent = 200 - factorMax; // 15,0: 100 … 17,0: 200
+  const assumedMax = k === "keeper" ? 1 : k === "setPieces" ? 3 : p.scoutOverall !== null ? p.scoutOverall - 1 : 3;
+  const maxLevel = s.max ?? Math.max(assumedMax, (s.value ?? 0) + 1);
+  const max = maxLevel >= 8 ? 8.3 : maxLevel + 0.99;
+  return Math.max(0, Math.round(max * factorMax + factorCurrent * (s.value ?? 0)));
+}
+
+/** Welches Jugendtraining bringt den Spielern am meisten, die bleiben? Entlass-Kandidaten zählen nicht. */
+export function trainingAdvice(list: YouthAssessment[], current: YouthTraining): TrainingAdvice {
+  const keep = list.filter((a) => a.verdict !== "release").map((a) => a.player);
+  const options = YOUTH_SKILLS.map((skill) => {
+    const players = keep
+      .map((player) => ({ player, usefulness: trainingUsefulness(player, skill) }))
+      .filter((b) => b.usefulness > 0)
+      .sort((a, z) => z.usefulness - a.usefulness);
+    return { skill, total: players.reduce((t, b) => t + b.usefulness, 0), players };
+  }).sort((a, z) => z.total - a.total);
+  const total = (k: YouthSkill | null) => (k ? (options.find((o) => o.skill === k)?.total ?? 0) : 0);
+  const value = (t: YouthTraining) => total(t.primary) + (t.secondary && t.secondary !== t.primary ? SECONDARY_WEIGHT * total(t.secondary) : 0);
+  const best: YouthTraining = { primary: options[0]?.total ? options[0].skill : null, secondary: options[1]?.total ? options[1].skill : null };
+  return { options, best, bestValue: value(best), currentValue: value(current) };
+}
