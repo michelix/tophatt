@@ -3,31 +3,30 @@
 // TopHatt-Oberfläche: eine einzige HTML-Seite, läuft offline im Browser. Keine Daten verlassen den Rechner.
 
 import { DATA_FILE, type DirHandle, allExports, askPermission, chooseFolder, fileByName, folderApiAvailable, hasPermission, newestFile, storedFolder } from "./folder";
-import { parseHrf, writeLineupToHrf } from "../core/hrf";
+import { writeLineupToHrf } from "../core/hrf";
 import { serverFolder, serverInfo, watchServer } from "./server";
 import { type Dataset, type MatchKey, keepEditsOnReload, readDataset, retainPositions } from "./dataset";
 import { initHistory, importFile as importHistory, recordHrf, renderHistory, syncFolder as syncHistoryFolder } from "./history-view";
 import { Attitude, Location, Role, Tactic, styleRange, type Hrf, type Lineup, type MatchSettings, type Player } from "../core/model";
-import { HATSTATS_OBJECTIVE, formationLabel, hatStatsOf, optimizeLineup, type OptimizeResult } from "../core/optimizer";
+import { HATSTATS_OBJECTIVE, formationLabel, hatStatsOf, optimizeLineup } from "../core/optimizer";
 import { type LineupSector, RATING_SECTORS, type RatingSector, type SectorRatings, lineupSector, playerPositionRating, ratingLabel } from "../core/rating";
-import { DONE_FACTOR, FORMATION_PREFERENCE, TRAININGS, type TrainingWindow, type WeekMinutes, addPlanned, planningWindow, formationSlots, maxTrainingSlots, planFriendly, planTrainingLineup, playedThisWeek, positionShort, trainingFor, trainingPriority, trainingWindow, weekFactor, type FriendlyPlan } from "../core/training";
-import { type CupPlan, type CupVariant, type LeagueChoice, type SquadTier, type WeekRow, type WeekSlots, TIER_NAME, chooseLeagueFormation, forgotten, planCup, slotText, suggestSquads, weekRows, weekSlots } from "../core/trainingweek";
-import { advise, type Advice } from "../core/advisor";
+import { DONE_FACTOR, FORMATION_PREFERENCE, TRAININGS, type TrainingWindow, type WeekMinutes, addPlanned, planningWindow, formationSlots, maxTrainingSlots, planFriendly, planTrainingLineup, playedThisWeek, positionShort, trainingFor, trainingPriority, trainingWindow, weekFactor } from "../core/training";
+import { type CupVariant, type LeagueChoice, type SquadTier, type WeekRow, type WeekSlots, TIER_NAME, chooseLeagueFormation, forgotten, planCup, slotText, suggestSquads, weekRows, weekSlots } from "../core/trainingweek";
+import { advise } from "../core/advisor";
 import { type HoData, type HoMatch, MATCH_TYPE_DE, WEATHER_DE, applyHoSubskills, parseHoData, roundOf, standings, upcomingMatches } from "../core/hodata";
-import { DEV_SKILL_DE, type DevSkill, type PlayerOutlook, type ProjectionPoint, type TrainingSetup, mainSkills, outlookFor, project, skillsOf } from "../core/development";
-import { type SectorAssessment, assessSectors } from "../core/weakness";
-import { TACTIC_DE, type OpponentProfile, duels, opponentProfile, verdict } from "../core/opponent";
+import { DEV_SKILL_DE, type DevSkill, type TrainingSetup, outlookFor, project } from "../core/development";
+import { assessSectors } from "../core/weakness";
+import { TACTIC_DE, duels, opponentProfile, verdict } from "../core/opponent";
 import { MODELLED_TACTICS, evaluateSettings, planMatch, styleName, type MatchPlan } from "../core/matchplan";
 import { fitLineup } from "../core/opponentfit";
 import { SECTOR_DE } from "../core/weakness";
-import { BACKUP_SHARE, type GroupPlan, GROUPS, GROUP_DE, GROUP_SHORT, GROUP_SKILLS, availability, balancedHome, fitTable, groupValue, planSquad, squadGroups, staminaShare } from "../core/squad";
-import { type LineupChoices, completeLineup, droppedChoices, evaluatePositions, explain, formationCode, lineupProblems, roleShort } from "../core/editor";
+import { GROUPS, GROUP_DE, GROUP_SHORT, GROUP_SKILLS, fitTable, groupValue, planSquad, squadGroups } from "../core/squad";
+import { completeLineup, droppedChoices, evaluatePositions, explain, formationCode, lineupProblems } from "../core/editor";
 import { FORMATIONS, behavioursFor, rankCaptains, rankSetPieces } from "../core/optimizer";
 import { ATTITUDE_NAME, TACTIC_NAME, centralShare, loddarStats, settingsEffect, tacticLevel } from "../core/tactics";
 import { Behaviour, type BenchSlot, type FieldPosition } from "../core/model";
-import { type SearchProfile, searchProfiles } from "../core/scouting";
+import { searchProfiles } from "../core/scouting";
 import { renderTransfers } from "./transfers-view";
-import { type FinanceSnapshot, type PastWeek } from "../core/finance";
 import { renderFinance } from "./finance-view";
 import { initTrainerPage, renderTrainerPage } from "./trainer";
 import { renderProgress } from "./progress-view";
@@ -36,7 +35,7 @@ import { hoYouthTraining, parseYouth } from "../core/youth";
 import { seasonProgress } from "../core/progress";
 import { type PlannedMove, currentBackups, initOrdersPage, loadOrders, ordersBlocking, ordersSummary, plannedMoves, renderOrdersPage, setSubMode, staleOrders, withOrders } from "./orders-view";
 import { teamPlayers } from "../core/hodata";
-import { type SquadPlan, planWholeSquad, tiersFromPlan } from "../core/squadplan";
+import { planWholeSquad, tiersFromPlan } from "../core/squadplan";
 import { type PlanFilter, planViewHtml } from "./plan-view";
 import { suggestStars } from "../core/trainees";
 import { cycleStars, futureCoaches, isOwnCoach, plannedCoach, resetOwnStars, restoreOwnStars, setSuggestedStars, starHtml, starMap, starsOf, toggleOwnCoach } from "./stars";
@@ -45,225 +44,12 @@ import { LEVEL_DE } from "../core/staff";
 import { type PortfolioEntry, ROLE_DE as PF_ROLE_DE, SETTLED_EXPERIENCE, attackOf, defenceOf, trainingPortfolio } from "../core/portfolio";
 import { fixed, loc } from "../core/locale";
 import { LANGS, currentLang, setLang, startI18n, type Lang } from "./i18n";
-import { esc } from "./html";
+import { esc, statusChip } from "./html";
+import { $, fmtDate, fmtDateTime, fmtShort, type State, state, bruisedOk, myLineup, playersById, teamState, toast, trainingShare, startSkills, de } from "./app-state";
+import { ROLE_DE, BEHAVIOUR_DE, BENCH_DE, SPECIALTY_DE, SECTOR_NAME, GRID } from "./labels";
+import { renderDevelopment, renderDevChart } from "./development-view";
+import { initGroups, renderGroups } from "./groups-view";
 
-const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
-const fmtDate = (d: Date) => d.toLocaleDateString(loc(), { weekday: "short", day: "2-digit", month: "2-digit" });
-const fmtDateTime = (d: Date) => d.toLocaleString(loc(), { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-const fmtShort = (d: Date) => d.toLocaleString(loc(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-
-const ROLE_DE: Record<number, string> = {
-  [Role.keeper]: "TW",
-  [Role.rightBack]: "RV",
-  [Role.rightCentralDefender]: "IV r",
-  [Role.middleCentralDefender]: "IV m",
-  [Role.leftCentralDefender]: "IV l",
-  [Role.leftBack]: "LV",
-  [Role.rightWinger]: "RF",
-  [Role.rightInnerMidfield]: "ZM r",
-  [Role.centralInnerMidfield]: "ZM m",
-  [Role.leftInnerMidfield]: "ZM l",
-  [Role.leftWinger]: "LF",
-  [Role.rightForward]: "ST r",
-  [Role.centralForward]: "ST m",
-  [Role.leftForward]: "ST l",
-};
-const BEHAVIOUR_DE = ["", "offensiv", "defensiv", "zur Mitte", "nach außen"];
-const BENCH_DE: Record<string, string> = {
-  keeper: "Torwart",
-  centralDefender: "Innenverteidiger",
-  wingBack: "Außenverteidiger",
-  innerMidfield: "Mittelfeld",
-  forward: "Sturm",
-  winger: "Flügel",
-  extra: "Joker",
-};
-const SPECIALTY_DE = ["", "Ballzauberer", "schnell", "durchsetzungsstark", "unberechenbar", "Kopfballstark", "Balleroberer", "", "Teamplayer"];
-const SECTOR_NAME: Record<string, string> = {
-  goal: "Torwart",
-  back: "Außenverteidiger",
-  centralDefence: "Innenverteidiger",
-  wing: "Flügel",
-  innerMidfield: "Mittelfeld",
-  forward: "Sturm",
-};
-
-// Spielfeld-Raster: Zeile (0 = Sturm oben), Spalte (0 = links aus Sicht des eigenen Tors)
-/** Spielfeld wie in HO: Torwart oben, Blick zum gegnerischen Tor nach unten, rechte Seite links */
-const GRID: Record<number, [number, number]> = {
-  [Role.keeper]: [0, 2],
-  [Role.rightBack]: [1, 0],
-  [Role.rightCentralDefender]: [1, 1],
-  [Role.middleCentralDefender]: [1, 2],
-  [Role.leftCentralDefender]: [1, 3],
-  [Role.leftBack]: [1, 4],
-  [Role.rightWinger]: [2, 0],
-  [Role.rightInnerMidfield]: [2, 1],
-  [Role.centralInnerMidfield]: [2, 2],
-  [Role.leftInnerMidfield]: [2, 3],
-  [Role.leftWinger]: [2, 4],
-  [Role.rightForward]: [3, 1],
-  [Role.centralForward]: [3, 2],
-  [Role.leftForward]: [3, 3],
-};
-/** Welche Mannschaftsteile eine Position vor allem trägt (für die Markierung auf dem Spielfeld) */
-const ROLE_SECTORS: Record<number, RatingSector[]> = {
-  [Role.keeper]: ["defenceCentral"],
-  [Role.rightBack]: ["defenceRight"],
-  [Role.leftBack]: ["defenceLeft"],
-  [Role.rightCentralDefender]: ["defenceCentral", "defenceRight"],
-  [Role.middleCentralDefender]: ["defenceCentral"],
-  [Role.leftCentralDefender]: ["defenceCentral", "defenceLeft"],
-  [Role.rightWinger]: ["attackRight", "midfield"],
-  [Role.leftWinger]: ["attackLeft", "midfield"],
-  [Role.rightInnerMidfield]: ["midfield"],
-  [Role.centralInnerMidfield]: ["midfield"],
-  [Role.leftInnerMidfield]: ["midfield"],
-  [Role.rightForward]: ["attackCentral", "attackRight"],
-  [Role.centralForward]: ["attackCentral"],
-  [Role.leftForward]: ["attackCentral", "attackLeft"],
-};
-
-interface State {
-  hrf: Hrf | null;
-  /** Finanzen der neuesten HRF und abgeschlossene Wochen aus allen HRF-Dateien */
-  finance: FinanceSnapshot | null;
-  financeWeeks: PastWeek[];
-  hrfName: string;
-  hrfTime: number;
-  ho: HoData | null;
-  folder: DirHandle | null;
-  match: HoMatch | null;
-  league: OptimizeResult | null;
-  friendly: FriendlyPlan | null;
-  advice: Advice | null;
-  /** Startelf und Bank, auf denen die Transfer-Ratschläge beruhen */
-  adviceLineup: { starters: Set<number>; bench: Set<number> };
-  weak: SectorAssessment[];
-  outlooks: Map<number, PlayerOutlook>;
-  setup: TrainingSetup | null;
-  devPlayer: number;
-  settings: MatchSettings;
-  opponent: OpponentProfile | null;
-  /** Aufstellung im Editor (manuell oder automatisch) */
-  manual: FieldPosition[];
-  manualEdited: boolean;
-  pick: { kind: "pool"; id: number } | { kind: "slot"; role: number } | { kind: "bench"; slot: BenchSlot } | null;
-  /** selbst gewählte Kapitän, Standards und Bankplätze (Rest automatisch) */
-  choices: LineupChoices;
-  /** gewählte Formation im Editor ("" = beste) und die beste Aufstellung je Formation */
-  formation: string;
-  formations: { code: string; hatStats: number; experience: number; positions: FieldPosition[]; ratings: SectorRatings }[];
-  /** Grundlage der Schwachstellen: "mine" (Aufstellungsseite), "auto" oder ein Formationscode */
-  weakBasis: string;
-  /** Gegner-Check: unsere Seite aus der eigenen Aufstellung („mine“) oder der besten Elf einer Formation */
-  oppBasis: string;
-  /** Spieler, für den die Linien zu passenden Positionen gezeigt werden */
-  flowPid: number | null;
-  /** Spielerkarte: Vorschau beim Darüberfahren (Maus), Reiter rechts (Karte/Liste), beim Ziehen ausgeblendet */
-  inspectPreview: number | null;
-  inspectTab: "card" | "list";
-  inspectSmall: boolean;
-  dragging: boolean;
-  /** Aufstellung: false = nur ansehen (Klick wechselt die Karte), true = ändern (Klick setzt/tauscht) */
-  editMode: boolean;
-  plans: GroupPlan[];
-  /** Kaderplanung für den ganzen Kader (Rollen, Bedarf, Schritte) und der Rollenfilter der Tabelle */
-  squadPlan: SquadPlan | null;
-  planFilter: PlanFilter;
-  /** Grundlage der Kaderplanung (wie Schwachstellen), z. B. „deiner Aufstellung“ */
-  planBasis: string;
-  /** Projektion der Fertigkeiten je Spieler (32 Wochen), einmal je Berechnung */
-  projection: ((p: Player) => ProjectionPoint[]) | null;
-  profiles: SearchProfile[];
-  /** laufende Trainingswoche und was darin laut HRF schon gespielt wurde */
-  week: { window: TrainingWindow; played: Map<number, WeekMinutes> } | null;
-  /** Aufstellung: schon voll trainierte Spieler in der Liste ausblenden */
-  hideTrained: boolean;
-  /** Aufstellung: Spieler mit Einsatz in dieser Trainingswoche (Liga, Pokal, Freundschaft) ausblenden */
-  hidePlayed: boolean;
-  /** Trainingself aktiv: Formationswechsel stellt weiter nur noch nicht trainierte Spieler auf */
-  trainingMode: boolean;
-  /** Noch nicht gespielt: Elf und Bank aus Spielern ohne Einsatz in dieser Woche, Wechsel bringen die Bank */
-  unplayed: boolean;
-  /** Modus „Gegen Gegner“: Formationswechsel sucht weiter die beste Siegchance */
-  oppMode: boolean;
-  /** zuletzt gegen den Gegner aufgestellte Elf und der Hinweis dazu (gilt, solange genau diese Elf steht) */
-  fit: { positions: FieldPosition[]; formation: string; note: string } | null;
-  /** Spieler, die nicht mehr trainiert werden sollen (Verkauf, Entlassung), eigene Liste aus der Trainingswoche */
-  noTrain: Set<number>;
-  /** eigene Kaderzuordnung (A/B/Rest), überschreibt den Vorschlag */
-  squadOwn: Record<number, SquadTier>;
-  /** Pokalvarianten der Woche (im Hintergrund gerechnet) */
-  cup: { key: string; plan: CupPlan; opponent: string; known: boolean } | null;
-  cupPick: CupVariant["key"] | null;
-}
-
-const state: State = {
-  hrf: null,
-  finance: null,
-  financeWeeks: [],
-  hrfName: "",
-  hrfTime: 0,
-  ho: null,
-  folder: null,
-  match: null,
-  league: null,
-  friendly: null,
-  advice: null,
-  adviceLineup: { starters: new Set(), bench: new Set() },
-  weak: [],
-  outlooks: new Map(),
-  setup: null,
-  devPlayer: 0,
-  opponent: null,
-  manual: [],
-  manualEdited: false,
-  pick: null,
-  choices: {},
-  formation: "",
-  formations: [],
-  weakBasis: "mine",
-  oppBasis: "mine",
-  flowPid: null,
-  inspectPreview: null,
-  inspectTab: "card",
-  inspectSmall: false,
-  dragging: false,
-  editMode: false,
-  plans: [],
-  planBasis: "",
-  squadPlan: null,
-  planFilter: "all",
-  projection: null,
-  profiles: [],
-  week: null,
-  hideTrained: false,
-  hidePlayed: false,
-  trainingMode: false,
-  unplayed: false,
-  oppMode: false,
-  fit: null,
-  noTrain: new Set(),
-  squadOwn: {},
-  cup: null,
-  cupPick: null,
-  settings: { location: Location.home, tactic: Tactic.normal, attitude: Attitude.normal, styleOfPlay: 0, teamSpiritSubIndex: 2 },
-};
-
-const bruisedOk = () => $<HTMLInputElement>("#bruised").checked;
-/** Aufstellung aus dem Editor samt Kapitän, Standards und Bank (eigene Wahl, sonst automatisch) */
-const myLineup = () => completeLineup(state.manual, state.hrf!.players, state.settings, bruisedOk(), state.choices);
-const playersById = () => new Map((state.hrf?.players ?? []).map((p) => [p.id, p]));
-const teamState = () => ({ teamSpirit: state.hrf!.team.teamSpirit, confidence: state.hrf!.team.confidence });
-
-function toast(text: string) {
-  const t = document.createElement("div");
-  t.className = "toast";
-  t.textContent = text;
-  document.body.append(t);
-  setTimeout(() => t.remove(), 2600);
-}
 
 // --- Daten laden ---------------------------------------------------------------
 
@@ -563,21 +349,6 @@ function starsChanged() {
 }
 
 /** Anteil Training der Trainingsfertigkeit pro Woche: Liga- oder Freundschaftsspiel auf Trainingsposition */
-function trainingShare(id: number): number {
-  const F = state.friendly;
-  const hrf = state.hrf!;
-  if (F && (F.trainedInLeague.includes(id) || F.trainedInFriendly.includes(id))) return 1;
-  const t = TRAININGS[hrf.team.trainingType];
-  const pos = state.league?.lineup.positions.find((p) => p.playerId === id);
-  if (t && pos && trainingFor(pos.role, t) === "teilweise") return 0.5;
-  return 0;
-}
-
-function startSkills(p: Player) {
-  const hist = state.ho?.history.get(p.id);
-  return skillsOf(p, hist?.[hist.length - 1]);
-}
-
 // --- Darstellung ------------------------------------------------------------------
 
 function render() {
@@ -845,31 +616,6 @@ function renderOpponent() {
     </div>`;
 }
 
-function pitch(lineup: Lineup, highlightTraining = false): string {
-  const byId = playersById();
-  const t = state.hrf ? TRAININGS[state.hrf.team.trainingType] : undefined;
-  const sev = new Map(state.weak.map((w) => [w.sector, w.severity]));
-  return `<div class="pitch">${lineup.positions
-    .map((pos) => {
-      const p = byId.get(pos.playerId);
-      const [row, col] = GRID[pos.role];
-      const trained = highlightTraining && t && trainingFor(pos.role, t) === "voll";
-      const sectors = ROLE_SECTORS[pos.role] ?? [];
-      const cls = highlightTraining ? "" : sectors.some((s) => sev.get(s) === "critical") ? "weak" : sectors.some((s) => sev.get(s) === "warning") ? "soft" : "";
-      const tags = [
-        pos.playerId === lineup.captainId ? `<span class="tag">C</span>` : "",
-        pos.playerId === lineup.setPiecesId ? `<span class="tag">St</span>` : "",
-        trained ? `<span class="tag train">Training</span>` : "",
-      ].join("");
-      return `<div class="slot ${cls}" style="grid-row:${row + 1};grid-column:${col + 1}">
-        <div class="role">${ROLE_DE[pos.role]}${pos.behaviour ? ` · ${BEHAVIOUR_DE[pos.behaviour]}` : ""}</div>
-        <div class="pname"><span class="full">${esc(p?.name ?? "?")}</span><span class="last">${esc((p?.name ?? "?").split(" ").slice(-1)[0])}</span></div>
-        <div class="meta">${p ? `Form ${p.form} · Kond. ${p.stamina}` : ""} ${tags}</div>
-      </div>`;
-    })
-    .join("")}</div>`;
-}
-
 // --- Aufstellungs-Editor -------------------------------------------------------------
 
 const unavailable = (p: Player) => p.injury > 0 || p.cards >= 3;
@@ -1048,7 +794,6 @@ function formationCard(o: {
     </button>`;
 }
 
-const fmtRange = (a: number, b: number, d = 0) => (Math.abs(a - b) < 0.5 ? fixed(a, d) : `${fixed(Math.min(a, b), d)} bis ${fixed(Math.max(a, b), d)}`);
 
 const ROLE_ICON: Record<PortfolioEntry["role"], string> = { stronger: "▲", even: "●", weaker: "▼" };
 
@@ -1350,7 +1095,7 @@ const FIELD_LINES = `<svg class="lines" viewBox="0 0 100 100" preserveAspectRati
   <path d="M44 98.5 v1.2 h12 v-1.2"/>
 </g></svg>`;
 
-const de = (x: number, d = 2) => fixed(x, d);
+
 const hsDiff = (d: number) => (Math.abs(d) < 0.5 ? "" : ` <span class="${d > 0 ? "up" : "down"}">(${d > 0 ? "+" : ""}${d.toFixed(0)} zum Vorschlag)</span>`);
 function warnText(p: Player): string {
   const w: string[] = [];
@@ -1927,7 +1672,6 @@ function renderLineup() {
   $("#lineupSub").textContent = m ? `für ${fmtDate(m.date)} gegen ${m.homeId === state.hrf!.team.teamId ? m.awayName : m.homeName}` : "";
   const prev = tokenRects();
   renderFormationPick();
-  const t = TRAININGS[state.hrf!.team.trainingType];
   renderMatchPlan();
   $("#pitchOut").innerHTML = editPitch();
   $("#poolOut").innerHTML = poolHtml();
@@ -2600,7 +2344,7 @@ function initEditor() {
 }
 
 const STATUS_LABEL = { critical: ["!", "Schwach"], warning: ["–", "Ausbaufähig"], good: ["✓", "Solide"], serious: ["↓", ""] } as const;
-const statusChip = (cls: "good" | "warning" | "serious" | "critical", label: string, icon: string) => `<span class="status ${cls}"><i>${icon}</i>${esc(label)}</span>`;
+
 
 /**
  * Schwachstellen, Verstärkungs-Hebel und Suchprofile für dieselbe Grundlage wie die Schwachstellen-Seite
@@ -2742,172 +2486,6 @@ function renderWeakness() {
   $("#weakOut").innerHTML = `${basisNote}${focus}<div class="bars">${rows}</div>
     <p class="sub" style="margin-top:12px">Senkrechter Strich = Durchschnitt (${avg.toFixed(2)}). Das Mittelfeld zählt in den HatStats dreifach und entscheidet über den Ballbesitz, deshalb wird es strenger bewertet.</p>
     <h3>Welche Formation gleicht die Schwachstellen aus?</h3>${formationCompareHtml(B.formation)}`;
-}
-
-// --- Entwicklung ------------------------------------------------------------------
-
-const OUTLOOK_STATUS: Record<string, ["good" | "warning" | "serious" | "critical", string, number]> = {
-  "Ersatz planen": ["critical", "!", 0],
-  Abbau: ["serious", "↓", 1],
-  Höhepunkt: ["warning", "★", 2],
-  stabil: ["good", "=", 3],
-  wächst: ["good", "↑", 4],
-};
-
-function renderDevelopment() {
-  const hrf = state.hrf!;
-  const setup = state.setup;
-  if (!setup) return;
-  const t = TRAININGS[setup.type];
-  $("#devSub").textContent = `Training: ${t?.name ?? "unbekannt"}, Intensität ${setup.intensity} %, Kondition ${setup.staminaShare} %, Trainer Stufe ${setup.coachLevel}, Assistenten ${setup.assistantsLevel}${state.ho ? "" : " (Trainer und Assistenten geschätzt, TopHatt.bat liefert die echten Werte)"}`;
-
-  const sorted = [...hrf.players].sort((a, b) => {
-    const oa = OUTLOOK_STATUS[state.outlooks.get(a.id)!.outlook][2];
-    const ob = OUTLOOK_STATUS[state.outlooks.get(b.id)!.outlook][2];
-    return oa - ob || b.age - a.age;
-  });
-  const sel = $<HTMLSelectElement>("#devPlayer");
-  if (!hrf.players.some((p) => p.id === state.devPlayer)) state.devPlayer = sorted[0]?.id ?? 0;
-  sel.innerHTML = [...hrf.players]
-    .sort((a, b) => a.name.localeCompare(b.name, "de"))
-    .map((p) => `<option value="${p.id}" ${p.id === state.devPlayer ? "selected" : ""}>${esc(p.name)} (${p.age})</option>`)
-    .join("");
-  renderDevChart();
-
-  const rows = sorted
-    .map((p) => {
-      const o = state.outlooks.get(p.id)!;
-      const [cls, icon] = OUTLOOK_STATUS[o.outlook];
-      const f = (v: number) => fixed(v, 1);
-      return `<tr data-player="${p.id}" style="cursor:pointer">
-        <td>${esc(p.name)}</td><td class="num">${p.age}</td><td>${DEV_SKILL_DE[o.mainSkill]}</td>
-        <td class="num">${f(o.now)}</td><td class="num">${f(o.inOneSeason)}</td><td class="num">${f(o.inTwoSeasons)}</td>
-        <td class="num">${o.dropAge}</td>
-        <td>${statusChip(cls, o.outlook, icon)}</td>
-        <td class="sub" style="white-space:normal;min-width:240px">${esc(o.text)}</td></tr>`;
-    })
-    .join("");
-  $("#outlookOut").innerHTML = `<table class="nowrap"><thead><tr><th>Spieler</th><th class="num">Alter</th><th>Hauptfertigkeit</th><th class="num">Jetzt</th>
-    <th class="num">+1 Saison</th><th class="num">+2 Saisons</th><th class="num">Abbau ab</th><th>Ausblick</th><th>Hinweis</th></tr></thead><tbody>${rows}</tbody></table>`;
-  $("#outlookOut")
-    .querySelectorAll<HTMLTableRowElement>("tr[data-player]")
-    .forEach((tr) =>
-      tr.addEventListener("click", () => {
-        state.devPlayer = Number(tr.dataset.player);
-        $<HTMLSelectElement>("#devPlayer").value = String(state.devPlayer);
-        renderDevChart();
-        $("#entwicklung").scrollIntoView({ behavior: "smooth" });
-      }),
-    );
-}
-
-const SERIES_VARS = ["var(--s1)", "var(--s2)", "var(--s3)"];
-
-function renderDevChart() {
-  const hrf = state.hrf!;
-  const p = hrf.players.find((x) => x.id === state.devPlayer);
-  const setup = state.setup;
-  if (!p || !setup) return;
-  const skills = mainSkills(p, 3) as DevSkill[];
-  const hist = (state.ho?.history.get(p.id) ?? []).filter((h) => !isNaN(h.date.getTime()));
-  const start = startSkills(p);
-  const base = new Date(hrf.team.hrfDate.replace(" ", "T"));
-  const baseTime = isNaN(base.getTime()) ? Date.now() : base.getTime();
-  const weeks = 48;
-  const proj = project(start, p.age, p.ageDays, setup, trainingShare(p.id), weeks);
-  const week = 7 * 864e5;
-
-  type Pt = { t: number; v: Record<string, number>; age: number; ageDays: number; kind: "Historie" | "Prognose" };
-  const histPts: Pt[] = hist.map((h) => ({ t: h.date.getTime(), v: h as unknown as Record<string, number>, age: h.age, ageDays: h.ageDays, kind: "Historie" }));
-  const projPts: Pt[] = proj.map((pt) => ({ t: baseTime + pt.week * week, v: pt.values, age: pt.age, ageDays: pt.ageDays, kind: "Prognose" }));
-  const all = [...histPts, ...projPts];
-  const t0 = Math.min(...all.map((x) => x.t));
-  const t1 = Math.max(...all.map((x) => x.t));
-  const vals = all.flatMap((x) => skills.map((s) => x.v[s]));
-  const yMin = Math.max(0, Math.floor(Math.min(...vals)) - 1);
-  const yMax = Math.ceil(Math.max(...vals)) + 1;
-
-  const W = 820,
-    H = 300,
-    ml = 34,
-    mr = 120,
-    mt = 14,
-    mb = 40;
-  const X = (t: number) => ml + ((t - t0) / Math.max(1, t1 - t0)) * (W - ml - mr);
-  const Y = (v: number) => mt + (1 - (v - yMin) / (yMax - yMin)) * (H - mt - mb);
-  const path = (pts: Pt[], s: string) => pts.map((x, i) => `${i ? "L" : "M"}${X(x.t).toFixed(1)},${Y(x.v[s]).toFixed(1)}`).join("");
-
-  let grid = "";
-  for (let v = yMin; v <= yMax; v++) grid += `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
-  // Saison-Markierungen mit Alter
-  let ticks = "";
-  for (let k = 0; k <= weeks; k += 16) {
-    const pt = projPts[k];
-    const x = X(pt.t);
-    ticks += `<line x1="${x}" x2="${x}" y1="${mt}" y2="${H - mb}" stroke="var(--grid)" ${k ? 'stroke-dasharray="3 3"' : ""}/>
-      <text x="${x}" y="${H - mb + 16}" text-anchor="middle" font-size="11" fill="var(--ink-2)">${k === 0 ? "heute" : `+${k / 16} Saison${k > 16 ? "s" : ""}`}</text>
-      <text x="${x}" y="${H - mb + 30}" text-anchor="middle" font-size="11" fill="var(--muted)">${pt.age} J.</text>`;
-  }
-  // Endbeschriftungen ohne Überlappung: von oben nach unten mit Mindestabstand
-  const labelY = new Map<string, number>();
-  {
-    const lastPt = projPts[projPts.length - 1];
-    const order = [...skills].sort((a, b) => Y(lastPt.v[a]) - Y(lastPt.v[b]));
-    let prev = -Infinity;
-    for (const s of order) {
-      const y = Math.max(Y(lastPt.v[s]), prev + 15);
-      labelY.set(s, y);
-      prev = y;
-    }
-  }
-  const lines = skills
-    .map((s, i) => {
-      const col = SERIES_VARS[i];
-      const last = projPts[projPts.length - 1];
-      const hp = histPts.length ? `<path d="${path([...histPts, projPts[0]], s)}" fill="none" stroke="${col}" stroke-width="2"/>` : "";
-      return `${hp}<path d="${path(projPts, s)}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="6 4"/>
-        ${histPts.map((h) => `<circle cx="${X(h.t)}" cy="${Y(h.v[s])}" r="4" fill="${col}" stroke="var(--surface)" stroke-width="2"/>`).join("")}
-        <text x="${X(last.t) + 8}" y="${labelY.get(s)! + 4}" font-size="12" fill="var(--ink)">${DEV_SKILL_DE[s]} ${fixed(last.v[s], 1)}</text>`;
-    })
-    .join("");
-  const o = state.outlooks.get(p.id)!;
-  $("#devChart").innerHTML = `
-    <div class="legend">${skills.map((s, i) => `<span><i style="background:${SERIES_VARS[i]}"></i>${DEV_SKILL_DE[s]}</span>`).join("")}
-      <span><i class="dash"></i>Prognose</span>${histPts.length ? `<span><i style="background:var(--muted)"></i>gemessen (HO)</span>` : ""}</div>
-    <div class="chart">
-      <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fertigkeiten von ${esc(p.name)} über die Zeit">${grid}${ticks}${lines}
-        <line class="cross" x1="0" x2="0" y1="${mt}" y2="${H - mb}" stroke="var(--ink-2)" stroke-width="1" visibility="hidden"/>
-        <rect x="${ml}" y="${mt}" width="${W - ml - mr}" height="${H - mt - mb}" fill="transparent" class="hit"/></svg>
-      <div class="tip" hidden></div>
-    </div>
-    <p class="sub">${esc(p.name)}, ${p.age} Jahre: ${esc(o.text)} ${trainingShare(p.id) === 1 ? "Bekommt diese Woche volles Training." : trainingShare(p.id) > 0 ? "Bekommt Teiltraining." : "Bekommt mit dem aktuellen Plan kein Training seiner Trainingsfertigkeit."}
-    ${histPts.length < 3 ? " Gemessene Werte kommen mit jedem wöchentlichen HO-Download dazu." : ""}</p>`;
-
-  const svg = $("#devChart").querySelector("svg")!;
-  const tip = $("#devChart").querySelector<HTMLElement>(".tip")!;
-  const cross = svg.querySelector<SVGLineElement>(".cross")!;
-  svg.querySelector(".hit")!.addEventListener("mousemove", (ev) => {
-    const e = ev as MouseEvent;
-    const r = svg.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * W;
-    let best = all[0];
-    for (const pt of all) if (Math.abs(X(pt.t) - x) < Math.abs(X(best.t) - x)) best = pt;
-    const cx = X(best.t);
-    cross.setAttribute("x1", String(cx));
-    cross.setAttribute("x2", String(cx));
-    cross.setAttribute("visibility", "visible");
-    tip.hidden = false;
-    tip.innerHTML = `<b>${new Date(best.t).toLocaleDateString(loc())}</b> · ${best.age} J. ${best.ageDays} T.<br><span class="muted">${best.kind}</span><br>${skills
-      .map((s, i) => `<span style="color:${SERIES_VARS[i]}">●</span> ${DEV_SKILL_DE[s]}: ${fixed(best.v[s], 2)} <span class="muted">(${ratingLabel(best.v[s]).split(" (")[0]})</span>`)
-      .join("<br>")}`;
-    const px = (cx / W) * r.width;
-    tip.style.left = `${Math.min(r.width - 190, Math.max(0, px + 12))}px`;
-    tip.style.top = "8px";
-  });
-  svg.querySelector(".hit")!.addEventListener("mouseleave", () => {
-    tip.hidden = true;
-    cross.setAttribute("visibility", "hidden");
-  });
 }
 
 // --- Spielplan, Freundschaftsspiel, Transfers, Kader ------------------------------------
@@ -3794,12 +3372,7 @@ function initNav() {
     state.planFilter = b.dataset.planfilter as PlanFilter;
     renderPlan();
   });
-  $("#groupsOut").addEventListener("click", (e) => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-gmode]");
-    if (!b) return;
-    groupMode = b.dataset.gmode as typeof groupMode;
-    renderGroups();
-  });
+  initGroups();
   document.querySelectorAll<HTMLButtonElement>("[data-kview]").forEach((b) =>
     b.addEventListener("click", () => {
       document.querySelectorAll("[data-kview]").forEach((x) => x.classList.toggle("on", x === b));
@@ -3841,83 +3414,6 @@ function renderTiles() {
   }
   if (state.profiles[0]) tiles.push(tile("transfers", "Transfer-Tipp", esc(state.profiles[0].title.split(":")[0]), esc(state.profiles[0].title.split(":")[1] ?? "")));
   $("#tiles").innerHTML = tiles.join("");
-}
-
-// --- Kader nach Mannschaftsteilen -------------------------------------------------------
-
-const SKILL_SHORT: Record<string, string> = { keeper: "TW", defending: "VE", playmaking: "SA", winger: "FL", passing: "PS", scoring: "TS", setPieces: "ST" };
-
-let groupMode: "balanced" | "best" | "lineup" = "balanced";
-
-/**
- * Kader nach Mannschaftsteilen, jeder Spieler genau einmal: in seiner besten Gruppe oder (Option) dort,
- * wo er in deiner Aufstellung spielt. Weitere gut passende Gruppen stehen als „auch“-Hinweis dabei.
- */
-function renderGroups() {
-  const players = state.hrf!.players;
-  const inLineup = new Map(state.manual.map((p) => [p.playerId, lineupSector(p.role)]));
-  const fit = fitTable(players);
-  const groupMax = new Map(GROUPS.map((g) => [g, Math.max(1e-6, ...players.map((p) => groupValue(p, g)))]));
-  const field = state.manual.length ? state.manual : (state.league?.lineup.positions ?? []);
-  const needed = Object.fromEntries(GROUPS.map((g) => [g, 0])) as Record<LineupSector, number>;
-  for (const pos of field) needed[lineupSector(pos.role)]++;
-  const balanced = balancedHome(players, new Map(field.map((pos) => [pos.playerId, lineupSector(pos.role)])));
-  const home = (p: Player) =>
-    groupMode === "lineup" && inLineup.has(p.id) ? inLineup.get(p.id)! : groupMode === "balanced" ? balanced.get(p.id)! : fit.home(p);
-  const rows = players.map((p) => {
-    const g = home(p);
-    const av = availability(p);
-    const st = staminaShare(p.stamina);
-    const value = groupValue(p, g);
-    const best = fit.home(p);
-    const alts = GROUPS.filter((x) => x !== g && fit.rel(p, x) >= 0.7 && fit.rel(p, x) >= 0.85 * fit.rel(p, best))
-      .sort((a, b) => fit.rel(p, b) - fit.rel(p, a))
-      .slice(0, 3);
-    return { p, g, value, score: value * st * av.factor, share: (value * st * av.factor) / groupMax.get(g)!, stamina: st, av, alts, plays: inLineup.has(p.id), offPos: groupMode !== "best" && inLineup.has(p.id) && fit.rel(p, g) < 0.8 * fit.rel(p, best) };
-  });
-  // bester Aushilfskandidat aus einer anderen Gruppe, gemessen an den Stammspielern dieser Gruppe
-  const stand = (g: LineupSector) => {
-    const st = rows.filter((r) => r.g === g && r.plays).map((r) => groupValue(r.p, g));
-    if (!st.length) return "";
-    const avg = st.reduce((a, v) => a + v, 0) / st.length;
-    const c = rows
-      .filter((r) => r.g !== g && !r.plays && r.av.factor > 0)
-      .map((r) => ({ r, v: groupValue(r.p, g) }))
-      .sort((a, b) => b.v - a.v)[0];
-    return c ? ` Bester Aushelfer: ${esc(c.r.p.name)} (${GROUP_SHORT[c.r.g]}), ${Math.round((c.v / avg) * 100)} % der Stammspieler hier.` : "";
-  };
-  const member = (m: (typeof rows)[number]) => {
-    const p = m.p;
-    const off = m.av.factor === 0;
-    const status = m.av.status === "fit" ? "" : statusChip(off ? "critical" : "warning", m.av.label, off ? "+" : "!");
-    const alts = m.alts.length ? `<span class="alts">auch ${m.alts.map((x) => `<i title="${esc(GROUP_DE[x])}: ${Math.round(fit.rel(p, x) * 100)} % des Kaderbesten">${GROUP_SHORT[x]}</i>`).join("")}</span>` : "";
-    return `<div class="member${off ? " out" : ""}" title="Positionsstärke ${m.value.toFixed(2)} · Kondition hält ${Math.round(m.stamina * 100)} % · ${esc(m.av.label)}">
-      <div class="nm"><button type="button" class="linkbtn pname-link n" data-detail="${p.id}">${esc(p.name)}</button> <small>${p.age} J.</small>${m.plays ? `<span class="inxi">${inLineup.get(p.id) === m.g ? "spielt" : `spielt ${GROUP_SHORT[inLineup.get(p.id)!]}`}</span>` : ""}${m.offPos ? `<span class="inxi warn" title="Beste Position: ${esc(GROUP_DE[fit.home(p)])}">nicht beste Pos.</span>` : ""}</div>
-      <div class="fit" aria-label="Einsatzwert ${Math.round(m.share * 100)} %"><i style="width:${Math.min(100, m.share * 100).toFixed(0)}%"></i></div>
-      <div class="attrs">${GROUP_SKILLS[m.g].map((k) => `<span>${SKILL_SHORT[k]} <b>${p[k]}</b></span>`).join("")}<span>Form <b>${p.form}</b></span><span>Kond. <b>${p.stamina}</b></span>${p.cards ? `<span>Gelb <b>${p.cards}</b></span>` : ""}${status}${alts}</div>
-    </div>`;
-  };
-  const fm = formationLabel(formationCode(state.manual.length ? state.manual : (state.league?.lineup.positions ?? [])));
-  const intro =
-    groupMode === "balanced"
-      ? `Jeder Spieler steht einmal. Ausgewogen: deine Stammelf (${fm}) steht, wo sie spielt; dazu bekommt jede Gruppe je Platz einen Ersatz, gemessen daran, wie nah er an die Stammspieler dort herankommt. Übrige Spieler stehen in ihrer stärksten Gruppe.`
-      : groupMode === "best"
-        ? "Jeder Spieler steht einmal, in der Gruppe, in der er dem Kaderbesten am nächsten kommt. Ein Ausreißer (z. B. ein Verteidiger mit Flügelspiel 10) kann dabei alle anderen aus einer Gruppe drängen."
-        : "Jeder Spieler steht einmal: wer in deiner Aufstellung spielt, dort, wo er spielt; alle anderen in ihrer besten Gruppe.";
-  $("#groupsOut").innerHTML = `<div class="controls"><div class="seg" role="tablist" aria-label="Zuordnung"><button data-gmode="balanced" class="${groupMode === "balanced" ? "on" : ""}">Ausgewogen</button><button data-gmode="best" class="${groupMode === "best" ? "on" : ""}">Beste Position</button><button data-gmode="lineup" class="${groupMode === "lineup" ? "on" : ""}">Wie aufgestellt</button></div></div>
-    <p class="sub">${intro} Balken = Positionsstärke × Kondition × Verfügbarkeit, relativ zum Kaderbesten in dieser Gruppe. „auch“ = Gruppen, in denen er fast genauso gut ist. Verletzte und Gesperrte stehen durchgestrichen am Ende.</p>
-    <div class="groups">${GROUPS.map((g) => {
-      const ms = rows.filter((r) => r.g === g).sort((a, b) => (groupMode === "lineup" ? Number(b.plays) - Number(a.plays) : 0) || b.score - a.score || b.value - a.value);
-      const ready = ms.filter((m) => m.av.factor > 0).length;
-      const playing = ms.filter((m) => m.plays).length;
-      const need = needed[g];
-      const thin = need > 0 && ready < need * 2;
-      return `<div class="group${thin ? " thin" : ""}"><h3>${esc(GROUP_DE[g])}<span class="sub">${ready} einsatzbereit${need ? ` · ${need} ${need === 1 ? "Platz" : "Plätze"}` : ""}${playing ? ` · ${playing} spielen` : ""}</span></h3>
-        ${thin ? `<div class="thin-note">Dünn besetzt: ${ready} einsatzbereit für ${need} ${need === 1 ? "Platz" : "Plätze"} (Ziel: ${need * 2} mit Ersatz).${stand(g)}</div>` : ""}
-        <div class="keys">Wichtig: ${GROUP_SKILLS[g].map((k) => DEV_SKILL_DE[k]).join(", ")}</div>
-        ${ms.map(member).join("") || '<p class="sub">Niemand mit dieser Stärke im Kader.</p>'}
-      </div>`;
-    }).join("")}</div>`;
 }
 
 // --- HRF für HO speichern --------------------------------------------------------------
