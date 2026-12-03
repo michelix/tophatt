@@ -4482,6 +4482,24 @@
    "Nessuna nuova settimana nel file.",
    "Brak nowych tygodni w pliku."
   ],
+  "Neue Daten aus HO geladen.": [
+   "New data loaded from HO.",
+   "Nuevos datos cargados desde HO.",
+   "Nuovi dati caricati da HO.",
+   "Wczytano nowe dane z HO."
+  ],
+  "TopHatt.bat läuft: Neue Daten aus HO erscheinen hier automatisch.": [
+   "TopHatt.bat is running: new data from HO appears here automatically.",
+   "TopHatt.bat está en ejecución: los nuevos datos de HO aparecen aquí automáticamente.",
+   "TopHatt.bat è in esecuzione: i nuovi dati da HO compaiono qui automaticamente.",
+   "TopHatt.bat działa: nowe dane z HO pojawiają się tutaj automatycznie."
+  ],
+  "Datenordner über TopHatt.bat nicht lesbar.": [
+   "Data folder not readable via TopHatt.bat.",
+   "No se puede leer la carpeta de datos a través de TopHatt.bat.",
+   "Cartella dati non leggibile tramite TopHatt.bat.",
+   "Nie można odczytać folderu danych przez TopHatt.bat."
+  ],
   "Keine neueren Daten gefunden.": [
    "No newer data found.",
    "No se encontraron datos más recientes.",

@@ -4,6 +4,7 @@
 
 import { DATA_FILE, type DirHandle, allExports, askPermission, chooseFolder, fileByName, folderApiAvailable, hasPermission, newestFile, storedFolder } from "./folder";
 import { parseHrf, writeLineupToHrf } from "../core/hrf";
+import { serverFolder, serverInfo, watchServer } from "./server";
 import { initHistory, importFile as importHistory, recordHrf, renderHistory, syncFolder as syncHistoryFolder } from "./history-view";
 import { Attitude, Location, Role, Tactic, styleRange, type Hrf, type Lineup, type MatchSettings, type Player } from "../core/model";
 import { HATSTATS_OBJECTIVE, formationLabel, hatStatsOf, optimizeLineup, type OptimizeResult } from "../core/optimizer";
@@ -3964,7 +3965,51 @@ async function connect() {
   }
 }
 
+/** Neue Daten vom Server aus TopHatt.bat laden (ohne Klick). */
+let serverLoad: Promise<void> | null = null;
+let serverAgain = false;
+async function reloadFromServer() {
+  if (!state.folder) return;
+  if (serverLoad) {
+    serverAgain = true;
+    return;
+  }
+  const before = `${state.hrfName}|${state.hrfTime}|${state.ho?.generated.getTime()}`;
+  serverLoad = loadFromFolder(state.folder).catch((e) => {
+    $("#error").textContent = (e as Error).message;
+  });
+  await serverLoad;
+  serverLoad = null;
+  const after = `${state.hrfName}|${state.hrfTime}|${state.ho?.generated.getTime()}`;
+  if (before !== after) toast("Neue Daten aus HO geladen.");
+  if (serverAgain) {
+    serverAgain = false;
+    void reloadFromServer();
+  }
+}
+
+/** Seite kommt vom Server aus TopHatt.bat: Datenordner von dort, neue Daten kommen von selbst. */
+async function initServer(): Promise<boolean> {
+  const info = await serverInfo();
+  if (!info) return false;
+  state.folder = serverFolder(info.folder);
+  for (const id of ["#connectFolder", "#connectEmpty", "#pickFileEmpty"]) {
+    const b = document.querySelector<HTMLButtonElement>(id);
+    if (b) b.hidden = true;
+  }
+  $("#serverStatus").hidden = false;
+  await loadFromFolder(state.folder);
+  watchServer(() => void reloadFromServer());
+  return true;
+}
+
 async function initFolder() {
+  try {
+    if (await initServer()) return;
+  } catch (e) {
+    $("#error").textContent = (e as Error).message;
+    return;
+  }
   if (!folderApiAvailable()) {
     $<HTMLButtonElement>("#connectFolder").hidden = true;
     $<HTMLButtonElement>("#connectEmpty").hidden = true;
