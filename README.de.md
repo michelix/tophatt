@@ -240,7 +240,7 @@ Je Trainingswoche ein Schnappschuss von Training, Personal, Finanzen, Mannschaft
 ## Installieren
 
 Ohne Build: unter [Releases](https://github.com/michelix/tophatt/releases/latest) die Datei `TopHatt-<Version>.zip`
-herunterladen und entpacken. Darin liegen `TopHatt.bat`, `dist/tophatt.html` und `sync/TopHattSync.jar`.
+herunterladen und entpacken. Darin liegen `TopHatt.bat`, `server.mjs`, `dist/tophatt.html` und `sync/TopHattSync.jar`.
 Vorausgesetzt wird nur eine Installation von [Hattrick Organizer](https://github.com/ho-dev/HattrickOrganizer);
 dessen Java wird für den Sync mitbenutzt. Nur die App ohne HO-Datenbank: `tophatt.html` aus dem Release reicht.
 
@@ -249,14 +249,19 @@ dessen Java wird für den Sync mitbenutzt. Nur die App ohne HO-Datenbank: `topha
 1. In HO wie gewohnt die Daten herunterladen (am besten mit Gegnercheck). Die `.hrf`-Datei landet im HO-Datenordner
    (dem Ordner, den du in HO zum Speichern der HRF-Dateien gewählt hast).
 2. **`TopHatt.bat`** starten. Das liest die HO-Datenbank (nur lesend, über eine Kopie), schreibt
-   `tophatt-data.json` in den Datenordner und öffnet `dist/tophatt.html`.
-3. Beim ersten Mal in der App unter „Daten“ den Ordner verbinden (geht in Chrome und Edge). Danach lädt TopHatt beim
+   `tophatt-data.json` in den Datenordner und öffnet die App.
+   Ist [Node.js](https://nodejs.org) installiert, läuft TopHatt über einen kleinen lokalen Server
+   (`server.mjs`, nur unter `http://127.0.0.1:8517`): Er stellt den Datenordner bereit und lädt neue Daten
+   von selbst in die offene Seite, sobald HO eine neue `.hrf`-Datei speichert oder seine Datenbank ändert.
+   Das Fenster von `TopHatt.bat` bleibt dann offen, Schließen beendet den Server. Beim ersten Start übernimmt
+   TopHatt die Einstellungen der bisherigen Datei-Version. Ohne Node öffnet `TopHatt.bat` wie bisher `dist/tophatt.html`.
+3. Ohne Server: beim ersten Mal in der App unter „Daten“ den Ordner verbinden (geht in Chrome und Edge). Danach lädt TopHatt beim
    Öffnen immer die neuesten Daten, „Aktualisieren“ liest sie neu ein. Ohne Ordner geht es auch: HRF-Datei und
    `tophatt-data.json` ins Fenster ziehen.
 4. Aufstellung prüfen und „Für HO speichern“. In HO über Datei → Importieren → HRF einlesen und „Aufstellung senden“.
 
 Die Pfade zu HO (Programmordner und Datenordner) stehen oben in `TopHatt.bat`. Am besten trägst du deine eigenen
-Pfade in eine Datei `TopHatt.local.bat` neben `TopHatt.bat` ein (zwei Zeilen `set "HO=…"` und `set "DATEN=…"`);
+Pfade in eine Datei `TopHatt.local.bat` neben `TopHatt.bat` ein (zwei Zeilen `set "HO=…"` und `set "DATEN=…"`, bei Bedarf `set "PORT=…"`);
 sie wird bei Updates nicht überschrieben und gehört nicht ins Repository. Spielerbilder liest der Sync aus
 `img/playersAvatar` der lokalen HO-Installation; sie bleiben auf dem eigenen Rechner und gehören nicht ins Repository.
 

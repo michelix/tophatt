@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TopHatt</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M9 4h14v18H9z' fill='%23233d2b'/%3E%3Cpath d='M9 18h14v3H9z' fill='%23c9a227'/%3E%3Cellipse cx='16' cy='24' rx='14' ry='4' fill='%23233d2b'/%3E%3C/svg%3E">
+<script>/* Umzug der Einstellungen von der Datei-Version (siehe server.mjs) */(function(){var m=/^#umzug=(.*)$/.exec(location.hash);if(!m)return;try{var d=JSON.parse(decodeURIComponent(m[1]));for(var k in d)if(k.indexOf("tophatt.")===0&&localStorage.getItem(k)===null)localStorage.setItem(k,d[k])}catch(e){}history.replaceState(null,"",location.pathname);fetch("/api/umzug",{method:"POST"}).catch(function(){})})()</script>
 <script>try{var t=localStorage.getItem("tophatt.theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 <style>
 :root{
@@ -1178,6 +1179,7 @@ select.training{border-color:var(--brand);font-weight:600}
   <div class="body">
     <h3>Daten</h3>
     <p class="sub" id="folderStatus">Noch kein Ordner verbunden.</p>
+    <p class="sub" id="serverStatus" hidden>TopHatt.bat läuft: Neue Daten aus HO erscheinen hier automatisch.</p>
     <p><button class="btn primary" id="connectFolder">Ordner verbinden …</button></p>
     <div id="drop">HRF-Datei oder tophatt-data.json hierher ziehen oder <label style="display:inline;color:var(--brand);cursor:pointer;font-size:14px"><input id="file" type="file" accept=".hrf,.json" multiple hidden>auswählen</label></div>
     <h3>Aufstellung</h3>

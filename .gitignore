@@ -2,3 +2,4 @@ node_modules/
 sync/build/
 dist/
 TopHatt.local.bat
+.tophatt-umzug

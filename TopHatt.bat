@@ -4,7 +4,7 @@ rem Die HO-Datenbank wird nur gelesen (ueber eine Kopie), nie veraendert.
 setlocal
 rem Pfade anpassen: HO = Programmordner von Hattrick Organizer (mit hsqldb-*.jar, jre und db),
 rem DATEN = Ordner, in dem HO die HRF-Dateien speichert. Eigene Pfade am besten in TopHatt.local.bat
-rem (gleicher Ordner, zwei Zeilen "set HO=..." und "set DATEN=..."); die Datei wird nicht ueberschrieben.
+rem (gleicher Ordner, zwei Zeilen "set HO=..." und "set DATEN=..."; optional "set PORT=..."); die Datei wird nicht ueberschrieben.
 set "HO=C:\HO"
 set "DATEN=C:\HO\daten"
 set "APP=%~dp0"
@@ -25,4 +25,18 @@ if errorlevel 1 (
   echo Die HO-Daten konnten nicht gelesen werden. Die App startet trotzdem mit der HRF-Datei.
   pause
 )
+
+rem Mit Node laeuft TopHatt ueber einen kleinen lokalen Server: neue Daten aus HO (HRF-Dateien
+rem und HO-Datenbank) erscheinen dann ohne Klick in der offenen Seite. Ohne Node wie bisher als Datei.
+if not defined PORT set "PORT=8517"
+where node >nul 2>nul
+if errorlevel 1 goto datei
+if not exist "%APP%dist\tophatt.html" goto datei
+node "%APP%server.mjs" --port "%PORT%" --daten "%DATEN%" --db "%HO%\db" --java "%HO%\jre\bin\java.exe" --cp "%HSQL%;%APP%sync\TopHattSync.jar"
+if not errorlevel 1 exit /b 0
+echo.
+echo Der TopHatt-Server konnte nicht starten. Die App oeffnet als Datei (ohne automatisches Neuladen).
+pause
+
+:datei
 start "" "%APP%dist\tophatt.html"
