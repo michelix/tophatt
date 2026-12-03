@@ -10751,6 +10751,18 @@
    "Beneficio del entrenamiento como en HO: en un jugador de 15 años cuenta hasta dónde puede llegar en la habilidad; poco antes de los 17 el valor actual cuenta el doble. Las habilidades con el máximo alcanzado o por debajo de 4 ({0}) no aportan nada, tampoco los jugadores de 17 o más. TopHatt estima un máximo desconocido como en el RMA. Los candidatos a despedir no cuentan. El entrenamiento secundario cuenta la mitad. Si el primer equipo entrena lo mismo lo decides tú.",
    "Beneficio dell'allenamento come in HO: per un quindicenne conta fin dove può ancora arrivare nell'abilità; poco prima dei 17 il valore attuale conta il doppio. Le abilità con il massimo raggiunto o sotto 4 ({0}) non rendono nulla, così come i giocatori dai 17 anni. TopHatt stima un massimo sconosciuto come per l'RMA. I candidati al licenziamento non contano. L'allenamento secondario conta la metà. Se la prima squadra allena lo stesso lo decidi tu.",
    "Korzyść z treningu jak w HO: u 15-latka liczy się, jak wysoko może jeszcze dojść w umiejętności; tuż przed 17 obecna wartość liczy się podwójnie. Umiejętności z osiągniętym maksimum lub poniżej 4 ({0}) nic nie dają, podobnie zawodnicy od 17 lat. TopHatt szacuje nieznane maksimum jak przy RMA. Kandydaci do zwolnienia się nie liczą. Trening dodatkowy liczy się w połowie. Czy pierwsza drużyna trenuje to samo, decydujesz ty."
+  ],
+  "Keine Verbindung zu TopHatt.bat. Läuft das Fenster noch? Ohne Server kommen keine neuen Daten.": [
+   "No connection to TopHatt.bat. Is the window still open? Without the server no new data arrives.",
+   "Sin conexión con TopHatt.bat. ¿Sigue abierta la ventana? Sin el servidor no llegan datos nuevos.",
+   "Nessuna connessione a TopHatt.bat. La finestra è ancora aperta? Senza il server non arrivano nuovi dati.",
+   "Brak połączenia z TopHatt.bat. Czy okno jest nadal otwarte? Bez serwera nie pojawią się nowe dane."
+  ],
+  "{0} ist unvollständig oder beschädigt ({1}). TopHatt.bat noch einmal starten.": [
+   "{0} is incomplete or damaged ({1}). Start TopHatt.bat again.",
+   "{0} está incompleto o dañado ({1}). Vuelve a iniciar TopHatt.bat.",
+   "{0} è incompleto o danneggiato ({1}). Avvia di nuovo TopHatt.bat.",
+   "{0} jest niekompletny lub uszkodzony ({1}). Uruchom ponownie TopHatt.bat."
   ]
  }
 }

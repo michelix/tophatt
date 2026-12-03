@@ -31,8 +31,10 @@ public class TopHattSync {
       }
       Class.forName("org.hsqldb.jdbc.JDBCDriver");
       String url = "jdbc:hsqldb:file:" + tmp.resolve("database").toAbsolutePath() + ";readonly=true;shutdown=true;hsqldb.lock_file=false";
+      // erst in eine Nachbardatei schreiben und dann umbenennen: TopHatt sieht nie eine halb geschriebene Datei
+      Path part = out.toAbsolutePath().resolveSibling(out.getFileName() + ".tmp");
       try (Connection c = DriverManager.getConnection(url, "sa", "");
-           Writer w = Files.newBufferedWriter(out, StandardCharsets.UTF_8)) {
+           Writer w = Files.newBufferedWriter(part, StandardCharsets.UTF_8)) {
         w.write("{\n\"format\":1,\n\"generated\":" + q(LocalDateTime.now().toString().substring(0, 19)));
         section(w, c, "basics", "SELECT * FROM BASICS WHERE HRF_ID=(SELECT MAX(HRF_ID) FROM BASICS)");
         section(w, c, "hrf", "SELECT HRF_ID, DATUM FROM HRF ORDER BY DATUM");
@@ -66,6 +68,11 @@ public class TopHattSync {
         section(w, c, "youthSpecialty", "SELECT ID, MAX(SPECIALTY) AS SPECIALTY FROM YOUTHPLAYER WHERE SPECIALTY > 0 GROUP BY ID");
         avatars(w, dbDir.toAbsolutePath().getParent().resolve("img").resolve("playersAvatar"));
         w.write("\n}\n");
+      }
+      try {
+        Files.move(part, out, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+      } catch (AtomicMoveNotSupportedException e) {
+        Files.move(part, out, StandardCopyOption.REPLACE_EXISTING);
       }
       System.out.println("TopHatt-Daten geschrieben: " + out.toAbsolutePath());
     } finally {

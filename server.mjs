@@ -37,6 +37,14 @@ export function hostAllowed(host, port) {
   return host === `127.0.0.1:${port}` || host === `localhost:${port}`;
 }
 
+/**
+ * Schutz gegen schreibende Anfragen fremder Webseiten (CSRF): Browser schicken bei POST/PUT immer einen
+ * Origin-Header mit. Nur die eigene Seite darf schreiben; ohne Origin (Werkzeuge, Tests) ist es erlaubt.
+ */
+export function originAllowed(origin, port) {
+  return origin === undefined || origin === `http://127.0.0.1:${port}` || origin === `http://localhost:${port}`;
+}
+
 /** tophatt-data.json ohne den Zeitstempel, damit ein neuer Sync ohne neue Daten nichts auslöst. */
 export const dataSignature = (text) => createHash("sha1").update(text.replace(/"generated":"[^"]*"/, "")).digest("hex");
 
@@ -103,8 +111,43 @@ export async function startServer(opts) {
     }
   };
   const watchers = [];
+  let closed = false;
+  /**
+   * fs.watch mit Fehlerbehandlung: Ist der Ordner kurz weg (Netzlaufwerk, USB-Stick), stürzt der Server nicht ab,
+   * sondern versucht es alle paar Sekunden neu.
+   */
+  function watchSafe(path, onEvent) {
+    const entry = { close() {} };
+    const start = () => {
+      if (closed) return;
+      try {
+        const w = watch(path, onEvent);
+        entry.close = () => w.close();
+        w.on("error", (e) => {
+          w.close();
+          log(`Ordner ${path} wird nicht mehr beobachtet (${e.message}), neuer Versuch in 5 s.`);
+          entry.timer = setTimeout(start, 5000);
+        });
+        if (entry.failed) {
+          entry.failed = false;
+          log(`Ordner ${path} wird wieder beobachtet.`);
+          onEvent("rename", null);
+        }
+      } catch (e) {
+        if (!entry.failed) log(`Ordner ${path} nicht erreichbar (${e.message}), neuer Versuch in 5 s.`);
+        entry.failed = true;
+        entry.timer = setTimeout(start, 5000);
+      }
+    };
+    const close = () => {
+      clearTimeout(entry.timer);
+      entry.close();
+    };
+    start();
+    return { close };
+  }
   watchers.push(
-    watch(daten, (_ev, name) => {
+    watchSafe(daten, (_ev, name) => {
       if (name && !isHoExport(String(name)) && String(name) !== DATA_FILE) return;
       clearTimeout(timer);
       timer = setTimeout(check, quietMs);
@@ -161,7 +204,7 @@ export async function startServer(opts) {
   }
   if (opts.db && opts.java && opts.cp && existsSync(opts.db)) {
     watchers.push(
-      watch(opts.db, (_ev, name) => {
+      watchSafe(opts.db, (_ev, name) => {
         if (name && /\.lck$/i.test(String(name))) return;
         // warten, bis HO eine Weile nichts mehr schreibt, aber höchstens 30 s
         const now = Date.now();
@@ -184,6 +227,7 @@ export async function startServer(opts) {
   const server = createServer(async (req, res) => {
     try {
       if (!hostAllowed(req.headers.host, port)) return send(res, 403, "Nur über 127.0.0.1 erreichbar.");
+      if (req.method !== "GET" && req.method !== "HEAD" && !originAllowed(req.headers.origin, port)) return send(res, 403, "Nur die TopHatt-Seite selbst darf schreiben.");
       const url = new URL(req.url, "http://127.0.0.1");
       const path = url.pathname;
       if (req.method === "GET" && (path === "/" || path === "/index.html")) {
@@ -211,7 +255,14 @@ export async function startServer(opts) {
             if (size > MAX_BODY) return send(res, 413, "Zu groß.");
             chunks.push(c);
           }
-          await writeFile(file + ".tmp", Buffer.concat(chunks));
+          const body = Buffer.concat(chunks);
+          try {
+            const parsed = JSON.parse(body.toString("utf8"));
+            if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) throw new Error("kein Objekt");
+          } catch {
+            return send(res, 400, "Verlauf ist kein gültiges JSON, nicht gespeichert.");
+          }
+          await writeFile(file + ".tmp", body);
           await rename(file + ".tmp", file);
           return send(res, 204, "");
         }
@@ -251,6 +302,7 @@ export async function startServer(opts) {
     /** nur für Tests */
     runSync,
     async close() {
+      closed = true;
       clearInterval(ping);
       clearTimeout(timer);
       clearTimeout(dbTimer);
