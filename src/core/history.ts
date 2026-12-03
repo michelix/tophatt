@@ -127,6 +127,20 @@ export function weekOf(date: Date): string {
 
 const parseLocal = (s: string) => new Date(s.replace(" ", "T"));
 
+const DAY_MS = 24 * 3600_000;
+
+/**
+ * Trainingswoche einer HRF. HO schreibt das nächste Training mit (TrainingDate); die Woche beginnt
+ * mit dem Training davor. So zählt eine HRF vom Freitag kurz vor dem Update noch zur alten Woche,
+ * und Ligen mit Training am Donnerstagabend landen in derselben Woche wie Freitags-Ligen
+ * (deshalb ein Tag Zuschlag). Ohne plausibles TrainingDate gilt der Kalender (weekOf).
+ */
+export function weekOfHrf(hrfDate: Date, nextTraining: Date | null): string {
+  const ahead = nextTraining ? nextTraining.getTime() - hrfDate.getTime() : NaN;
+  if (!(ahead > 0 && ahead <= 7 * DAY_MS)) return weekOf(hrfDate);
+  return weekOf(new Date(nextTraining!.getTime() - 7 * DAY_MS + DAY_MS));
+}
+
 /** Schnappschuss aus dem Text einer HRF-Datei. null, wenn es keine HO-Datei mit Spielern ist. */
 export function snapshotFromHrf(text: string): WeekSnapshot | null {
   const hrf = parseHrf(text);
@@ -158,7 +172,7 @@ export function snapshotFromHrf(text: string): WeekSnapshot | null {
   const hasEconomy = economy.size > 0 && [...economy.values()].some((v) => v !== "0" && v !== "false" && v !== "");
 
   return {
-    week: weekOf(date),
+    week: weekOfHrf(date, xtra.get("trainingdate") ? parseLocal(xtra.get("trainingdate")!) : null),
     hrfDate: t.hrfDate,
     season: t.season,
     round: t.matchRound,

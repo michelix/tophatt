@@ -15,6 +15,13 @@ import { loc } from "./locale";
 
 export type SkillKey = "keeper" | "defending" | "playmaking" | "passing" | "winger" | "scoring";
 
+/** Ab diesem Alter entwickelt sich ein Spieler kaum noch (Verkaufshinweis). */
+const OLD_AGE = 28;
+/** Ab diesem Wochengehalt (€) lohnt ein Blick, ob der Spieler gebraucht wird. */
+const HIGH_SALARY = 1000;
+/** Höchstens so viele Verbesserungsvorschläge */
+const MAX_UPGRADES = 6;
+
 const MAIN_SKILLS: Record<string, SkillKey[]> = {
   goal: ["keeper"],
   back: ["defending", "winger"],
@@ -127,7 +134,7 @@ export function advise(
     if (seenSector.has(key)) continue;
     seenSector.add(key);
     allUpgrades.push(c);
-    if (upgrades.length < 6) upgrades.push(c);
+    if (upgrades.length < MAX_UPGRADES) upgrades.push(c);
   }
 
   // 2) Entbehrliche Spieler
@@ -136,8 +143,8 @@ export function advise(
   for (const p of players) {
     if (inLineup.has(p.id)) continue;
     const reasons: string[] = [];
-    if (p.age >= 28) reasons.push(`${p.age} Jahre, entwickelt sich kaum noch`);
-    if (p.salary >= 1000) reasons.push(`Gehalt ${Math.round(p.salary).toLocaleString(loc())} €/Woche`);
+    if (p.age >= OLD_AGE) reasons.push(`${p.age} Jahre, entwickelt sich kaum noch`);
+    if (p.salary >= HIGH_SALARY) reasons.push(`Gehalt ${Math.round(p.salary).toLocaleString(loc())} €/Woche`);
     // Verletzte sind nur vorübergehend nicht in der Elf – kein Verkaufsgrund
     if (p.injury > 0) continue;
     if (reasons.length) sellCandidates.push({ playerId: p.id, name: p.name, reason: `Weder Startelf noch Bank; ${reasons.join(", ")}.` });
