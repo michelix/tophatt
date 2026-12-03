@@ -12,6 +12,7 @@ import { budget, type SearchProfile } from "../core/scouting";
 import { type Commitment, type RankedProfile, maxPrice, rankProfiles, transferTotals } from "../core/transferplan";
 import type { SquadPlan } from "../core/squadplan";
 import { financeAssumptions } from "./finance-view";
+import { esc } from "./html";
 
 export interface TransferContext {
   players: Player[];
@@ -30,7 +31,6 @@ export interface TransferContext {
   hoLoaded: boolean;
 }
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const eur = (x: number) => `${(Math.round(x) || 0).toLocaleString(loc())} €`;
 const signed = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(Math.round(x)).toLocaleString(loc())} €`;
 const fmtDate = (d: Date) => (isNaN(d.getTime()) ? "–" : d.toLocaleDateString(loc(), { day: "2-digit", month: "2-digit", year: "numeric" }));

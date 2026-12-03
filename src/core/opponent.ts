@@ -105,8 +105,9 @@ export interface Duel {
  * Ballbesitz nach der bekannten Näherung mid³ / (mid³ + gegner³), Torchancen nach att / (att + def) (vereinfacht).
  */
 export function duels(ours: SectorRatings, theirs: SectorRatings): Duel[] {
-  const cube = (a: number, b: number) => a ** 3 / (a ** 3 + b ** 3);
-  const ratio = (a: number, b: number) => a / (a + b);
+  // ohne Bewertungen auf beiden Seiten (0 gegen 0) gilt das Duell als ausgeglichen statt NaN
+  const ratio = (a: number, b: number) => (a + b > 0 ? a / (a + b) : 0.5);
+  const cube = (a: number, b: number) => ratio(a ** 3, b ** 3);
   return [
     { label: "Ballbesitz (Mittelfeld)", ours: ours.midfield, theirs: theirs.midfield, share: cube(ours.midfield, theirs.midfield) },
     { label: "Unser Angriff rechts gegen ihre Abwehr links", ours: ours.attackRight, theirs: theirs.defenceLeft, share: ratio(ours.attackRight, theirs.defenceLeft) },
@@ -127,7 +128,7 @@ export function verdict(d: Duel[], central = 1 / 3): { text: string; edge: numbe
   // Chancen für uns ~ Ballbesitz × Angriff, Chancen für sie ~ (1-Ballbesitz) × (1-Abwehrquote)
   const us = poss * attack;
   const them = (1 - poss) * (1 - defence);
-  const edge = us / (us + them);
+  const edge = us + them > 0 ? us / (us + them) : 0.5;
   const text = edge > 0.6 ? "klarer Vorteil für uns" : edge > 0.52 ? "leichter Vorteil für uns" : edge >= 0.48 ? "ausgeglichen" : edge >= 0.4 ? "leichter Vorteil für den Gegner" : "klarer Vorteil für den Gegner";
   return { text, edge };
 }

@@ -6,7 +6,7 @@
 // gleichauf läge; nach einer Saison zählen Alter und heutiger Wert noch sichtbar. Kein Vergleich mit den Stammspielern
 // mehr: Der hing davon ab, wie viele ZM gerade aufgestellt sind, und ergab mit nur einem starken ZM keine Sterne.
 
-import type { Player } from "./model";
+import { type Player, isKeeperType } from "./model";
 import { type DevSkill, type TrainingSetup, DEV_SKILL_DE, project, trainedSkill } from "./development";
 import { TRAININGS, maxTrainingSlots } from "./training";
 import { fixed } from "./locale";
@@ -29,7 +29,6 @@ export interface StarRating {
   reason: string;
 }
 
-const isKeeperType = (p: Player) => p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.scoring, p.passing);
 
 /** Sterne nach Rang unter den Trainees: oberes Drittel der Trainingsplätze ★★★, mittleres ★★, unteres ★ */
 export const starsForRank = (rank: number, places: number): Stars =>

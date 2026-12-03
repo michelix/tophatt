@@ -5,8 +5,8 @@ import { DEV_SKILL_DE, type DevSkill, trainedSkill } from "../core/development";
 import { type PlayerProgress, type ProgressSkill, SEASON_WEEKS, type SeasonProgress, type SkillChange } from "../core/progress";
 import { TRAININGS } from "../core/training";
 import { loc } from "../core/locale";
+import { esc } from "./html";
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const SKILL_DE: Record<ProgressSkill, string> = { ...DEV_SKILL_DE, stamina: "Kondition" };
 const day = (d: Date) => d.toLocaleDateString(loc(), { day: "2-digit", month: "2-digit" });
 const dayTime = (d: Date) => `${day(d)} ${d.toLocaleTimeString(loc(), { hour: "2-digit", minute: "2-digit" })}`;

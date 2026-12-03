@@ -4,7 +4,7 @@
 // Liga: stärkste Elf, aber unter fast gleich starken Formationen die mit den meisten Trainingsplätzen.
 // Pokal: Sieg und Training abwägen, ohne Chance reine Trainingself. Freundschaftsspiel: nur Training.
 
-import type { FieldPosition, MatchSettings, Player } from "./model";
+import { type FieldPosition, type MatchSettings, type Player, isKeeperType } from "./model";
 import type { SectorRatings, TeamState } from "./rating";
 import { FORMATIONS, HATSTATS_OBJECTIVE, Evaluator, hatStatsOf, isAvailable, optimizeLineup } from "./optimizer";
 import { predict, type Side } from "./matchplan";
@@ -21,7 +21,6 @@ export const CUP_MAX_WIN_DROP = 0.08;
 /** Pokal: darunter ist das Spiel kaum zu gewinnen, dann reine Trainingself */
 export const CUP_HOPELESS = 0.2;
 
-const isKeeperType = (p: Player) => p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.scoring, p.passing);
 
 /**
  * Vorschlag für die Kader: A = Stammelf der Liga, B = bis zu 11 weitere Spieler (ein Torwart, sonst nach

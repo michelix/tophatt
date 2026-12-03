@@ -5,7 +5,7 @@
 // Positionsgruppen je Trainingsart aus HO core/training/type/*WeeklyTraining.java.
 
 import type { BehaviourId, Lineup, Player, RoleId } from "./model";
-import { Behaviour, Role } from "./model";
+import { Behaviour, Role, isKeeperType } from "./model";
 import { type LineupSector, lineupSector, playerPositionRating } from "./rating";
 import { FORMATIONS, formationVariants, isAvailable, pickCaptain, pickSetPieces } from "./optimizer";
 
@@ -224,7 +224,6 @@ export function planTrainingLineup(
   const partlyRoles = bestRoles.filter((r) => trainingFor(r, t) === "teilweise");
   const otherRoles = bestRoles.filter((r) => trainingFor(r, t) === "keins");
 
-  const isKeeperType = (p: Player) => p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.scoring, p.passing);
   const gain = (p: Player, lvl: "voll" | "teilweise") => {
     const m = before.get(p.id) ?? { full: 0, partly: 0 };
     const after = lvl === "voll" ? { full: m.full + 90, partly: m.partly } : { full: m.full, partly: m.partly + 90 };

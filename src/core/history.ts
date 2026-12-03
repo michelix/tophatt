@@ -266,12 +266,46 @@ export function mergeArchives(into: HistoryArchive, from: HistoryArchive): numbe
 
 const structuredCloneSafe = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
+/** Felder, die Text sein dürfen; alles andere im Schnappschuss ist eine Zahl (oder null). */
+const TEXT_FIELDS = new Set(["week", "hrfDate", "typeName", "leagueName", "name", "note"]);
+
+/** Wert aus einer fremden Datei auf den erwarteten Typ bringen: Text nur in Textfeldern, sonst Zahlen. */
+function cleanValue(v: unknown, key: string): unknown {
+  if (v === null || typeof v === "boolean") return v;
+  if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+  if (typeof v === "string") {
+    if (TEXT_FIELDS.has(key)) return v;
+    const n = Number(v.replace(",", "."));
+    return Number.isFinite(n) ? n : 0;
+  }
+  if (Array.isArray(v)) return v.map((x) => cleanValue(x, key));
+  if (typeof v === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, x] of Object.entries(v as Record<string, unknown>)) out[k] = cleanValue(x, k);
+    return out;
+  }
+  return undefined;
+}
+
+/**
+ * Eine Woche aus einer Verlaufsdatei prüfen. Die Datei kann von woanders stammen (Import, Datenordner, Umzug):
+ * Datum muss JJJJ-MM-TT sein, Zahlenfelder werden zu Zahlen, damit nichts als HTML in die Seite gerät.
+ * Die freien Planwerte (plans) bleiben, wie sie sind; die Anzeige prüft dort jeden Typ selbst.
+ */
+function cleanWeek(w: WeekSnapshot): WeekSnapshot | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(w.week) || typeof w.hrfDate !== "string" || !/^[\d\- :.T]*$/.test(w.hrfDate)) return null;
+  const { plans, ...rest } = w;
+  const out = cleanValue(rest, "") as WeekSnapshot;
+  if (plans && typeof plans === "object" && !Array.isArray(plans)) out.plans = plans;
+  return out;
+}
+
 /** Archiv aus JSON lesen; unbekannte oder kaputte Daten ergeben ein leeres Archiv. */
 export function parseArchive(json: string | null | undefined): HistoryArchive {
   if (!json) return emptyArchive();
   try {
     const raw = JSON.parse(json) as Partial<HistoryArchive>;
-    const weeks = Array.isArray(raw.weeks) ? raw.weeks.filter((w) => w && typeof w.week === "string" && w.training && w.staff && w.team && Array.isArray(w.squad)) : [];
+    const weeks = Array.isArray(raw.weeks) ? raw.weeks.filter((w) => w && typeof w.week === "string" && w.training && w.staff && w.team && Array.isArray(w.squad)).map(cleanWeek).filter((w): w is WeekSnapshot => !!w) : [];
     return { format: HISTORY_FORMAT, weeks: weeks.sort((x, y) => x.week.localeCompare(y.week)) };
   } catch {
     return emptyArchive();
@@ -454,7 +488,9 @@ export function archiveCsv(weeks: WeekSnapshot[]): string {
   const m = weekMetrics(weeks);
   const head = ["Woche", "Saison", "Spieltag", "Trainingsart", "Intensität %", "Kondition %", "Trainer", "Assistenten", "Personal €/Woche", "Kontostand €", "Vorwoche Saldo €", "Platz", "Stimmung", "Selbstvertrauen", "TSI Summe", "Gehälter €/Woche", "Aufstiege", "Notiz"];
   const q = (v: unknown) => {
-    const s = v === null || v === undefined ? "" : typeof v === "number" ? String(Math.round(v * 100) / 100).replace(".", ",") : String(v);
+    let s = v === null || v === undefined ? "" : typeof v === "number" ? String(Math.round(v * 100) / 100).replace(".", ",") : String(v);
+    // Text, den Excel als Formel ausführen würde (=, +, -, @), mit ' entschärfen
+    if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const rows = weeks.map((w, i) =>

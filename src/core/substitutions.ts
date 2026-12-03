@@ -12,7 +12,8 @@
 // - Hattrick erlaubt höchstens 3 Auswechslungen je Spiel.
 // - „Alle einsetzen“ (einsatz): Die Wechsel bringen Bankspieler, die diese Woche noch nicht gespielt haben.
 
-import { type Lineup, type MatchOrder, type Player, Tactic } from "./model";
+import { type Lineup, type MatchOrder, type Player, Tactic, isKeeperType } from "./model";
+import { isAvailable } from "./optimizer";
 import { playerPositionRating, staminaFactor } from "./rating";
 import { type TrainingDef, type WeekMinutes, trainingFor, trainingPriority } from "./training";
 import { loc } from "./locale";
@@ -122,7 +123,6 @@ function need(id: number, week?: Map<number, WeekMinutes>) {
   return Math.max(0, MINUTES - (w?.full ?? 0) - (w?.partly ?? 0));
 }
 
-const isKeeperType = (p: Player) => p.keeper > Math.max(p.defending, p.playmaking, p.winger, p.scoring, p.passing);
 
 /** Gewicht der Teamstärke (je Prozent) gegenüber Trainings-/Einsatznutzen */
 const STRENGTH_WEIGHT: Record<SubMode, number> = { sieg: 1, ausgewogen: 10, training: 1, einsatz: 1 };
@@ -174,7 +174,7 @@ export function suggestSubstitutions(input: SubInput): SubSuggestion[] {
     .filter((x): x is { pos: (typeof lineup.positions)[number]; p: Player } => !!x.p && !usedOut.has(x.p.id));
   const bench = [...new Set(Object.values(lineup.bench).filter((x): x is number => !!x))]
     .map((id) => byId.get(id))
-    .filter((p): p is Player => !!p && !usedIn.has(p.id) && !(p.injury > 0));
+    .filter((p): p is Player => !!p && !usedIn.has(p.id) && isAvailable(p, true));
   const total = lineup.positions.reduce((s, pos) => {
     const p = byId.get(pos.playerId);
     return s + (p ? slotValue(p, pos.role, tactic) : 0);
@@ -266,7 +266,7 @@ function bringUnplayed(input: SubInput, slots: number, usedOut: Set<number>, use
   const tactic = lineup.tactic;
   const bench = [...new Set(Object.values(lineup.bench).filter((x): x is number => !!x))]
     .map((id) => byId.get(id))
-    .filter((p): p is Player => !!p && !usedIn.has(p.id) && !(p.injury > 0) && !hasPlayed(p.id, week) && !input.noTrain?.has(p.id))
+    .filter((p): p is Player => !!p && !usedIn.has(p.id) && isAvailable(p, true) && !hasPlayed(p.id, week) && !input.noTrain?.has(p.id))
     // Feldspieler zuerst; ein Torwart kommt nur, wenn danach noch ein Wechsel frei ist
     .sort((x, y) => Number(isKeeperType(x)) - Number(isKeeperType(y)));
   const field = lineup.positions.map((pos) => ({ pos, p: byId.get(pos.playerId) })).filter((x): x is { pos: (typeof lineup.positions)[number]; p: Player } => !!x.p && !usedOut.has(x.p.id));

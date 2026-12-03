@@ -203,6 +203,10 @@ export interface MatchSettings {
   teamSpiritSubIndex: number;
 }
 
+/** Torwart-Typ: Torwart mindestens so gut wie die beste Feldfähigkeit (überall gleich, auch bei Gleichstand) */
+export const isKeeperType = (p: Pick<Player, "keeper" | "defending" | "playmaking" | "winger" | "scoring" | "passing">): boolean =>
+  p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.scoring, p.passing);
+
 export const defaultMatchSettings: MatchSettings = {
   location: Location.home,
   tactic: Tactic.normal,

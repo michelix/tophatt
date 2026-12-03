@@ -37,7 +37,7 @@ describe("Hilfsfunktionen des Servers", () => {
     expect(dataSignature(a)).not.toBe(dataSignature(a.replace('"x":1', '"x":2')));
   });
   it("Umzugsseite führt zur Server-Adresse", () => {
-    expect(umzugPage("http://127.0.0.1:8517/")).toContain('"http://127.0.0.1:8517/"+"#umzug="');
+    expect(umzugPage("http://127.0.0.1:8517/", "ab12")).toContain('"http://127.0.0.1:8517/"+"#umzug="+"ab12"+"."');
   });
 });
 
@@ -63,7 +63,7 @@ describe("Server", () => {
     htmlDir = mkdtempSync(join(tmpdir(), "tophatt-html-"));
     const html = join(htmlDir, "tophatt.html");
     writeFileSync(html, "<!doctype html><p>app</p>");
-    srv = await startServer({ daten: dir, port: 0, html, quietMs: 50, log: () => {} });
+    srv = await startServer({ daten: dir, port: 0, html, quietMs: 50, log: () => {}, umzugToken: "a".repeat(32), umzugMarker: join(htmlDir, ".tophatt-umzug") });
   });
   afterEach(async () => {
     await srv.close();
@@ -106,6 +106,14 @@ describe("Server", () => {
     expect((await put(srv.url.replace(/\/$/, ""))).status).toBe(204);
     const umzug = await fetch(`${srv.url}api/umzug`, { method: "POST", headers: { origin: "https://evil.example" } });
     expect(umzug.status).toBe(403);
+  });
+
+  it("übernimmt Einstellungen nur mit dem Einmal-Kennwort des Servers", async () => {
+    const post = (body: string) => fetch(`${srv.url}api/umzug`, { method: "POST", body });
+    expect((await post("b".repeat(32))).status).toBe(403);
+    expect((await post("a".repeat(32))).status).toBe(204);
+    expect(readFileSync(join(htmlDir, ".tophatt-umzug"), "utf8")).toMatch(/^\d{4}-/);
+    expect((await post("a".repeat(32))).status).toBe(403);
   });
 
   it("meldet eine neue HRF-Datei, aber keinen neuen Zeitstempel und keinen Verlauf", async () => {

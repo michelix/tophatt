@@ -45,9 +45,9 @@ import { LEVEL_DE } from "../core/staff";
 import { type PortfolioEntry, ROLE_DE as PF_ROLE_DE, SETTLED_EXPERIENCE, attackOf, defenceOf, trainingPortfolio } from "../core/portfolio";
 import { fixed, loc } from "../core/locale";
 import { LANGS, currentLang, setLang, startI18n, type Lang } from "./i18n";
+import { esc } from "./html";
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const fmtDate = (d: Date) => d.toLocaleDateString(loc(), { weekday: "short", day: "2-digit", month: "2-digit" });
 const fmtDateTime = (d: Date) => d.toLocaleString(loc(), { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 const fmtShort = (d: Date) => d.toLocaleString(loc(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });

@@ -23,6 +23,7 @@ import {
 } from "../core/history";
 import { type DirHandle, fileByName, isHoExport } from "./folder";
 import { loc } from "../core/locale";
+import { esc } from "./html";
 
 export const HISTORY_FILE = "tophatt-verlauf.json";
 const KEY = "tophatt.verlauf";
@@ -30,7 +31,6 @@ const KEY = "tophatt.verlauf";
 const PLAN_KEYS: Record<string, string> = { trainerPlan: "tophatt.trainerPlan" };
 
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 let archive: HistoryArchive = load();
 let folder: () => DirHandle | null = () => null;
@@ -396,11 +396,11 @@ export function renderHistory() {
           : `<p class="sub">Keine Änderungen zur Vorwoche.</p>`
         : `<p class="sub">Startpunkt des Verlaufs.</p>`;
       return `<article class="hweek">
-        <header><h3>Woche ab Fr ${dateDe(w.week)}</h3><span class="sub">Saison ${w.season}${w.round ? `, Spieltag ${w.round}` : ""} · Stand ${esc(w.hrfDate.slice(8, 10) + "." + w.hrfDate.slice(5, 7) + ". " + w.hrfDate.slice(11, 16))}</span></header>
+        <header><h3>Woche ab Fr ${esc(dateDe(w.week))}</h3><span class="sub">Saison ${esc(String(w.season))}${w.round ? `, Spieltag ${esc(String(w.round))}` : ""} · Stand ${esc(w.hrfDate.slice(8, 10) + "." + w.hrfDate.slice(5, 7) + ". " + w.hrfDate.slice(11, 16))}</span></header>
         <p class="hset">${settingsLine(w)}</p>
         ${planLine(w)}
         ${body}
-        <textarea data-note="${w.week}" rows="2" placeholder="Notiz zur Woche: Was hast du geändert und warum? Was soll bis wann passieren?">${esc(w.note ?? "")}</textarea>
+        <textarea data-note="${esc(w.week)}" rows="2" placeholder="Notiz zur Woche: Was hast du geändert und warum? Was soll bis wann passieren?">${esc(w.note ?? "")}</textarea>
       </article>`;
     })
     .reverse()

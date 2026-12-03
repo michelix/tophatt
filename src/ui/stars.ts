@@ -3,12 +3,12 @@
 // Trainee-Sterne und künftige Trainer in der Oberfläche: Vorschlag, eigene Wahl (im Browser gespeichert), Anzeige am Namen.
 
 import { type StarRating, type Stars, effectiveStars, nextOwnStars } from "../core/trainees";
+import { esc } from "./html";
 
 const STARS_KEY = "tophatt.stars";
 const COACH_KEY = "tophatt.futureCoach";
 const TRAINER_PLAN_KEY = "tophatt.trainerPlan";
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 function read<T>(key: string, fallback: T): T {
   try {

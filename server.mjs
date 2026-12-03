@@ -7,7 +7,7 @@
 // Er lauscht nur auf 127.0.0.1 und schreibt im Datenordner nur tophatt-verlauf.json.
 
 import { spawn } from "node:child_process";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { existsSync, watch } from "node:fs";
 import { mkdtemp, readFile, readdir, rm, stat, writeFile, rename } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -51,7 +51,8 @@ export const dataSignature = (text) => createHash("sha1").update(text.replace(/"
 /**
  * Startet den Server.
  * @param {{ daten: string, port?: number, html?: string, db?: string, java?: string, cp?: string,
- *           quietMs?: number, dbQuietMs?: number, log?: (msg: string) => void }} opts
+ *           quietMs?: number, dbQuietMs?: number, log?: (msg: string) => void,
+ *           umzugToken?: string, umzugMarker?: string }} opts
  */
 export async function startServer(opts) {
   const daten = opts.daten;
@@ -62,6 +63,7 @@ export async function startServer(opts) {
   const clients = new Set();
   let version = 0;
   let port = opts.port ?? DEFAULT_PORT;
+  let umzugToken = opts.umzugToken ?? null;
 
   async function listing() {
     const out = [];
@@ -275,7 +277,16 @@ export async function startServer(opts) {
         return;
       }
       if (req.method === "POST" && path === "/api/umzug") {
-        await writeFile(umzugMarker(), new Date().toISOString());
+        // Nur die Umzugsseite, die dieser Server geschrieben hat, kennt das Einmal-Kennwort. Ein fremder Link
+        // mit #umzug=… kann so keine Einstellungen in die Seite schmuggeln.
+        let body = "";
+        for await (const c of req) {
+          body += c;
+          if (body.length > 200) break;
+        }
+        if (!umzugToken || body !== umzugToken) return send(res, 403, "Ungültig.");
+        umzugToken = null;
+        await writeFile(opts.umzugMarker ?? umzugMarker(), new Date().toISOString());
         return send(res, 204, "");
       }
       send(res, 404, "Nicht gefunden.");
@@ -321,10 +332,13 @@ export async function startServer(opts) {
 
 const umzugMarker = () => join(APP_DIR, ".tophatt-umzug");
 
-export function umzugPage(url) {
+/** Einmal-Kennwort für den Umzug (nur diese Server-Sitzung kennt es) */
+export const newUmzugToken = () => randomBytes(16).toString("hex");
+
+export function umzugPage(url, token) {
   return `<!doctype html><meta charset="utf-8"><title>TopHatt</title><p>TopHatt übernimmt die Einstellungen …</p>
 <script>var d={};try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf("tophatt.")===0)d[k]=localStorage.getItem(k)}}catch(e){}
-location.replace(${JSON.stringify(url)}+"#umzug="+encodeURIComponent(JSON.stringify(d)));</script>`;
+location.replace(${JSON.stringify(url)}+"#umzug="+${JSON.stringify(token)}+"."+encodeURIComponent(JSON.stringify(d)));</script>`;
 }
 
 function openBrowser(target) {
@@ -349,9 +363,10 @@ async function main() {
     process.exit(1);
   }
   const port = a.port ? Number(a.port) : DEFAULT_PORT;
+  const umzugToken = existsSync(umzugMarker()) ? undefined : newUmzugToken();
   let srv;
   try {
-    srv = await startServer({ daten: a.daten, port, db: a.db, java: a.java, cp: a.cp });
+    srv = await startServer({ daten: a.daten, port, db: a.db, java: a.java, cp: a.cp, umzugToken });
   } catch (e) {
     if (e.code !== "EADDRINUSE") throw e;
     // Läuft TopHatt schon (zweites Fenster)? Dann nur die Seite öffnen.
@@ -376,7 +391,7 @@ async function main() {
   if (existsSync(umzugMarker())) openBrowser(srv.url);
   else {
     const page = join(APP_DIR, "dist", "umzug.html");
-    await writeFile(page, umzugPage(srv.url));
+    await writeFile(page, umzugPage(srv.url, umzugToken));
     openBrowser(page);
   }
 }

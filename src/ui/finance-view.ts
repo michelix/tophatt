@@ -4,6 +4,7 @@
 // damit Trainer-/Assistenten-Investitionen den Verein nicht in die Schulden treiben.
 
 import { loc } from "../core/locale";
+import { esc } from "./html";
 import {
   DEFAULT_BUFFER,
   DEFAULT_HORIZON,
@@ -22,7 +23,6 @@ export const TRAINER_WEEKLY = [1250, 2500, 5000, 10000, 20000];
 /** Kaufpreis eines Trainers von außerhalb mit Führungsqualität „passabel“ (Stand 21.11.2026) */
 export const TRAINER_PRICE_EXTERNAL = [10000, 65100, 521000, 1758500, 12505200];
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const eur = (x: number) => `${(Math.round(x) || 0).toLocaleString(loc())} €`;
 const signed = (x: number) => `${x > 0 ? "+" : x < 0 ? "−" : ""}${Math.abs(Math.round(x)).toLocaleString(loc())} €`;
 const fmtDay = (s: string) => {

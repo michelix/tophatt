@@ -23,9 +23,9 @@ import {
 } from "../core/staff";
 import { TRAININGS } from "../core/training";
 import { loc } from "../core/locale";
+import { esc } from "./html";
 
 const STORE = "tophatt.trainerPlan";
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const euro = (v: number) => `${Math.round(v).toLocaleString(loc())} €`;
 const pct = (v: number) => `${Math.round(v * 100)} %`;
 const signed = (v: number, unit = "") => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${Math.abs(Math.round(v)).toLocaleString(loc())}${unit}`;
