@@ -76,3 +76,13 @@ export const ROLE_SECTORS: Record<number, RatingSector[]> = {
   [Role.centralForward]: ["attackCentral"],
   [Role.leftForward]: ["attackCentral", "attackLeft"],
 };
+
+/** Mannschaftsteile in Trainingstexten */
+export const SECTOR_TRAIN_DE: Record<string, string> = {
+  goal: "Torwart",
+  back: "Außenverteidiger",
+  centralDefence: "Innenverteidiger",
+  wing: "Flügel",
+  innerMidfield: "zentrales Mittelfeld",
+  forward: "Sturm",
+};
