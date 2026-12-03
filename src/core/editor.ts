@@ -106,7 +106,8 @@ export interface Explanation {
   warnings: string[];
 }
 
-const ROLE_SHORT: Record<number, string> = {
+/** Kurzbezeichnung der Positionen (TW, RV, IV r …) */
+export const ROLE_SHORT: Record<number, string> = {
   [Role.keeper]: "TW",
   [Role.rightBack]: "RV",
   [Role.rightCentralDefender]: "IV r",

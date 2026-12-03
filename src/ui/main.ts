@@ -46,6 +46,7 @@ import { saveOwnSquads, squadTiers, suggestedTiers, tierOf, tierBadge, weekMatch
 import { bestPerFormation, formationsHrf, scheduleFormations, formationPlans, formationPositions, manualEval, editPitch, kickoffAnimation, drawFlow, renderExplain, planOpponent, styleNoteFor, renderLineup, removeRole, initWeakness, set_formationsHrf } from "./lineup-editor";
 import { updateAnalysis, refreshSquadPlan, renderWeakness } from "./analysis-view";
 import { shirtNo, initEditor } from "./lineup-inspect";
+import { onStorageError, readText, writeText } from "./storage";
 
 
 // --- Daten laden ---------------------------------------------------------------
@@ -1207,6 +1208,7 @@ async function initFolder() {
 }
 
 function init() {
+  onStorageError(toast);
   const input = $<HTMLInputElement>("#file");
   input.addEventListener("change", () => input.files && loadFiles(Array.from(input.files)).then(() => $<HTMLDialogElement>("#settings").close()));
   const drop = $("#drop");
@@ -1310,7 +1312,7 @@ function initTheme() {
   btn.addEventListener("click", () => {
     const next = current() === "dark" ? "light" : "dark";
     root.dataset.theme = next;
-    try { localStorage.setItem(KEY, next); } catch { /* ohne Speicher nur für diese Sitzung */ }
+    writeText(KEY, next);
     label();
   });
   window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", label);
@@ -1335,13 +1337,12 @@ function initLang() {
 function initEditorHint() {
   const KEY = "tophatt.editorHintSeen";
   const hint = $("#editorHint");
-  let seen = false;
-  try { seen = localStorage.getItem(KEY) === "1"; } catch { /* ohne Speicher immer zeigen */ }
+  const seen = readText(KEY) === "1";
   hint.hidden = seen;
   if (seen) return;
   const done = () => {
     hint.hidden = true;
-    try { localStorage.setItem(KEY, "1"); } catch { /* egal */ }
+    writeText(KEY, "1");
   };
   for (const id of ["#pitchOut", "#poolOut"]) {
     $(id).addEventListener("drop", done, { once: true });

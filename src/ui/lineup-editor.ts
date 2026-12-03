@@ -24,9 +24,10 @@ import { fixed, loc } from "../core/locale";
 import { esc } from "./html";
 import { $, fmtDate, type State, state, bruisedOk, myLineup, playersById, teamState, toast, startSkills, de, app } from "./app-state";
 import { ROLE_DE, BEHAVIOUR_DE, BENCH_DE, GRID } from "./labels";
-import { leagueChoice, tierOf, dayOnly, renderTrainingWeek, set_tierCache } from "./trainingweek-view";
+import { leagueChoice, tierOf, renderTrainingWeek, set_tierCache } from "./trainingweek-view";
 import { renderWeakness, updateAnalysis } from "./analysis-view";
 import { renderInspect, shirtNo } from "./lineup-inspect";
+import { readText } from "./storage";
 
 // --- Aufstellungs-Editor -------------------------------------------------------------
 
@@ -212,7 +213,7 @@ export const ROLE_ICON: Record<PortfolioEntry["role"], string> = { stronger: "�
 /** Formationswahl einklappen (gemerkt im Browser) */
 export function formationPanelCollapsed(): boolean {
   try {
-    return localStorage.getItem("tophatt.fpCollapsed") === "1";
+    return readText("tophatt.fpCollapsed") === "1";
   } catch {
     return false;
   }
@@ -906,7 +907,7 @@ export function poolHtml(): string {
   const filter = state.week
     ? `<label class="trfilter" title="${esc(why)}"><input type="checkbox" id="hideTrained"${state.hideTrained ? " checked" : ""}> Schon trainierte ausblenden <span class="muted">(<span>${count}</span>)</span></label>
       <label class="trfilter" title="${esc(`Blendet jeden aus, der seit dem Trainingsupdate (${since}) schon gespielt hat, egal ob Liga, Pokal oder Freundschaft und egal auf welcher Position.`)}"><input type="checkbox" id="hidePlayed"${state.hidePlayed ? " checked" : ""}> Schon gespielte ausblenden <span class="muted">(<span>${playedCount ? `${playedCount} haben diese Woche gespielt` : "diese Woche hat noch niemand gespielt"}</span>)</span></label>
-      ${w && w.start.getTime() > Date.now() && state.match ? `<div class="sub trhidden">${esc(`Das Spiel am ${dayOnly(state.match.date)} zählt schon für die neue Trainingswoche ab ${since}: Die Spiele davor werden im Update am ${since} verrechnet, deshalb hat in der neuen Woche noch niemand gespielt oder trainiert.`)}</div>` : ""}
+      ${w && w.start.getTime() > Date.now() && state.match ? `<div class="sub trhidden">${esc(`Das Spiel am ${fmtDate(state.match.date)} zählt schon für die neue Trainingswoche ab ${since}: Die Spiele davor werden im Update am ${since} verrechnet, deshalb hat in der neuen Woche noch niemand gespielt oder trainiert.`)}</div>` : ""}
       ${hidden ? `<div class="sub trhidden">${hidden} ausgeblendet</div>` : ""}`
     : "";
   return `<div class="sub" style="margin-bottom:6px">Nicht aufgestellt (${rest}) · ${benchCount} auf der Bank. ${state.editMode ? "Hierher ziehen = vom Feld oder von der Bank nehmen." : "Antippen zeigt die Karte. Zum Aufstellen oben auf „Ändern“ schalten."}</div>${filter}${out.join("") || "<p class='sub'>Alle Spieler sind aufgestellt.</p>"}`;

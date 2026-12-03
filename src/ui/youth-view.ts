@@ -8,11 +8,12 @@ import { levelName } from "../core/staff";
 import { assessYouth, KEEP_CEILING, NEW_DAYS, promotionPlan, RMA_GOOD, RMA_HIGH, RMA_TOP, rmaLabel, trainingAdvice, YOUTH_SKILL_DE, YOUTH_SKILLS, YOUTH_SQUAD_MAX, type Rma, type YouthAssessment, type YouthMatch, type YouthPlayer, type YouthSkill, type YouthTraining } from "../core/youth";
 import { esc } from "./html";
 import { SPECIALTY_DE } from "./labels";
+import { readText, writeText } from "./storage";
 
 const TRAINING_KEY = "tophatt.youthTraining";
 function loadTraining(): YouthTraining {
   try {
-    const t = JSON.parse(localStorage.getItem(TRAINING_KEY) ?? "null") as YouthTraining | null;
+    const t = JSON.parse(readText(TRAINING_KEY) ?? "null") as YouthTraining | null;
     const ok = (k: unknown) => (YOUTH_SKILLS as unknown[]).includes(k) ? (k as YouthSkill) : null;
     if (t) return { primary: ok(t.primary), secondary: ok(t.secondary) };
   } catch {
@@ -22,7 +23,7 @@ function loadTraining(): YouthTraining {
 }
 function saveTraining(t: YouthTraining) {
   try {
-    localStorage.setItem(TRAINING_KEY, JSON.stringify(t));
+    writeText(TRAINING_KEY, JSON.stringify(t));
   } catch {
     /* ohne Speicher */
   }

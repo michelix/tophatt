@@ -9,6 +9,7 @@ import { MAX_SUBSTITUTIONS, SUB_MODE_DE, type SubMode, type SubSuggestion, ruleO
 import type { TrainingDef, WeekMinutes } from "../core/training";
 import { loc } from "../core/locale";
 import { esc } from "./html";
+import { readText, writeText } from "./storage";
 
 const STORE = "tophatt.orders";
 const de = (v: number) => v.toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -90,7 +91,7 @@ let root: HTMLElement | null = null;
 
 function save() {
   try {
-    localStorage.setItem(STORE, JSON.stringify(store));
+    writeText(STORE, JSON.stringify(store));
   } catch {
     /* ohne Speicher nur für diese Sitzung */
   }
@@ -101,7 +102,7 @@ export function loadOrders(matchId: number) {
   if (store.matchId === matchId && matchId) return;
   let s: Stored | null = null;
   try {
-    s = JSON.parse(localStorage.getItem(STORE) ?? "null") as Stored | null;
+    s = JSON.parse(readText(STORE) ?? "null") as Stored | null;
   } catch {
     s = null;
   }
