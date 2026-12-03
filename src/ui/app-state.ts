@@ -20,8 +20,10 @@ import { type FinanceSnapshot, type PastWeek } from "../core/finance";
 import { type SquadPlan } from "../core/squadplan";
 import { type PlanFilter } from "./plan-view";
 import { fixed, loc } from "../core/locale";
+import { LEVEL_DE } from "../core/staff";
 import { TRAININGS, trainingFor } from "../core/training";
 import { skillsOf } from "../core/development";
+import type { Hooks } from "./main";
 
 export const $ = <T extends HTMLElement>(sel: string) => document.querySelector(sel) as T;
 export const fmtDate = (d: Date) => d.toLocaleDateString(loc(), { weekday: "short", day: "2-digit", month: "2-digit" });
@@ -188,3 +190,10 @@ export function startSkills(p: Player) {
 
 /** Zahl mit fester Nachkommastelle im Format der gewählten Sprache */
 export const de = (x: number, d = 2) => fixed(x, d);
+
+/** Stufe als Wort (z. B. „gut“) */
+export const skillName = (v: number) => LEVEL_DE[Math.max(0, Math.min(LEVEL_DE.length - 1, Math.floor(v)))];
+export const deNum = (x: number, d = 1) => fixed(x, d);
+
+/** Funktionen aus main.ts für herausgelöste Seiten; main.ts trägt sie beim Start ein (vermeidet Import-Kreise). */
+export const app = {} as Hooks;
