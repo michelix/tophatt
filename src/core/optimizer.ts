@@ -101,10 +101,23 @@ export const HATSTATS_OBJECTIVE: Objective = {
   },
 };
 
-/** Schneller Bewerter mit Zwischenspeicher für Spielerbeiträge */
+/** Überzahl-Abschlag je Mannschaftsteil (zwei oder drei Spieler in der Mitte) */
+function crowding(ls: string, n: number) {
+  if (ls === "centralDefence") return n === 2 ? 0.964 : n === 3 ? 0.9 : 1;
+  if (ls === "innerMidfield") return n === 2 ? 0.935 : n === 3 ? 0.825 : 1;
+  if (ls === "forward") return n === 2 ? 0.945 : n === 3 ? 0.865 : 1;
+  return 1;
+}
+
+/**
+ * Schneller Bewerter mit Zwischenspeicher für Spielerbeiträge. Die Aufstellungssuche ruft ratings()
+ * zehntausendfach auf; deshalb Zahlen statt Text als Schlüssel und Ausdauer je Minute als fertige Liste.
+ */
 export class Evaluator {
-  private cache = new Map<string, number>();
-  private staminaCache = new Map<string, number>();
+  private cache = new Map<number, Float64Array>();
+  private staminaCache = new Map<number, Float64Array>();
+  private experienceCache = new Map<number, Float64Array>();
+  private factors: Float64Array;
   readonly minutes: number[];
   constructor(
     readonly settings: MatchSettings,
@@ -113,24 +126,36 @@ export class Evaluator {
   ) {
     this.minutes = [];
     for (let m = 0; m < minutes; m += 5) this.minutes.push(m);
+    this.factors = Float64Array.from(RATING_SECTORS, (s) => sectorFactor(s, settings, team));
   }
 
-  private contrib(p: Player, role: number, b: BehaviourId, s: RatingSector) {
-    const key = `${p.id}:${role}:${b}:${s}`;
+  /** Beitrag eines Spielers auf einer Position zu allen sieben Sektoren */
+  private contrib(p: Player, role: number, b: BehaviourId) {
+    // Spieler-IDs liegen unter 2^31, Rollen unter 1000, Verhalten unter 10: passt in 2^53
+    const key = (p.id * 1000 + role) * 10 + b;
     let v = this.cache.get(key);
     if (v === undefined) {
-      v = contribution(p, role, b, s);
+      v = Float64Array.from(RATING_SECTORS, (s) => contribution(p, role, b, s));
       this.cache.set(key, v);
     }
     return v;
   }
 
-  private stamina(stamina: number, minute: number) {
-    const key = `${stamina}:${minute}`;
-    let v = this.staminaCache.get(key);
+  /** Ausdauerfaktor für jede ausgewertete Minute */
+  private stamina(stamina: number) {
+    let v = this.staminaCache.get(stamina);
     if (v === undefined) {
-      v = staminaFactor(stamina, minute, 0, this.settings.tactic);
-      this.staminaCache.set(key, v);
+      v = Float64Array.from(this.minutes, (m) => staminaFactor(stamina, m, 0, this.settings.tactic));
+      this.staminaCache.set(stamina, v);
+    }
+    return v;
+  }
+
+  private experience(experience: number) {
+    let v = this.experienceCache.get(experience);
+    if (v === undefined) {
+      v = Float64Array.from(RATING_SECTORS, (s) => experienceContribution(s, experience));
+      this.experienceCache.set(experience, v);
     }
     return v;
   }
@@ -138,34 +163,35 @@ export class Evaluator {
   ratings(field: { player: Player; role: number; behaviour: BehaviourId }[]): SectorRatings {
     // Eine kleine Kopie der Logik aus rating.ts, aber mit Cache – Ergebnis identisch zu averageRatings()
     const counts: Record<string, number> = {};
-    for (const f of field) {
-      const ls = lineupSector(f.role);
-      counts[ls] = (counts[ls] ?? 0) + 1;
-    }
-    const over = (ls: string) => {
-      const n = counts[ls] ?? 0;
-      if (ls === "centralDefence") return n === 2 ? 0.964 : n === 3 ? 0.9 : 1;
-      if (ls === "innerMidfield") return n === 2 ? 0.935 : n === 3 ? 0.825 : 1;
-      if (ls === "forward") return n === 2 ? 0.945 : n === 3 ? 0.865 : 1;
-      return 1;
-    };
+    const sectors = field.map((f) => lineupSector(f.role));
+    for (const ls of sectors) counts[ls] = (counts[ls] ?? 0) + 1;
+    const over = sectors.map((ls) => crowding(ls, counts[ls] ?? 0));
+    const contribs = field.map((f) => this.contrib(f.player, f.role, f.behaviour));
+    const exps = field.map((f) => this.experience(f.player.experience));
+    const stam = field.map((f) => this.stamina(f.player.stamina));
     const out = {} as SectorRatings;
-    for (const s of RATING_SECTORS) {
-      const base: { v: number; stamina: number }[] = [];
-      for (const f of field) {
-        const cval = this.contrib(f.player, f.role, f.behaviour, s);
+    const nMin = this.minutes.length;
+    const values: number[] = [];
+    const curves: Float64Array[] = [];
+    for (let si = 0; si < RATING_SECTORS.length; si++) {
+      const s = RATING_SECTORS[si];
+      values.length = 0;
+      curves.length = 0;
+      for (let i = 0; i < field.length; i++) {
+        const cval = contribs[i][si];
         if (cval <= 0) continue;
-        base.push({ v: cval * over(lineupSector(f.role)) + experienceContribution(s, f.player.experience), stamina: f.player.stamina });
+        values.push(cval * over[i] + exps[i][si]);
+        curves.push(stam[i]);
       }
-      const factor = sectorFactor(s, this.settings, this.team);
+      const factor = this.factors[si];
       let total = 0;
-      for (const m of this.minutes) {
+      for (let m = 0; m < nMin; m++) {
         let sum = 0;
-        for (const b of base) sum += b.v * this.stamina(b.stamina, m);
+        for (let k = 0; k < values.length; k++) sum += values[k] * curves[k][m];
         sum *= factor;
         total += sum <= 0 ? 0.75 : (sum * SCALE[s]) ** 1.2 / 4 + 1;
       }
-      out[s] = total / this.minutes.length;
+      out[s] = total / nMin;
     }
     return out;
   }
