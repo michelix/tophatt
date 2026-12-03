@@ -8,9 +8,9 @@ import { CARD_DE, ORDER_KIND_DE, STANDING_DE, autoBackups, benchSlotValue, maxOr
 import { MAX_SUBSTITUTIONS, SUB_MODE_DE, type SubMode, type SubSuggestion, ruleOfThumb, suggestSubstitutions, suggestionToOrder } from "../core/substitutions";
 import type { TrainingDef, WeekMinutes } from "../core/training";
 import { loc } from "../core/locale";
+import { esc } from "./html";
 
 const STORE = "tophatt.orders";
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const de = (v: number) => v.toLocaleString(loc(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const ROLE_NAME: [number, string][] = [

@@ -6,10 +6,10 @@ import { ROLE_DE, type SquadPlan, type SquadRole, type PlannedPlayer, B_SIZE, US
 import { GROUP_SHORT, type GroupPlan, BACKUP_SHARE } from "../core/squad";
 import { fixed, loc } from "../core/locale";
 import { STAR_MAX_AGE } from "../core/trainees";
+import { esc } from "./html";
 
 export type PlanFilter = SquadRole | "all";
 
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const euro = (v: number) => `${Math.round(v).toLocaleString(loc())} €`;
 const de1 = (x: number) => fixed(x, 1);
 const ROLE_ORDER: SquadRole[] = ["starter", "backup", "bsquad", "talent", "coach", "surplus"];

@@ -96,7 +96,7 @@ export function parseHrf(text: string): Hrf {
   const formationExperience: Record<string, number> = {};
   for (const [k, v] of team) {
     const m = /^exper(\d{3})$/.exec(k);
-    if (m) formationExperience[m[1]] = Number(v);
+    if (m) formationExperience[m[1]] = num(team, k);
   }
 
   const trainerId = num(xtra, "trainerid", num(lineup, "trainer"));
@@ -208,7 +208,8 @@ export function buildLineupSection(lineup: Lineup, teamId: number, trainerId: nu
 export function writeLineupToHrf(hrf: Hrf, lineup: Lineup, matchId = hrf.lineupMatchId, matchType = hrf.lineupMatchType): string {
   const nl = hrf.raw.includes("\r\n") ? "\r\n" : "\n";
   const section = buildLineupSection(lineup, hrf.team.teamId, hrf.team.trainerId, matchId, matchType).replace(/\n/g, nl);
-  const re = /\[lineup\][\s\S]*?(?=^\[)/m;
+  // bis zum nächsten Abschnitt oder zum Dateiende; HO schreibt Abschnittsnamen klein, gelesen wird ohne Rücksicht darauf
+  const re = /^\[lineup\][\s\S]*?(?=^\[|(?![\s\S]))/im;
   if (re.test(hrf.raw)) return hrf.raw.replace(re, section);
   return hrf.raw.trimEnd() + nl + section;
 }

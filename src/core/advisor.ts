@@ -8,7 +8,7 @@
 import type { Lineup, MatchSettings, Player } from "./model";
 import { RATING_SECTORS, type RatingSector, type TeamState, lineupSector, playerPositionRating } from "./rating";
 import { SECTOR_DE } from "./weakness";
-import { Role } from "./model";
+import { Role, isKeeperType } from "./model";
 import { Evaluator, HATSTATS_OBJECTIVE, hatStatsOf } from "./optimizer";
 import { TRAININGS, trainingPriority } from "./training";
 import { loc } from "./locale";
@@ -142,7 +142,7 @@ export function advise(
     if (p.injury > 0) continue;
     if (reasons.length) sellCandidates.push({ playerId: p.id, name: p.name, reason: `Weder Startelf noch Bank; ${reasons.join(", ")}.` });
   }
-  const keepers = players.filter((p) => p.keeper >= Math.max(p.defending, p.playmaking, p.scoring, p.winger, p.passing));
+  const keepers = players.filter(isKeeperType);
   if (keepers.length > 2) {
     // die zwei stärksten Torhüter (inkl. Form, Treue, Erfahrung) behalten
     const sorted = [...keepers].sort((a, b) => playerPositionRating(b, Role.keeper) - playerPositionRating(a, Role.keeper));
@@ -156,8 +156,7 @@ export function advise(
   const t = TRAININGS[trainingType];
   const trainingTargets: SquadHint[] = [];
   if (t) {
-    const isKeeper = (p: Player) => p.keeper > Math.max(p.defending, p.playmaking, p.scoring, p.winger, p.passing);
-    const ranked = [...players].filter((p) => p.injury <= 0 && (t.skill === "keeper" || !isKeeper(p))).sort((a, b) => trainingPriority(b, t) - trainingPriority(a, t));
+    const ranked = [...players].filter((p) => p.injury <= 0 && (t.skill === "keeper" || !isKeeperType(p))).sort((a, b) => trainingPriority(b, t) - trainingPriority(a, t));
     for (const p of ranked.slice(0, 6)) {
       trainingTargets.push({ playerId: p.id, name: p.name, reason: `${p.age} Jahre, ${t.name} ${p[t.skill]} – lohnt sich zu trainieren.` });
     }
