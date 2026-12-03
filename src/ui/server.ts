@@ -85,9 +85,16 @@ export function serverFolder(name: string): DirHandle {
   return h as unknown as DirHandle;
 }
 
-/** Ruft onChange, sobald der Server neue Daten meldet. Der Browser verbindet sich selbst neu. */
-export function watchServer(onChange: () => void) {
+/**
+ * Ruft onChange, sobald der Server neue Daten meldet. Der Browser verbindet sich selbst neu.
+ * onStatus meldet, ob die Verbindung zu TopHatt.bat steht (z. B. Fenster geschlossen).
+ */
+export function watchServer(onChange: () => void, onStatus?: (online: boolean) => void) {
   const es = new EventSource("/api/events");
   es.addEventListener("change", onChange);
+  if (onStatus) {
+    es.addEventListener("open", () => onStatus(true));
+    es.addEventListener("error", () => onStatus(false));
+  }
   return es;
 }

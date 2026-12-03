@@ -5,6 +5,7 @@
 import { DATA_FILE, type DirHandle, allExports, askPermission, chooseFolder, fileByName, folderApiAvailable, hasPermission, newestFile, storedFolder } from "./folder";
 import { parseHrf, writeLineupToHrf } from "../core/hrf";
 import { serverFolder, serverInfo, watchServer } from "./server";
+import { type Dataset, type MatchKey, keepEditsOnReload, readDataset, retainPositions } from "./dataset";
 import { initHistory, importFile as importHistory, recordHrf, renderHistory, syncFolder as syncHistoryFolder } from "./history-view";
 import { Attitude, Location, Role, Tactic, styleRange, type Hrf, type Lineup, type MatchSettings, type Player } from "../core/model";
 import { HATSTATS_OBJECTIVE, formationLabel, hatStatsOf, optimizeLineup, type OptimizeResult } from "../core/optimizer";
@@ -26,7 +27,7 @@ import { ATTITUDE_NAME, TACTIC_NAME, centralShare, loddarStats, settingsEffect, 
 import { Behaviour, type BenchSlot, type FieldPosition } from "../core/model";
 import { type SearchProfile, searchProfiles } from "../core/scouting";
 import { renderTransfers } from "./transfers-view";
-import { type FinanceSnapshot, type PastWeek, parseFinance, pastWeeks } from "../core/finance";
+import { type FinanceSnapshot, type PastWeek } from "../core/finance";
 import { renderFinance } from "./finance-view";
 import { initTrainerPage, renderTrainerPage } from "./trainer";
 import { renderProgress } from "./progress-view";
@@ -266,36 +267,26 @@ function toast(text: string) {
 
 // --- Daten laden ---------------------------------------------------------------
 
-async function setHrf(file: File) {
-  const text = await file.text();
-  const hrf = parseHrf(text);
-  state.finance = parseFinance(text);
-  if (state.finance) state.financeWeeks = pastWeeks([state.finance]);
-  if (!hrf.players.length) throw new Error(`In ${file.name} wurden keine Spieler gefunden. Ist es eine HRF-Datei aus HO?`);
-  recordHrf(text);
-  state.hrf = hrf;
-  state.hrfName = file.name;
-  state.hrfTime = file.lastModified;
-}
+/** Nächstes Pflichtspiel (Liga, Pokal, Quali) laut HO-Daten */
+const nextMatch = (ho: HoData | null) => (ho ? upcomingMatches(ho).filter((m) => [1, 2, 3].includes(m.type)) : [])[0] ?? null;
+const matchKeyOf = (hrf: Hrf | null, match: HoMatch | null): MatchKey | null => (hrf ? { teamId: hrf.team.teamId, matchId: match?.id ?? 0 } : null);
 
-/** Abgeschlossene Wochen aus allen HRF-Dateien (jede enthält die Vorwoche) */
-async function setFinanceWeeks(files: File[]) {
-  const snaps: FinanceSnapshot[] = [];
-  for (const f of files) {
-    try {
-      const s = parseFinance(await f.text());
-      if (s) snaps.push(s);
-    } catch {
-      /* kaputte Datei überspringen */
-    }
-  }
-  if (state.finance) snaps.push(state.finance);
-  state.financeWeeks = pastWeeks(snaps);
-}
-
-async function setHoData(file: File) {
-  state.ho = parseHoData(await file.text());
-  await cutoutAvatars(state.ho.avatars);
+/**
+ * Fertig eingelesenen Datenstand übernehmen. Mit keepEdits (Neuladen desselben Ordners) bleibt die eigene
+ * Aufstellung samt Kapitän, Standards und Bank erhalten, solange Team und nächstes Spiel gleich sind.
+ */
+async function applyDataset(d: Dataset, keepEdits: boolean) {
+  if (d.ho) await cutoutAvatars(d.ho.avatars);
+  const prev = matchKeyOf(state.hrf, state.match);
+  const keep = keepEdits && keepEditsOnReload(prev, matchKeyOf(d.hrf, nextMatch(d.ho))!);
+  state.hrf = d.hrf;
+  state.hrfName = d.name;
+  state.hrfTime = d.time;
+  state.finance = d.finance;
+  state.financeWeeks = d.financeWeeks;
+  state.ho = d.ho;
+  recordHrf(d.text);
+  afterLoad(!keep);
 }
 
 async function loadFiles(files: File[]) {
@@ -304,30 +295,30 @@ async function loadFiles(files: File[]) {
     const hrfs = files.filter((f) => f.name.toLowerCase().endsWith(".hrf")).sort((a, b) => b.lastModified - a.lastModified);
     const isHistory = (f: File) => /verlauf/i.test(f.name);
     for (const f of files) if (f.name.toLowerCase().endsWith(".json") && isHistory(f)) await importHistory(f);
-    const json = files.find((f) => f.name.toLowerCase().endsWith(".json") && !isHistory(f));
-    if (hrfs[0]) await setHrf(hrfs[0]);
-    if (hrfs.length > 1) await setFinanceWeeks(hrfs);
-    if (json) await setHoData(json);
+    const json = files.find((f) => f.name.toLowerCase().endsWith(".json") && !isHistory(f)) ?? null;
+    if (hrfs[0]) return await applyDataset(await readDataset(hrfs[0], hrfs.length > 1 ? hrfs : [], json), false);
+    if (json) {
+      const ho = parseHoData(await json.text());
+      await cutoutAvatars(ho.avatars);
+      state.ho = ho;
+    }
     afterLoad(true);
   } catch (e) {
     $("#error").textContent = (e as Error).message;
   }
 }
 
-async function loadFromFolder(h: DirHandle) {
+/** Datenordner laden. keepEdits: Neuladen desselben Ordners (Aktualisieren, neue Daten vom Server). */
+async function loadFromFolder(h: DirHandle, keepEdits = false) {
   const hrf = await newestFile(h);
   if (!hrf) {
     $("#folderStatus").textContent = `Im Ordner „${h.name}“ liegt keine .hrf-Datei aus HO.`;
     $("#emptyStatus").textContent = $("#folderStatus").textContent;
     return;
   }
-  await setHrf(hrf);
-  await setFinanceWeeks(await allExports(h));
   const data = await fileByName(h, DATA_FILE);
-  state.ho = data ? parseHoData(await data.text()) : null;
-  if (state.ho) await cutoutAvatars(state.ho.avatars);
+  await applyDataset(await readDataset(hrf, await allExports(h), data), keepEdits);
   $("#folderStatus").textContent = `Verbunden mit „${h.name}“. Geladen: ${hrf.name}${data ? ` und ${DATA_FILE}` : ""}.`;
-  afterLoad(true);
   void syncHistoryFolder(h);
 }
 
@@ -344,7 +335,7 @@ async function refresh() {
       return;
     }
     const before = `${state.hrfName}|${state.hrfTime}|${state.ho?.generated.getTime()}`;
-    await loadFromFolder(state.folder);
+    await loadFromFolder(state.folder, true);
     const after = `${state.hrfName}|${state.hrfTime}|${state.ho?.generated.getTime()}`;
     toast(before === after ? "Keine neueren Daten gefunden." : "Daten aktualisiert.");
   } catch (e) {
@@ -361,13 +352,16 @@ function afterLoad(resetMatch: boolean) {
   // Form- und Fähigkeits-Unterstufen wie in HO, damit HatStats und Bewertungen mit HO übereinstimmen
   applyHoSubskills(hrf.players, state.ho, hrf.team.hrfDate);
   applyStyleRange(hrf);
-  if (resetMatch) {
+  if (!resetMatch) {
+    // gleiches Spiel: eigene Aufstellung behalten, nur Spieler entfernen, die nicht mehr im Kader sind
+    state.match = nextMatch(state.ho) ?? state.match;
+    state.manual = retainPositions(state.manual, new Set(hrf.players.map((p) => p.id)));
+  } else {
     state.manualEdited = false;
     state.trainingMode = false;
     state.unplayed = false;
     state.choices = {};
-    const up = state.ho ? upcomingMatches(state.ho).filter((m) => [1, 2, 3].includes(m.type)) : [];
-    state.match = up[0] ?? null;
+    state.match = nextMatch(state.ho);
     const m = state.match;
     const teamId = hrf.team.teamId;
     if (m) {
@@ -3975,7 +3969,7 @@ async function reloadFromServer() {
     return;
   }
   const before = `${state.hrfName}|${state.hrfTime}|${state.ho?.generated.getTime()}`;
-  serverLoad = loadFromFolder(state.folder).catch((e) => {
+  serverLoad = loadFromFolder(state.folder, true).catch((e) => {
     $("#error").textContent = (e as Error).message;
   });
   await serverLoad;
@@ -3998,8 +3992,17 @@ async function initServer(): Promise<boolean> {
     if (b) b.hidden = true;
   }
   $("#serverStatus").hidden = false;
-  await loadFromFolder(state.folder);
-  watchServer(() => void reloadFromServer());
+  // zuerst beobachten: Scheitert das erste Laden (Datei kaputt oder halb geschrieben), kommen neue Daten trotzdem von selbst
+  watchServer(() => void reloadFromServer(), (online) => {
+    const el = $("#serverStatus");
+    el.classList.toggle("offline", !online);
+    el.textContent = online ? "TopHatt.bat läuft: Neue Daten aus HO erscheinen hier automatisch." : "Keine Verbindung zu TopHatt.bat. Läuft das Fenster noch? Ohne Server kommen keine neuen Daten.";
+  });
+  try {
+    await loadFromFolder(state.folder);
+  } catch (e) {
+    $("#error").textContent = (e as Error).message;
+  }
   return true;
 }
 
