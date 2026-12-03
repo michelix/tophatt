@@ -299,9 +299,8 @@ npm test          # Tests mit test/fixtures (anonymisierter Testverein)
 npm run typecheck
 npm run build     # erzeugt dist/tophatt.html (nicht im Repository, fertig gebaut im Release)
 
-# TopHatt-Sync bauen (JDK 17+, hsqldb-2.7.4.jar aus HO)
-javac --release 17 -cp hsqldb-2.7.4.jar -d sync/build sync/src/TopHattSync.java
-jar cfe sync/TopHattSync.jar TopHattSync -C sync/build .
+# TopHatt-Sync bauen (JDK 17+; bei Releases passiert das automatisch)
+npm run build:sync
 ```
 
 Zum Ausprobieren ohne eigene HO-Daten `tophatt.html` aus dem Release (oder nach dem Build `dist/tophatt.html`) öffnen und `test/fixtures/team.hrf` zusammen mit

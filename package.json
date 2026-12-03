@@ -7,6 +7,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
+    "build:sync": "javac --release 17 -d sync/build sync/src/TopHattSync.java && jar --create --file sync/TopHattSync.jar --main-class TopHattSync -C sync/build .",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "cli": "node build.mjs --cli && node dist/cli.mjs"

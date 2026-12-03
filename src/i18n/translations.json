@@ -6,11 +6,11 @@
   "pl"
  ],
  "strings": {
-  " {0} ({1}) käme dort auf {2} des schwächsten Stammspielers und könnte aushelfen.": [
-   " {0} ({1}) would reach {2} of the weakest starter there and could help out.",
-   " {0} ({1}) llegaría allí al {2} del titular más débil y podría ayudar.",
-   " {0} ({1}) arriverebbe lì al {2} del titolare più debole e potrebbe dare una mano.",
-   " {0} ({1}) osiągnąłby tam {2} najsłabszego podstawowego i mógłby pomóc."
+  "{0} ({1}) käme dort auf {2} des schwächsten Stammspielers und könnte aushelfen.": [
+   "{0} ({1}) would reach {2} of the weakest starter there and could help out.",
+   "{0} ({1}) llegaría allí al {2} del titular más débil y podría ayudar.",
+   "{0} ({1}) arriverebbe lì al {2} del titolare più debole e potrebbe dare una mano.",
+   "{0} ({1}) osiągnąłby tam {2} najsłabszego podstawowego i mógłby pomóc."
   ],
   "– wählen –": [
    "– choose –",
@@ -10769,6 +10769,114 @@
    "No se pudieron guardar los ajustes en el navegador (almacenamiento lleno o bloqueado). Solo valen hasta cerrar la página.",
    "Impossibile salvare le impostazioni nel browser (memoria piena o bloccata). Valgono solo fino alla chiusura della pagina.",
    "Nie udało się zapisać ustawień w przeglądarce (pamięć pełna lub zablokowana). Obowiązują tylko do zamknięcia strony."
+  ],
+  "behalten (Stufe {0}, {1}/Woche)": [
+   "keep (level {0}, {1}/week)",
+   "mantener (nivel {0}, {1}/semana)",
+   "mantieni (livello {0}, {1}/settimana)",
+   "zostaw (poziom {0}, {1}/tydzień)"
+  ],
+  "Verbunden mit „{0}“. Geladen: {1} und {2}.": [
+   "Connected to “{0}”. Loaded: {1} and {2}.",
+   "Conectado con «{0}». Cargado: {1} y {2}.",
+   "Collegato a «{0}». Caricato: {1} e {2}.",
+   "Połączono z „{0}”. Wczytano: {1} i {2}."
+  ],
+  "Trainingsplatz diese Woche: {0} ({1})": [
+   "Training place this week: {0} ({1})",
+   "Plaza de entrenamiento esta semana: {0} ({1})",
+   "Posto di allenamento questa settimana: {0} ({1})",
+   "Miejsce treningowe w tym tygodniu: {0} ({1})"
+  ],
+  "Ihre Formation meist": [
+   "Their usual formation",
+   "Su formación habitual",
+   "Il loro modulo abituale",
+   "Ich zwykła formacja"
+  ],
+  "Ihre Taktik meist": [
+   "Their usual tactic",
+   "Su táctica habitual",
+   "La loro tattica abituale",
+   "Ich zwykła taktyka"
+  ],
+  "Ihre HatStats Ø": [
+   "Their HatStats avg",
+   "Sus HatStats media",
+   "I loro HatStats media",
+   "Ich HatStats śr."
+  ],
+  "Nächste Woche zuerst einplanen.": [
+   "Plan him in first next week.",
+   "Planifícalo primero la próxima semana.",
+   "Pianificalo per primo la prossima settimana.",
+   "W przyszłym tygodniu zaplanuj go jako pierwszego."
+  ],
+  "{0} Spieler für {1} Platz, Soll {2}.": [
+   "{0} players for {1} place, target {2}.",
+   "{0} jugadores para {1} puesto, objetivo {2}.",
+   "{0} giocatori per {1} posto, obiettivo {2}.",
+   "{0} zawodników na {1} miejsce, cel {2}."
+  ],
+  "{0} Spieler für {1} Plätze, Soll {2}.": [
+   "{0} players for {1} places, target {2}.",
+   "{0} jugadores para {1} puestos, objetivo {2}.",
+   "{0} giocatori per {1} posti, obiettivo {2}.",
+   "{0} zawodników na {1} miejsca, cel {2}."
+  ],
+  "Kein brauchbarer Ersatz.": [
+   "No usable backup.",
+   "Ningún suplente útil.",
+   "Nessun sostituto utilizzabile.",
+   "Brak przydatnego zastępcy."
+  ],
+  "{0} Ersatz fehlt.": [
+   "Backups missing: {0}.",
+   "Suplentes que faltan: {0}.",
+   "Sostituti mancanti: {0}.",
+   "Brakujący zastępcy: {0}."
+  ],
+  "{0} zu viel.": [
+   "Surplus: {0}.",
+   "Sobran: {0}.",
+   "In eccesso: {0}.",
+   "Nadmiar: {0}."
+  ],
+  "Taktik-Assistent": [
+   "Tactical assistant",
+   "Asistente táctico",
+   "Assistente tattico",
+   "Asystent taktyczny"
+  ],
+  "Neu im Kader: {0}": [
+   "New in squad: {0}",
+   "Nuevo en la plantilla: {0}",
+   "Nuovo in rosa: {0}",
+   "Nowy w kadrze: {0}"
+  ],
+  "{0} Spieler für {1} Platz, Soll {2}. {3} Ersatz fehlt.": [
+   "{0} players for {1} place, target {2}. Backups missing: {3}.",
+   "{0} jugadores para {1} puesto, objetivo {2}. Suplentes que faltan: {3}.",
+   "{0} giocatori per {1} posto, obiettivo {2}. Sostituti mancanti: {3}.",
+   "{0} zawodników na {1} miejsce, cel {2}. Brakujący zastępcy: {3}."
+  ],
+  "{0} Spieler für {1} Platz, Soll {2}. {3} zu viel.": [
+   "{0} players for {1} place, target {2}. Surplus: {3}.",
+   "{0} jugadores para {1} puesto, objetivo {2}. Sobran: {3}.",
+   "{0} giocatori per {1} posto, obiettivo {2}. In eccesso: {3}.",
+   "{0} zawodników na {1} miejsce, cel {2}. Nadmiar: {3}."
+  ],
+  "{0} Spieler für {1} Plätze, Soll {2}. {3} Ersatz fehlt.": [
+   "{0} players for {1} places, target {2}. Backups missing: {3}.",
+   "{0} jugadores para {1} puestos, objetivo {2}. Suplentes que faltan: {3}.",
+   "{0} giocatori per {1} posti, obiettivo {2}. Sostituti mancanti: {3}.",
+   "{0} zawodników na {1} miejsca, cel {2}. Brakujący zastępcy: {3}."
+  ],
+  "{0} Spieler für {1} Plätze, Soll {2}. {3} zu viel.": [
+   "{0} players for {1} places, target {2}. Surplus: {3}.",
+   "{0} jugadores para {1} puestos, objetivo {2}. Sobran: {3}.",
+   "{0} giocatori per {1} posti, obiettivo {2}. In eccesso: {3}.",
+   "{0} zawodników na {1} miejsca, cel {2}. Nadmiar: {3}."
   ]
  }
 }
