@@ -71,6 +71,9 @@ describe("translations.json", () => {
     const bad = Object.entries(strings).filter(([, v]) => v.length !== 4 || v.some((x) => !x.trim()));
     expect(bad.map(([k]) => k)).toEqual([]);
   });
+  it("hat keine Schlüssel mit Leerraum am Rand (die würden nie gefunden)", () => {
+    expect(Object.keys(strings).filter((k) => k !== k.trim())).toEqual([]);
+  });
   it("verwendet keine Platzhalter, die das Deutsche nicht hat", () => {
     // Weglassen ist erlaubt (deutsche Pluralendung "Woche{1}" braucht nicht jede Sprache).
     const nums = (s: string) => new Set(s.match(/\{\d+/g) ?? []);

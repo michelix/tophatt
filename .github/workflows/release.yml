@@ -19,9 +19,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Das Jar im Paket wird aus dem Quelltext dieses Tags gebaut, nicht aus dem eingecheckten Stand.
+      - run: npm run build:sync
       - name: Paket schnüren
         run: |
           name="TopHatt-${{ github.event.release.tag_name }}"
