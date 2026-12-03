@@ -24,6 +24,7 @@ import {
 import { TRAININGS } from "../core/training";
 import { loc } from "../core/locale";
 import { esc } from "./html";
+import { readText, writeText } from "./storage";
 
 const STORE = "tophatt.trainerPlan";
 const euro = (v: number) => `${Math.round(v).toLocaleString(loc())} €`;
@@ -43,14 +44,14 @@ let root: HTMLElement | null = null;
 
 function load(): Partial<Saved> {
   try {
-    return JSON.parse(localStorage.getItem(STORE) ?? "{}") as Partial<Saved>;
+    return JSON.parse(readText(STORE) ?? "{}") as Partial<Saved>;
   } catch {
     return {};
   }
 }
 function store() {
   try {
-    if (saved) localStorage.setItem(STORE, JSON.stringify(saved));
+    if (saved) writeText(STORE, JSON.stringify(saved));
   } catch {
     /* privat: ohne Speichern weiter */
   }

@@ -6,7 +6,7 @@
 // bleibt erhalten, auch wenn alte HRF-Dateien gelöscht werden.
 
 import { trainedSkill } from "./development";
-import { parseHrf, parseSections } from "./hrf";
+import { hrfNumber, parseHrf, parseSections } from "./hrf";
 import { loc } from "./locale";
 
 export const HISTORY_FORMAT = 1;
@@ -134,12 +134,7 @@ export function snapshotFromHrf(text: string): WeekSnapshot | null {
   if (!hrf.players.length || isNaN(date.getTime())) return null;
   const sections = parseSections(text);
   const get = (name: string) => sections.find((s) => s.name === name)?.props ?? new Map<string, string>();
-  const num = (p: Map<string, string>, k: string, d = 0) => {
-    const v = p.get(k);
-    if (v === undefined || v === "" || v === "null") return d;
-    const n = Number(v.replace(",", "."));
-    return Number.isFinite(n) ? n : d;
-  };
+  const num = hrfNumber;
   const xtra = get("xtra");
   const rate = num(xtra, "currencyrate", 1) || 1;
   const club = get("club");
@@ -344,7 +339,6 @@ const TRAINER_TYPE_DE: Record<number, string> = { 0: "defensiv", 1: "offensiv", 
 const SPIRIT_DE = ["am Boden", "katastrophal", "schlecht", "ruhig", "ruhig", "zufrieden", "gut", "sehr gut", "himmelhoch", "euphorisch", "paradiesisch"];
 
 export const euro = (v: number) => `${Math.round(v).toLocaleString(loc())} €`;
-const signed = (v: number, f: (x: number) => string) => `${v > 0 ? "+" : v < 0 ? "−" : "±"}${f(Math.abs(v))}`;
 
 export interface SkillUp {
   id: number;

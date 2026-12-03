@@ -16,6 +16,7 @@ import { ROLE_DE, BEHAVIOUR_DE, BENCH_DE } from "./labels";
 import { leagueChoice, tierOf } from "./trainingweek-view";
 import { leaveTrainingMode, applyUnplayed, formationPanelCollapsed, applyTrainingFormation, fillAgainstOpponent, formationPositions, trainBestActive, renderFormationPick, setBench, benchToField, flowClass, clearFlow, flowCands, drawFlow, poolHtml, renderLineup, placePlayer, removeRole, editorChanged, setBenchEmpty } from "./lineup-editor";
 import { renderWeakness } from "./analysis-view";
+import { readText, writeText } from "./storage";
 
 // --- Spielerkarte neben dem Feld --------------------------------------------------------
 // Maus darüber: Vorschau mit Linien · Klick: festgehalten mit Aktionen · Ziehen: nur Linien · Handy: Blatt von unten
@@ -197,7 +198,7 @@ export function inspectClick(el: HTMLElement) {
 export function setEditMode(on: boolean) {
   state.editMode = on;
   try {
-    localStorage.setItem("tophatt.editMode", on ? "1" : "");
+    writeText("tophatt.editMode", on ? "1" : "");
   } catch {
     /* ohne Speicher geht es auch */
   }
@@ -294,7 +295,7 @@ export function menuClick(el: HTMLElement) {
 export function initEditor() {
   initInspectHover();
   try {
-    state.editMode = localStorage.getItem("tophatt.editMode") === "1";
+    state.editMode = readText("tophatt.editMode") === "1";
   } catch {
     /* ohne Speicher: Ansehen */
   }
@@ -544,7 +545,7 @@ export function initEditor() {
     if (el.closest("#trainingOff")) $<HTMLButtonElement>("#autoFill").click();
     if (el.closest("#fpToggle")) {
       try {
-        localStorage.setItem("tophatt.fpCollapsed", formationPanelCollapsed() ? "0" : "1");
+        writeText("tophatt.fpCollapsed", formationPanelCollapsed() ? "0" : "1");
       } catch {
         /* ohne Speicher bleibt es offen */
       }
@@ -565,7 +566,7 @@ export function initEditor() {
     const key = el.id as "hideTrained" | "hidePlayed";
     state[key] = el.checked;
     try {
-      localStorage.setItem(`tophatt.${key}`, el.checked ? "1" : "");
+      writeText(`tophatt.${key}`, el.checked ? "1" : "");
     } catch {
       /* ohne Speicher geht es auch */
     }
@@ -573,8 +574,8 @@ export function initEditor() {
     drawFlow();
   });
   try {
-    state.hideTrained = localStorage.getItem("tophatt.hideTrained") === "1";
-    state.hidePlayed = localStorage.getItem("tophatt.hidePlayed") === "1";
+    state.hideTrained = readText("tophatt.hideTrained") === "1";
+    state.hidePlayed = readText("tophatt.hidePlayed") === "1";
   } catch {
     /* ohne Speicher geht es auch */
   }

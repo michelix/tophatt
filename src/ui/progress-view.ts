@@ -6,6 +6,7 @@ import { type PlayerProgress, type ProgressSkill, SEASON_WEEKS, type SeasonProgr
 import { TRAININGS } from "../core/training";
 import { loc } from "../core/locale";
 import { esc } from "./html";
+import { readText, writeText } from "./storage";
 
 const SKILL_DE: Record<ProgressSkill, string> = { ...DEV_SKILL_DE, stamina: "Kondition" };
 const day = (d: Date) => d.toLocaleDateString(loc(), { day: "2-digit", month: "2-digit" });
@@ -16,7 +17,7 @@ type Mode = "trained" | "all";
 const MODE_KEY = "tophatt.progressMode";
 let mode: Mode = "trained";
 try {
-  if (localStorage.getItem(MODE_KEY) === "all") mode = "all";
+  if (readText(MODE_KEY) === "all") mode = "all";
 } catch {
   /* ohne Speicher */
 }
@@ -79,7 +80,7 @@ export function renderProgress(el: HTMLElement, data: SeasonProgress | null, why
     b.addEventListener("click", () => {
       mode = b.dataset.pgmode === "all" ? "all" : "trained";
       try {
-        localStorage.setItem(MODE_KEY, mode);
+        writeText(MODE_KEY, mode);
       } catch {
         /* ohne Speicher */
       }

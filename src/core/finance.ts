@@ -4,7 +4,7 @@
 // ob geplante Ausgaben (Trainer, Assistenten, Spezialisten) den Verein in die Schulden treiben.
 // Geld steht in der HRF in der Hattrick-Basiseinheit; [xtra] CurrencyRate rechnet in Euro um (EUR: 10).
 
-import { parseSections } from "./hrf";
+import { hrfNumber, parseSections } from "./hrf";
 import { loc } from "./locale";
 
 /** Hattrick-Regeln (Wirtschaft): Grenzen stehen dort in US$. */
@@ -61,11 +61,7 @@ export interface FinanceSnapshot {
   fanclub: number;
 }
 
-const num = (p: Map<string, string> | undefined, key: string): number => {
-  const v = p?.get(key.toLowerCase());
-  const n = v === undefined || v === "" ? 0 : Number(v.replace(",", "."));
-  return Number.isFinite(n) ? n : 0;
-};
+const num = (p: Map<string, string> | undefined, key: string): number => (p ? hrfNumber(p, key.toLowerCase()) : 0);
 
 function balance(e: Map<string, string> | undefined, prefix: "" | "last", rate: number): WeekBalance {
   const g = (k: string) => num(e, prefix + k) / rate;

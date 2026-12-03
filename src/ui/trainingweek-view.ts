@@ -10,19 +10,19 @@ import { type HoMatch, upcomingMatches } from "../core/hodata";
 import { opponentProfile } from "../core/opponent";
 import { completeLineup, formationCode } from "../core/editor";
 import { starHtml, starMap } from "./stars";
-import { loc } from "../core/locale";
 import { esc, statusChip } from "./html";
-import { $, state, bruisedOk, playersById, teamState, toast, app } from "./app-state";
+import { $, fmtDate, fmtDateTime, state, bruisedOk, playersById, teamState, toast, app } from "./app-state";
 import { SECTOR_TRAIN_DE } from "./labels";
 import { editorChanged, formationPositions, leaveTrainingMode, renderLineup, tokenFace } from "./lineup-editor";
 import { refreshSquadPlan } from "./analysis-view";
+import { readText, writeText } from "./storage";
 
 // --- Trainingswoche (A-/B-Kader, Liga + zweites Spiel) -------------------------------------------------
 
 export const SQUAD_KEY = "tophatt.kader";
 export function loadOwnSquads(): Record<number, SquadTier> {
   try {
-    const raw = localStorage.getItem(SQUAD_KEY);
+    const raw = readText(SQUAD_KEY);
     const o = raw ? JSON.parse(raw) : {};
     return o && typeof o === "object" ? o : {};
   } catch {
@@ -33,7 +33,7 @@ export const NO_TRAIN_KEY = "tophatt.noTrain";
 /** Liste „Nicht trainieren“ (Spieler-IDs), im Browser gespeichert */
 export function loadNoTrain(): Set<number> {
   try {
-    const a = JSON.parse(localStorage.getItem(NO_TRAIN_KEY) ?? "[]");
+    const a = JSON.parse(readText(NO_TRAIN_KEY) ?? "[]");
     return new Set(Array.isArray(a) ? a.filter((x) => typeof x === "number") : []);
   } catch {
     return new Set();
@@ -41,7 +41,7 @@ export function loadNoTrain(): Set<number> {
 }
 export function saveNoTrain() {
   try {
-    localStorage.setItem(NO_TRAIN_KEY, JSON.stringify([...state.noTrain]));
+    writeText(NO_TRAIN_KEY, JSON.stringify([...state.noTrain]));
   } catch {
     /* ohne Speicher gilt die Liste nur bis zum Neuladen */
   }
@@ -49,7 +49,7 @@ export function saveNoTrain() {
 
 export function saveOwnSquads() {
   try {
-    localStorage.setItem(SQUAD_KEY, JSON.stringify(state.squadOwn));
+    writeText(SQUAD_KEY, JSON.stringify(state.squadOwn));
   } catch {
     /* ohne Speicher gilt die Zuordnung nur bis zum Neuladen */
   }
@@ -156,8 +156,6 @@ export function secondLineup(): { kind: "pokal" | "freundschaft"; lineup: Lineup
   return state.friendly ? { kind: "freundschaft", lineup: state.friendly.lineup } : null;
 }
 
-export const dayTime = (d: Date) => d.toLocaleString(loc(), { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
-export const dayOnly = (d: Date) => d.toLocaleDateString(loc(), { weekday: "short", day: "2-digit", month: "2-digit" });
 
 export function renderTrainingWeek() {
   tierCache = null;
@@ -182,7 +180,7 @@ export function renderTrainingWeek() {
   const halfCount = rows.filter((r) => r.factor > 0 && r.factor < 1).length;
   const maxFull = 2 * maxTrainingSlots(t).full;
   const list = (xs: string[]) => xs.map((x) => SECTOR_TRAIN_DE[x] ?? x).join(", ");
-  $("#friendlySub").textContent = `Trainingswoche ${dayOnly(w.start)} bis ${dayOnly(w.end)}`;
+  $("#friendlySub").textContent = `Trainingswoche ${fmtDate(w.start)} bis ${fmtDate(w.end)}`;
 
   // Kopf mit Zeitleiste
   const now = Date.now();
@@ -196,7 +194,7 @@ export function renderTrainingWeek() {
   const timeline = steps
     .map((s, i) => {
       const cls = s.d.getTime() <= now || (i === 1 && playedLeague) ? "done" : steps.slice(0, i).every((p) => p.d.getTime() <= now) ? "now" : "";
-      return `<div class="tw-tl ${cls}"><span class="dot"></span><div class="d">${s.t === "Freundschaftsspiel" ? "frei wählbar" : dayTime(s.d)}</div><div class="t">${esc(s.t)}</div><div class="x">${esc(s.x)}</div></div>`;
+      return `<div class="tw-tl ${cls}"><span class="dot"></span><div class="d">${s.t === "Freundschaftsspiel" ? "frei wählbar" : fmtDateTime(s.d)}</div><div class="t">${esc(s.t)}</div><div class="x">${esc(s.x)}</div></div>`;
     })
     .join("");
   // schon gespielt (laut HRF) gegenüber nur geplant (eigene Aufstellungen)
@@ -238,7 +236,7 @@ export function renderTrainingWeek() {
       })
       .join("");
     const differs = lc && cur !== lc.pick.formation;
-    leagueCard = `<div class="card tw-card"><header><h3>1. Ligaspiel · ${dayTime(league.date)}</h3><span class="tw-goal">Ziel: Sieg, dann Training</span></header>
+    leagueCard = `<div class="card tw-card"><header><h3>1. Ligaspiel · ${fmtDateTime(league.date)}</h3><span class="tw-goal">Ziel: Sieg, dann Training</span></header>
       ${lc ? `<div class="tw-forms">${cards}</div><p class="sub">${esc(lc.reason)}</p>` : `<p class="sub">Formationen werden gerechnet …</p>`}
       <div class="tw-sub">Deine Aufstellung (Aufstellungsseite) · ${formationLabel(cur)}</div>
       <div class="tw-lineup">${lineupChips}</div>
@@ -264,7 +262,7 @@ export function renderTrainingWeek() {
   if (cup) {
     const C = state.cup;
     const opp = cup.homeId === hrf.team.teamId ? cup.awayName : cup.homeName;
-    const head = `<header><h3>2. Spiel: Pokal · ${dayTime(cup.date)}</h3><span class="tw-goal b">Sieg + möglichst viel Training</span></header>`;
+    const head = `<header><h3>2. Spiel: Pokal · ${fmtDateTime(cup.date)}</h3><span class="tw-goal b">Sieg + möglichst viel Training</span></header>`;
     if (!C) secondCard = `<div class="card tw-card">${head}<p class="sub">Pokalvarianten gegen ${esc(opp)} werden gerechnet …</p></div>`;
     else {
       const v = C.plan.variants.find((x) => x.key === state.cupPick) ?? C.plan.variants[0];
@@ -366,8 +364,8 @@ export function renderTrainingWeek() {
     const missed = hrf.players
       .filter((p) => f(p) === 0 && trainingPriority(p, t) >= 3 && !state.noTrain.has(p.id) && (t.skill === "keeper" || !isKeeper(p)))
       .sort((a, b) => trainingPriority(b, t) - trainingPriority(a, t));
-    closedCard = `<div class="card tw-card tw-closed"><header><h3>Woche bis ${dayOnly(cw.window.end)} abgeschlossen</h3><span class="tw-goal">Update ${dayTime(cw.window.end)}</span></header>
-      <p class="sub">Die Spiele dieser Trainingswoche sind gespielt. Das Training wird im Update am ${dayTime(cw.window.end)} verrechnet, ändern lässt sich daran nichts mehr. Alles darunter plant schon die nächste Woche (${dayOnly(w.start)} bis ${dayOnly(w.end)}).</p>
+    closedCard = `<div class="card tw-card tw-closed"><header><h3>Woche bis ${fmtDate(cw.window.end)} abgeschlossen</h3><span class="tw-goal">Update ${fmtDateTime(cw.window.end)}</span></header>
+      <p class="sub">Die Spiele dieser Trainingswoche sind gespielt. Das Training wird im Update am ${fmtDateTime(cw.window.end)} verrechnet, ändern lässt sich daran nichts mehr. Alles darunter plant schon die nächste Woche (${fmtDate(w.start)} bis ${fmtDate(w.end)}).</p>
       <ul class="tw-closed-list">
         <li>${statusChip("good", `voll trainiert: ${full.length}`, "✓")} ${names(full) || "–"}</li>
         ${half.length ? `<li>${statusChip("warning", `halb: ${half.length}`, "½")} ${names(half, (p) => ` (${Math.round(f(p) * 100)} %)`)}</li>` : ""}

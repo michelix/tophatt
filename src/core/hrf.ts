@@ -31,7 +31,8 @@ export function parseSections(text: string): Section[] {
   return sections;
 }
 
-const num = (p: Map<string, string>, key: string, fallback = 0): number => {
+/** Zahl aus einem HRF-Wert (Dezimalkomma erlaubt); fehlt sie, ist sie leer, "null" oder unlesbar, gilt fallback */
+export const hrfNumber = (p: Map<string, string>, key: string, fallback = 0): number => {
   const v = p.get(key);
   if (v === undefined || v === "" || v === "null") return fallback;
   const n = Number(v.replace(",", "."));
@@ -44,36 +45,36 @@ function parsePlayer(p: Map<string, string>, id: number, currencyRate: number): 
   const player: Player = {
     id,
     name: str(p, "name"),
-    age: num(p, "ald"),
-    ageDays: num(p, "agedays"),
-    keeper: num(p, "mlv"),
-    defending: num(p, "bac"),
-    playmaking: num(p, "spe"),
-    passing: num(p, "fra"),
-    winger: num(p, "ytt"),
-    scoring: num(p, "mal"),
-    setPieces: num(p, "fas"),
-    experience: num(p, "rut"),
-    leadership: num(p, "led"),
-    form: num(p, "for"),
+    age: hrfNumber(p, "ald"),
+    ageDays: hrfNumber(p, "agedays"),
+    keeper: hrfNumber(p, "mlv"),
+    defending: hrfNumber(p, "bac"),
+    playmaking: hrfNumber(p, "spe"),
+    passing: hrfNumber(p, "fra"),
+    winger: hrfNumber(p, "ytt"),
+    scoring: hrfNumber(p, "mal"),
+    setPieces: hrfNumber(p, "fas"),
+    experience: hrfNumber(p, "rut"),
+    leadership: hrfNumber(p, "led"),
+    form: hrfNumber(p, "for"),
     formSub: 0,
-    stamina: num(p, "uth"),
-    loyalty: num(p, "loy"),
+    stamina: hrfNumber(p, "uth"),
+    loyalty: hrfNumber(p, "loy"),
     homegrown: bool(p, "homegr"),
-    specialty: num(p, "speciality"),
+    specialty: hrfNumber(p, "speciality"),
     specialtyLabel: str(p, "specialitylabel"),
-    injury: num(p, "ska", -1),
-    cards: num(p, "warnings"),
-    tsi: num(p, "mkt"),
+    injury: hrfNumber(p, "ska", -1),
+    cards: hrfNumber(p, "warnings"),
+    tsi: hrfNumber(p, "mkt"),
     // HRF speichert Geld in der Hattrick-Basiseinheit; CurrencyRate rechnet in die eigene Währung um (EUR: 10)
-    salary: num(p, "sal") / currencyRate,
+    salary: hrfNumber(p, "sal") / currencyRate,
     transferListed: bool(p, "transferlisted"),
-    lastMatchPosition: num(p, "lastmatch_positioncode"),
-    lastMatchRating: num(p, "lastmatch_rating"),
+    lastMatchPosition: hrfNumber(p, "lastmatch_positioncode"),
+    lastMatchRating: hrfNumber(p, "lastmatch_rating"),
     lastMatchDate: str(p, "lastmatch_date"),
-    lastMatchMinutes: num(p, "lastmatch_playedminutes"),
-    lastMatchId: num(p, "lastmatch_id"),
-    number: num(p, "playernumber"),
+    lastMatchMinutes: hrfNumber(p, "lastmatch_playedminutes"),
+    lastMatchId: hrfNumber(p, "lastmatch_id"),
+    number: hrfNumber(p, "playernumber"),
   };
   // HO schätzt die Form-Unterstufe aus der TSI. Mit aktuellen TSI-Werten liefert die Formel
   // durchweg den Maximalwert, deshalb nehmen wir die neutrale Mitte (0,5). Mit HO-Daten übernimmt
@@ -94,34 +95,34 @@ export function parseHrf(text: string): Hrf {
   const club = get("club");
 
   const formationExperience: Record<string, number> = {};
-  for (const [k, v] of team) {
+  for (const k of team.keys()) {
     const m = /^exper(\d{3})$/.exec(k);
-    if (m) formationExperience[m[1]] = num(team, k);
+    if (m) formationExperience[m[1]] = hrfNumber(team, k);
   }
 
-  const trainerId = num(xtra, "trainerid", num(lineup, "trainer"));
-  const currencyRate = num(xtra, "currencyrate", 1) || 1;
+  const trainerId = hrfNumber(xtra, "trainerid", hrfNumber(lineup, "trainer"));
+  const currencyRate = hrfNumber(xtra, "currencyrate", 1) || 1;
   const info: TeamInfo = {
-    teamId: num(basics, "teamid"),
+    teamId: hrfNumber(basics, "teamid"),
     teamName: str(basics, "teamname"),
-    season: num(basics, "season"),
-    matchRound: num(basics, "matchround"),
+    season: hrfNumber(basics, "season"),
+    matchRound: hrfNumber(basics, "matchround"),
     leagueName: str(league, "serie"),
-    leaguePosition: num(league, "placering"),
-    teamSpirit: num(team, "stamningvalue"),
-    confidence: num(team, "sjalvfortroendevalue"),
-    trainingType: num(team, "trtypevalue"),
+    leaguePosition: hrfNumber(league, "placering"),
+    teamSpirit: hrfNumber(team, "stamningvalue"),
+    confidence: hrfNumber(team, "sjalvfortroendevalue"),
+    trainingType: hrfNumber(team, "trtypevalue"),
     trainingTypeName: str(team, "trtype"),
-    trainingLevel: num(team, "trlevel"),
-    staminaTrainingPart: num(team, "staminatrainingpart"),
-    assistantsLevel: num(club, "hjtranare", -1),
+    trainingLevel: hrfNumber(team, "trlevel"),
+    staminaTrainingPart: hrfNumber(team, "staminatrainingpart"),
+    assistantsLevel: hrfNumber(club, "hjtranare", -1),
     formationExperience,
     trainerId,
-    trainerType: sections.find((x) => x.name === `player${trainerId}`)?.props.has("trainertype") ? num(get(`player${trainerId}`), "trainertype", -1) : -1,
-    tacticalAssistants: num(club, "tacticalassistantlevels"),
-    cash: num(economy, "cash") / currencyRate,
-    expectedCash: economy.has("expectedcash") ? num(economy, "expectedcash") / currencyRate : null,
-    costsBoughtPlayers: num(economy, "costsboughtplayers") / currencyRate,
+    trainerType: sections.find((x) => x.name === `player${trainerId}`)?.props.has("trainertype") ? hrfNumber(get(`player${trainerId}`), "trainertype", -1) : -1,
+    tacticalAssistants: hrfNumber(club, "tacticalassistantlevels"),
+    cash: hrfNumber(economy, "cash") / currencyRate,
+    expectedCash: economy.has("expectedcash") ? hrfNumber(economy, "expectedcash") / currencyRate : null,
+    costsBoughtPlayers: hrfNumber(economy, "costsboughtplayers") / currencyRate,
     currencyRate,
     hrfDate: str(basics, "date"),
   };
@@ -139,8 +140,8 @@ export function parseHrf(text: string): Hrf {
     raw: text,
     team: info,
     players,
-    lineupMatchId: num(lineup, "matchid"),
-    lineupMatchType: num(lineup, "matchtyp"),
+    lineupMatchId: hrfNumber(lineup, "matchid"),
+    lineupMatchType: hrfNumber(lineup, "matchtyp"),
   };
 }
 

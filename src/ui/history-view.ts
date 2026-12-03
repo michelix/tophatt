@@ -24,6 +24,7 @@ import {
 import { type DirHandle, fileByName, isHoExport } from "./folder";
 import { loc } from "../core/locale";
 import { esc } from "./html";
+import { readText, writeText } from "./storage";
 
 export const HISTORY_FILE = "tophatt-verlauf.json";
 const KEY = "tophatt.verlauf";
@@ -40,7 +41,7 @@ let lastFolderSave = "";
 
 function load(): HistoryArchive {
   try {
-    return parseArchive(localStorage.getItem(KEY));
+    return parseArchive(readText(KEY));
   } catch {
     return parseArchive(null);
   }
@@ -50,7 +51,7 @@ function currentPlans(): Record<string, unknown> | undefined {
   const out: Record<string, unknown> = {};
   for (const [name, key] of Object.entries(PLAN_KEYS)) {
     try {
-      const raw = localStorage.getItem(key);
+      const raw = readText(key);
       if (raw) out[name] = JSON.parse(raw);
     } catch {
       /* kaputter Planwert: weglassen */
@@ -61,10 +62,11 @@ function currentPlans(): Record<string, unknown> | undefined {
 
 async function save() {
   const json = serializeArchive(archive);
-  try {
-    localStorage.setItem(KEY, json);
-  } catch {
-    /* Speicher voll oder gesperrt: Datei-Export bleibt */
+  if (!writeText(KEY, json, true)) {
+    // Browser-Speicher voll: im Browser nur die letzten Wochen behalten; die Datei im Datenordner bleibt vollständig
+    const tries = [104, 52, 26].filter((n) => archive.weeks.length > n);
+    const ok = tries.some((n, i) => writeText(KEY, serializeArchive({ ...archive, weeks: archive.weeks.slice(-n) }), i < tries.length - 1));
+    if (!ok && !tries.length) writeText(KEY, json);
   }
   if (canWrite) await writeFolder(json);
 }

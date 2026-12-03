@@ -4,23 +4,10 @@
 
 import { Role } from "../core/model";
 import { type RatingSector } from "../core/rating";
+import { ROLE_SHORT } from "../core/editor";
 
-export const ROLE_DE: Record<number, string> = {
-  [Role.keeper]: "TW",
-  [Role.rightBack]: "RV",
-  [Role.rightCentralDefender]: "IV r",
-  [Role.middleCentralDefender]: "IV m",
-  [Role.leftCentralDefender]: "IV l",
-  [Role.leftBack]: "LV",
-  [Role.rightWinger]: "RF",
-  [Role.rightInnerMidfield]: "ZM r",
-  [Role.centralInnerMidfield]: "ZM m",
-  [Role.leftInnerMidfield]: "ZM l",
-  [Role.leftWinger]: "LF",
-  [Role.rightForward]: "ST r",
-  [Role.centralForward]: "ST m",
-  [Role.leftForward]: "ST l",
-};
+/** Kurzbezeichnung der Positionen (wie im Editor-Kern) */
+export const ROLE_DE = ROLE_SHORT;
 export const BEHAVIOUR_DE = ["", "offensiv", "defensiv", "zur Mitte", "nach außen"];
 export const BENCH_DE: Record<string, string> = {
   keeper: "Torwart",

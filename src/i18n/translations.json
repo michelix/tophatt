@@ -10763,6 +10763,12 @@
    "{0} está incompleto o dañado ({1}). Vuelve a iniciar TopHatt.bat.",
    "{0} è incompleto o danneggiato ({1}). Avvia di nuovo TopHatt.bat.",
    "{0} jest niekompletny lub uszkodzony ({1}). Uruchom ponownie TopHatt.bat."
+  ],
+  "Einstellungen konnten nicht im Browser gespeichert werden (Speicher voll oder gesperrt). Sie gelten nur bis zum Schließen der Seite.": [
+   "Settings could not be saved in the browser (storage full or blocked). They only apply until the page is closed.",
+   "No se pudieron guardar los ajustes en el navegador (almacenamiento lleno o bloqueado). Solo valen hasta cerrar la página.",
+   "Impossibile salvare le impostazioni nel browser (memoria piena o bloccata). Valgono solo fino alla chiusura della pagina.",
+   "Nie udało się zapisać ustawień w przeglądarce (pamięć pełna lub zablokowana). Obowiązują tylko do zamknięcia strony."
   ]
  }
 }

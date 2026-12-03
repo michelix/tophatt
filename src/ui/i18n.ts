@@ -8,6 +8,7 @@
 import DATA from "../i18n/translations.json";
 import { setLocale } from "../core/locale";
 import { createTranslator, fillTemplate } from "./i18n-core";
+import { readText, writeText } from "./storage";
 
 export type Lang = "de" | "en" | "es" | "it" | "pl";
 
@@ -36,11 +37,7 @@ export function detectLang(stored: string | null, browser: readonly string[]): L
 }
 
 function readStored(): string | null {
-  try {
-    return localStorage.getItem(KEY);
-  } catch {
-    return null;
-  }
+  return readText(KEY);
 }
 
 let lang: Lang = detectLang(readStored(), typeof navigator === "undefined" ? [] : navigator.languages ?? [navigator.language]);
@@ -176,11 +173,7 @@ export function startI18n(root: HTMLElement = document.documentElement) {
 export function setLang(next: Lang, rerender?: () => void) {
   lang = next;
   setLocale(locale());
-  try {
-    localStorage.setItem(KEY, next);
-  } catch {
-    /* ohne Speicher nur für diese Sitzung */
-  }
+  writeText(KEY, next);
   document.documentElement.lang = next;
   retranslate(document.documentElement);
   rerender?.();
