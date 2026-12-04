@@ -10877,6 +10877,54 @@
    "{0} jugadores para {1} puestos, objetivo {2}. Sobran: {3}.",
    "{0} giocatori per {1} posti, obiettivo {2}. In eccesso: {3}.",
    "{0} zawodników na {1} miejsca, cel {2}. Nadmiar: {3}."
+  ],
+  "kein Trainingsplatz": [
+   "no training slot",
+   "sin plaza de entrenamiento",
+   "nessun posto di allenamento",
+   "brak miejsca treningowego"
+  ],
+  "mit Training {0}": [
+   "with training {0}",
+   "con entrenamiento {0}",
+   "con allenamento {0}",
+   "z treningiem {0}"
+  ],
+  "mit vollem Training": [
+   "with full training",
+   "con entrenamiento completo",
+   "con allenamento completo",
+   "z pełnym treningiem"
+  ],
+  "Talent nur mit Training: in den B-Kader nehmen oder ihm einen Stern geben": [
+   "Talent only with training: move him to the B squad or give him a star",
+   "Talento solo con entrenamiento: pásalo al equipo B o dale una estrella",
+   "Talento solo con allenamento: mettilo nella squadra B o dagli una stella",
+   "Talent tylko z treningiem: przenieś go do składu B lub daj mu gwiazdkę"
+  ],
+  "Trainees": [
+   "Trainees",
+   "Aprendices",
+   "Allievi",
+   "Trenowani"
+  ],
+  "keine Sterne vergeben": [
+   "no stars given",
+   "sin estrellas asignadas",
+   "nessuna stella assegnata",
+   "brak przyznanych gwiazdek"
+  ],
+  "Talente bis {0} Jahre werden mit vollem Training im aktuellen Vereinstraining gerechnet (außer „Nicht trainieren“). „kein Trainingsplatz“: Er wird nur mit Training so gut, bekommt aber noch keins; nimm ihn in den B-Kader oder gib ihm einen Stern. Zahl in Klammern bzw. „mit Training“: Stärke in zwei Saisons mit vollem Training.": [
+   "Talents up to {0} years are calculated with full training in the club's current training (except “Do not train”). “no training slot”: he only gets this good with training but isn't getting any yet; move him to the B squad or give him a star. Number in brackets or “with training”: strength in two seasons with full training.",
+   "Los talentos de hasta {0} años se calculan con entrenamiento completo en el entrenamiento actual del club (excepto «No entrenar»). «sin plaza de entrenamiento»: solo llega a ese nivel entrenando, pero aún no entrena; pásalo al equipo B o dale una estrella. Número entre paréntesis o «con entrenamiento»: fuerza dentro de dos temporadas con entrenamiento completo.",
+   "I talenti fino a {0} anni sono calcolati con allenamento completo nell'allenamento attuale del club (tranne «Non allenare»). «nessun posto di allenamento»: diventa così forte solo allenandosi, ma non si allena ancora; mettilo nella squadra B o dagli una stella. Numero tra parentesi o «con allenamento»: forza tra due stagioni con allenamento completo.",
+   "Talenty do {0} lat są liczone z pełnym treningiem w obecnym treningu klubu (oprócz „Nie trenować”). „brak miejsca treningowego”: osiągnie ten poziom tylko z treningiem, ale jeszcze go nie dostaje; przenieś go do składu B lub daj mu gwiazdkę. Liczba w nawiasie lub „z treningiem”: siła za dwa sezony z pełnym treningiem."
+  ],
+  "{0} Jahre, mit Training in zwei Saisons {1} der Stammspieler (ohne {2}); bekommt noch keinen Trainingsplatz.": [
+   "{0} years, with training {1} of the starters in two seasons (without {2}); no training slot yet.",
+   "{0} años, con entrenamiento {1} de los titulares en dos temporadas (sin él {2}); aún sin plaza de entrenamiento.",
+   "{0} anni, con allenamento {1} dei titolari tra due stagioni (senza {2}); ancora nessun posto di allenamento.",
+   "{0} lat, z treningiem za dwa sezony {1} podstawowych (bez {2}); jeszcze bez miejsca treningowego."
   ]
  }
 }

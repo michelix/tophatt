@@ -396,7 +396,7 @@ main .tiles.show{display:grid}
 .seg button.on{background:var(--brand);color:var(--brand-ink);font-weight:600}
 
 /* Kaderplanung */
-.sp-kpis{margin:8px 0 18px}
+.sp-kpis{margin:8px 0 18px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .sp-actions{list-style:none;margin:8px 0 18px;padding:0;display:grid;gap:8px}
 .sp-actions li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-left-width:4px;border-radius:8px;background:var(--surface)}
 .sp-actions li>i{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--muted)}
@@ -416,6 +416,9 @@ main .tiles.show{display:grid}
 .sp-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .sp-list li{display:grid;grid-template-columns:86px minmax(0,1fr) 70px 64px;align-items:center;gap:8px;font-size:13px}
 .sp-list li.surplus .sp-name{color:var(--muted)}
+.sp-noslot{font-size:11px;padding:1px 6px;border-radius:999px;border:1px solid var(--warning);color:var(--warning-ink);white-space:nowrap}
+.sp-actions .sp-who{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:13px}
+.sp-name .pname-link,.sp-table .pname-link{color:inherit;font-weight:inherit}
 .sp-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sp-val{font-variant-numeric:tabular-nums;color:var(--ink-2);font-size:12px;white-space:nowrap}
 .sp-bar{position:relative;display:block;height:8px;border-radius:4px;background:var(--surface-2)}

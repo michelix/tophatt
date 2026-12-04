@@ -29,7 +29,7 @@ import { hoYouthTraining, parseYouth } from "../core/youth";
 import { seasonProgress } from "../core/progress";
 import { initOrdersPage, loadOrders, ordersBlocking, ordersSummary, withOrders } from "./orders-view";
 import { teamPlayers } from "../core/hodata";
-import { tiersFromPlan } from "../core/squadplan";
+import { TALENT_MAX_AGE, tiersFromPlan } from "../core/squadplan";
 import { type PlanFilter, planViewHtml } from "./plan-view";
 import { suggestStars } from "../core/trainees";
 import { cycleStars, isOwnCoach, plannedCoach, resetOwnStars, restoreOwnStars, setSuggestedStars, starHtml, starMap, starsOf, toggleOwnCoach } from "./stars";
@@ -243,6 +243,8 @@ function compute() {
     state.outlooks = new Map(hrf.players.map((p) => [p.id, outlookFor(p, startSkills(p), state.setup!, trainingShare(p.id))]));
     const projections = new Map(hrf.players.map((p) => [p.id, project(startSkills(p), p.age, p.ageDays, state.setup!, trainingShare(p.id), 32)]));
     state.projection = (p) => projections.get(p.id)!;
+    const trained = new Map(hrf.players.filter((p) => p.age <= TALENT_MAX_AGE).map((p) => [p.id, project(startSkills(p), p.age, p.ageDays, state.setup!, 1, 32)]));
+    state.projectionTrained = (p) => trained.get(p.id) ?? projections.get(p.id)!;
     updateAnalysis();
     const m = state.match;
     state.opponent = m && state.ho ? opponentProfile(state.ho.matchRatings, m.homeId === hrf.team.teamId ? m.awayId : m.homeId) : null;
@@ -626,7 +628,15 @@ function renderPlan() {
     const s = slotOf.get(id);
     return s ? ` <span class="tslot${s.full ? "" : " half"}" title="${esc(`Trainingsplatz diese Woche: ${s.full ? "voll" : "halb"} (${s.where})`)}">${s.full ? "▲" : "△"}</span>` : "";
   };
-  $("#planOut").innerHTML = planViewHtml(state.squadPlan, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter, { star: starHtml, slot: slotBadge, week: weekSlotsHtml(slots) });
+  $("#planOut").innerHTML = planViewHtml(state.squadPlan, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter, {
+    star: starHtml,
+    slot: slotBadge,
+    week: weekSlotsHtml(slots),
+    trainees: state.hrf!.players
+      .map((p) => ({ id: p.id, name: p.name, stars: starsOf(p.id) as number }))
+      .filter((x) => x.stars > 0)
+      .sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name)),
+  });
 }
 
 /** Trainingsplätze der laufenden Woche: gespielt laut HRF plus Liga-Aufstellung und zweites Spiel */

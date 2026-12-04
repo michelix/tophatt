@@ -51,7 +51,7 @@ export function refreshSquadPlan() {
   const B = weakBasis();
   if (!hrf || !B) return;
   state.squadPlan = state.projection
-    ? planWholeSquad(hrf.players, B.positions, state.projection, { training: TRAININGS[hrf.team.trainingType], own: state.squadOwn, exclude: state.noTrain, stars: starMap(), futureCoaches: futureCoaches() })
+    ? planWholeSquad(hrf.players, B.positions, state.projection, { training: TRAININGS[hrf.team.trainingType], own: state.squadOwn, exclude: state.noTrain, stars: starMap(), futureCoaches: futureCoaches(), trainedProjection: state.projectionTrained ?? undefined })
     : null;
   state.profiles = searchProfiles(hrf.players, state.weak, state.plans, state.squadPlan);
 }
