@@ -167,3 +167,139 @@ export function analyzeAttendance(ho: HoArenaData | null, now: ArenaSnapshot): A
   });
   return { source: "ho", matches, league, fullCount, quota, estimated, vipHasSales };
 }
+
+const DAY = 86_400_000;
+/** so weit zurück zählt der Fantrend (16 Wochen = 1 Saison) */
+const TREND_DAYS = 112;
+
+/** Relatives Fanclub-Wachstum je Saison aus der Historie (lineare Regression der letzten 112 Tage). */
+export function fanTrend(fans: { date: Date; fanclub: number }[], now: Date): number {
+  const pts = fans.filter((f) => f.date.getTime() <= now.getTime() && now.getTime() - f.date.getTime() <= TREND_DAYS * DAY && f.fanclub > 0);
+  if (pts.length < 2) return 0;
+  const xs = pts.map((p) => p.date.getTime() / DAY);
+  if (Math.max(...xs) - Math.min(...xs) < 28) return 0;
+  const mx = xs.reduce((a, x) => a + x, 0) / xs.length;
+  const my = pts.reduce((a, p) => a + p.fanclub, 0) / pts.length;
+  let num = 0;
+  let den = 0;
+  pts.forEach((p, i) => {
+    num += (xs[i] - mx) * (p.fanclub - my);
+    den += (xs[i] - mx) ** 2;
+  });
+  const latest = pts.reduce((a, p) => (p.date > a.date ? p : a));
+  return den ? ((num / den) * TREND_DAYS) / latest.fanclub : 0;
+}
+
+export interface PlanInput {
+  add: Seats;
+  growthPerSeason: number;
+  /** Amortisationszeitraum, Standard 2 */
+  seasons: number;
+}
+
+export interface PlanResult {
+  seatsBefore: Seats;
+  seatsAfter: Seats;
+  /** Basiseinheit */
+  buildCost: number;
+  /** je Woche */
+  upkeepBefore: number;
+  upkeepAfter: number;
+  /** volles Haus je Heimspiel */
+  maxIncomeBefore: number;
+  maxIncomeAfter: number;
+  /** Länge = seasons */
+  extraPerSeason: number[];
+  gain: number;
+  worthIt: boolean;
+  /** null = nicht binnen 10 Saisons */
+  paybackSeasons: number | null;
+  /** gain / (seasons × 16), für die Kontoprognose */
+  weeklyExtra: number;
+}
+
+const MAX_PAYBACK_SEASONS = 10;
+
+/** erwartete Einnahmen eines Liga-Heimspiels bei Fanclub f und Kapazität cap */
+function expectedIncome(quota: Seats, f: number, cap: Seats): number {
+  return gameIncome(perCat((k) => Math.min(quota[k] * f, cap[k])));
+}
+
+/** Mehrertrag in Saison s (1-basiert) durch den Wechsel before → after */
+function extraInSeason(a: ArenaSnapshot, att: Attendance, before: Seats, after: Seats, g: number, s: number): number {
+  const f = a.fanclub * (1 + g) ** (s - 0.5);
+  const R = ARENA_RULES;
+  return R.leagueHomeGames * (expectedIncome(att.quota, f, after) - expectedIncome(att.quota, f, before)) - R.weeksPerSeason * (weeklyUpkeep(after) - weeklyUpkeep(before));
+}
+
+export function evaluatePlan(a: ArenaSnapshot, att: Attendance, input: PlanInput): PlanResult {
+  const seatsBefore = seatsAfterExpansion(a);
+  const seatsAfter = addSeats(seatsBefore, input.add);
+  const cost = buildCost(input.add);
+  const extra = (s: number) => extraInSeason(a, att, seatsBefore, seatsAfter, input.growthPerSeason, s);
+  const extraPerSeason = Array.from({ length: input.seasons }, (_, i) => extra(i + 1));
+  const gain = extraPerSeason.reduce((x, y) => x + y, 0);
+  let paybackSeasons: number | null = null;
+  if (cost > 0) {
+    let cum = 0;
+    for (let s = 1; s <= MAX_PAYBACK_SEASONS && paybackSeasons === null; s++) {
+      const e = extra(s);
+      if (e > 0 && cum + e >= cost) paybackSeasons = s - 1 + (cost - cum) / e;
+      cum += e;
+    }
+  }
+  return {
+    seatsBefore,
+    seatsAfter,
+    buildCost: cost,
+    upkeepBefore: weeklyUpkeep(seatsBefore),
+    upkeepAfter: weeklyUpkeep(seatsAfter),
+    maxIncomeBefore: gameIncome(seatsBefore),
+    maxIncomeAfter: gameIncome(seatsAfter),
+    extraPerSeason,
+    gain,
+    worthIt: cost > 0 && gain >= cost,
+    paybackSeasons,
+    weeklyExtra: gain / (input.seasons * ARENA_RULES.weeksPerSeason),
+  };
+}
+
+const STEP = 100;
+
+/**
+ * Größter lohnender Ausbau: gierig in 100er-Schritten, jeweils der Schritt mit dem größten Grenzwert
+ * (Mehrertrag über den Zeitraum minus Baukosten des Schritts); zum Schluss das Paket mit Grundkosten prüfen.
+ */
+export function recommend(a: ArenaSnapshot, att: Attendance, growthPerSeason: number, seasons: number): { add: Seats; result: PlanResult } | null {
+  const cats = CATS.filter((k) => k !== "vip" || att.vipHasSales);
+  const base = seatsAfterExpansion(a);
+  const add = zeroSeats();
+  const gainOver = (before: Seats, after: Seats) => {
+    let sum = 0;
+    for (let s = 1; s <= seasons; s++) sum += extraInSeason(a, att, before, after, growthPerSeason, s);
+    return sum;
+  };
+  for (let guard = 0; guard < 2000; guard++) {
+    const cur = addSeats(base, add);
+    let best: Cat | null = null;
+    let bestValue = 0;
+    for (const k of cats) {
+      const next = { ...cur, [k]: cur[k] + STEP };
+      const value = gainOver(cur, next) - STEP * ARENA_RULES.build[k];
+      if (value > bestValue) {
+        best = k;
+        bestValue = value;
+      }
+    }
+    if (!best) break;
+    add[best] += STEP;
+  }
+  if (CATS.every((k) => add[k] === 0)) return null;
+  const result = evaluatePlan(a, att, { add, growthPerSeason, seasons });
+  return result.worthIt ? { add, result } : null;
+}
+
+/** VIP-Plätze nach HOs Schlüssel für ein Stadion dieser Größe */
+export function vipHint(total: number): number {
+  return Math.round(ARENA_RULES.hoShare.vip * total);
+}

@@ -151,3 +151,105 @@ describe("HO-Daten: Stadion", () => {
     expect(parseHoData(JSON.stringify(base)).arena).toBeNull();
   });
 });
+
+import { type Attendance, evaluatePlan, fanTrend, recommend, vipHint } from "../src/core/arena";
+
+const att = (quota: Seats): Attendance => ({
+  source: "ho", matches: [], league: [], fullCount: { terraces: 0, basic: 0, roof: 0, vip: 0 },
+  quota, estimated: { terraces: false, basic: false, roof: false, vip: false }, vipHasSales: false,
+});
+const NONE = S(0, 0, 0, 0);
+
+describe("Fantrend", () => {
+  it("+10 Mitglieder pro 16 Wochen bei 500 Fans → etwa 0,02", () => {
+    const now = new Date("2026-12-01T00:00:00");
+    const fans = [
+      { date: new Date("2026-08-11T00:00:00"), fanclub: 500 },
+      { date: new Date("2026-10-06T00:00:00"), fanclub: 505 },
+      { date: new Date("2026-12-01T00:00:00"), fanclub: 510 },
+    ];
+    expect(fanTrend(fans, now)).toBeCloseTo(10 / 510, 3);
+  });
+
+  it("zu wenige Punkte oder zu kurze Spanne → 0", () => {
+    const now = new Date("2026-12-01T00:00:00");
+    expect(fanTrend([{ date: now, fanclub: 500 }], now)).toBe(0);
+    expect(fanTrend([{ date: new Date("2026-11-20T00:00:00"), fanclub: 500 }, { date: now, fanclub: 520 }], now)).toBe(0);
+  });
+
+  it("ältere Punkte als 112 Tage zählen nicht", () => {
+    const now = new Date("2026-12-01T00:00:00");
+    const fans = [
+      { date: new Date("2025-01-01T00:00:00"), fanclub: 100 },
+      { date: new Date("2026-10-01T00:00:00"), fanclub: 600 },
+      { date: now, fanclub: 600 },
+    ];
+    expect(fanTrend(fans, now)).toBe(0);
+  });
+});
+
+describe("Bauplan bewerten", () => {
+  it("kein Ausbau ergibt keine Kosten und keinen Mehrertrag", () => {
+    const r = evaluatePlan(snap(), att(S(15, 4, 1.5)), { add: NONE, growthPerSeason: 0, seasons: 2 });
+    expect(r.buildCost).toBe(0);
+    expect(r.gain).toBe(0);
+    expect(r.worthIt).toBe(false);
+    expect(r.extraPerSeason).toHaveLength(2);
+  });
+
+  it("Ausbau über die Nachfrage hinaus bringt nichts, kostet aber Unterhalt", () => {
+    // Nachfrage Steh 600 × 10 = 6000 < 8000 Plätze
+    const r = evaluatePlan(snap(), att(S(10, 4, 1.5)), { add: S(1000), growthPerSeason: 0, seasons: 2 });
+    expect(r.extraPerSeason[0]).toBe(-16 * 1000 * 5);
+    expect(r.upkeepAfter - r.upkeepBefore).toBe(5000);
+    expect(r.worthIt).toBe(false);
+  });
+
+  it("Rückbau senkt den Unterhalt, kostet 60 je Platz", () => {
+    const r = evaluatePlan(snap(), att(S(8, 4, 1.5)), { add: S(-1000), growthPerSeason: 0, seasons: 2 });
+    expect(r.buildCost).toBe(100000 + 60000);
+    expect(r.extraPerSeason[0]).toBe(16 * 5000);
+    expect(r.seatsAfter.terraces).toBe(7000);
+  });
+
+  it("volles Haus vorher und nachher, Mehrertrag aus zusätzlichen Plätzen", () => {
+    // Nachfrage Steh 600 × 15 = 9000; +1000 Plätze füllen sich voll
+    const r = evaluatePlan(snap(), att(S(15, 4, 1.5)), { add: S(1000), growthPerSeason: 0, seasons: 2 });
+    expect(r.maxIncomeAfter - r.maxIncomeBefore).toBe(70000);
+    expect(r.extraPerSeason[0]).toBe(7 * 70000 - 16 * 5000);
+    expect(r.gain).toBe(2 * (7 * 70000 - 16 * 5000));
+    expect(r.worthIt).toBe(true);
+    expect(r.paybackSeasons).toBeCloseTo(550000 / (7 * 70000 - 16 * 5000), 5);
+    expect(r.weeklyExtra).toBeCloseTo(r.gain / 32);
+  });
+
+  it("geht vom Stand nach dem laufenden Ausbau aus", () => {
+    const r = evaluatePlan(snap({ expanding: S(500) }), att(S(15, 4, 1.5)), { add: NONE, growthPerSeason: 0, seasons: 2 });
+    expect(r.seatsBefore.terraces).toBe(8500);
+  });
+});
+
+describe("Empfehlung", () => {
+  it("Steh regelmäßig voll, Fans wachsen → Ausbau Steh, amortisiert ≤ 2 Saisons", () => {
+    const rec = recommend(snap(), att(S(15, 4, 1.5)), 0.05, 2)!;
+    expect(rec.add.terraces).toBeGreaterThan(0);
+    expect(rec.add.terraces % 100).toBe(0);
+    expect(rec.add.basic).toBe(0);
+    expect(rec.add.vip).toBe(0);
+    expect(rec.result.worthIt).toBe(true);
+    expect(rec.result.paybackSeasons!).toBeLessThanOrEqual(2);
+  });
+
+  it("schrumpfender Fanclub ohne Engpass → null", () => {
+    expect(recommend(snap(), att(S(12, 4, 1.5)), -0.1, 2)).toBeNull();
+  });
+
+  it("ohne VIP-Verkäufe nie VIP, auch wenn die Quote hoch wäre", () => {
+    const rec = recommend(snap(), att(S(15, 4, 1.5, 5)), 0.05, 2);
+    expect(rec?.add.vip ?? 0).toBe(0);
+  });
+
+  it("VIP-Hinweis nach HOs Schlüssel", () => {
+    expect(vipHint(12000)).toBe(300);
+  });
+});
