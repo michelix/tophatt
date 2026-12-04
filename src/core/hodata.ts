@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright © 2026 michelix
 // Daten aus der HO-Datenbank, die TopHatt-Sync als tophatt-data.json exportiert:
-// Spielplan, Tabelle, Spielerhistorie, Training.
+// Spielplan, Tabelle, Spielerhistorie, Training, Stadion.
 
 import { type MatchRating, parseMatchRatings } from "./opponent";
+import type { Seats } from "./arena";
 import type { Player, SubSkill } from "./model";
 import { parseYouthDb, type YouthDbData } from "./youth";
 
@@ -100,6 +101,26 @@ export interface HoData {
   transfers: HoTransfer[] | null;
   /** Jugend: Spielbewertungen, Top-3-Fähigkeiten, Scout-Urteil; null = ältere tophatt-data.json */
   youth: YouthDbData | null;
+  /** Stadion: Auslastung je Heimspiel, Kapazität und Fanclub über die Zeit; null = ältere tophatt-data.json */
+  arena: HoArenaData | null;
+}
+
+export interface HoArenaMatch {
+  id: number;
+  type: number;
+  date: Date;
+  opponent: string;
+  spectators: number;
+  sold: Seats;
+  neutral: boolean;
+  /** Fanclubgröße zum Spiel, 0 = unbekannt */
+  fanclub: number;
+}
+
+export interface HoArenaData {
+  matches: HoArenaMatch[];
+  capacity: { date: Date; seats: Seats }[];
+  fans: { date: Date; fanclub: number }[];
 }
 
 export interface HoTransfer {
@@ -258,6 +279,7 @@ export function parseHoData(json: string): HoData {
           .sort((a, z) => z.date.getTime() - a.date.getTime())
       : null,
     youth: parseYouthDb(raw),
+    arena: parseArenaDb(raw),
   };
 }
 
@@ -381,4 +403,31 @@ export function applyHoSubskills(players: Player[], ho: HoData | null, hrfDate: 
     n++;
   }
   return n;
+}
+
+/** Stadion-Abschnitte des Exporters; null, wenn die Datei sie noch nicht kennt. */
+function parseArenaDb(raw: Record<string, unknown>): HoArenaData | null {
+  if (!Array.isArray(raw.arenaMatches)) return null;
+  const rows = (k: string) => (Array.isArray(raw[k]) ? (raw[k] as Row[]) : []);
+  const byDate = <T extends { date: Date }>(a: T, z: T) => a.date.getTime() - z.date.getTime();
+  return {
+    matches: rows("arenaMatches")
+      .map((r) => ({
+        id: n(r.matchid),
+        type: n(r.matchtyp),
+        date: parseHoDate(r.spieldatum),
+        opponent: s(r.gastname),
+        spectators: n(r.zuschauer),
+        sold: { terraces: n(r.soldterraces), basic: n(r.soldbasic), roof: n(r.soldroof), vip: n(r.soldvip) },
+        neutral: b(r.isneutral),
+        fanclub: n(r.fanclubsize),
+      }))
+      .sort(byDate),
+    capacity: rows("arenaHistory")
+      .map((r) => ({ date: parseHoDate(r.datum), seats: { terraces: n(r.anzsteh), basic: n(r.anzsitz), roof: n(r.anzdach), vip: n(r.anzlogen) } }))
+      .sort(byDate),
+    fans: rows("fanHistory")
+      .map((r) => ({ date: parseHoDate(r.datum), fanclub: n(r.fans) }))
+      .sort(byDate),
+  };
 }

@@ -239,5 +239,23 @@
 {"training_date":"2027-02-12 00:30:00","training_type":3,"training_intensity":100,"stamina_share":15,"coach_level":6,"training_assistants_level":1,"source":3},
 {"training_date":"2027-02-19 00:30:00","training_type":3,"training_intensity":100,"stamina_share":15,"coach_level":6,"training_assistants_level":1,"source":3},
 {"training_date":"2027-02-26 00:30:00","training_type":3,"training_intensity":100,"stamina_share":15,"coach_level":6,"training_assistants_level":1,"source":3},
-{"training_date":"2027-03-05 00:30:00","training_type":3,"training_intensity":100,"stamina_share":15,"coach_level":6,"training_assistants_level":1,"source":3}]
+{"training_date":"2027-03-05 00:30:00","training_type":3,"training_intensity":100,"stamina_share":15,"coach_level":6,"training_assistants_level":1,"source":3}],
+"arenaMatches":[
+{"matchid":700900,"matchtyp":1,"spieldatum":"2026-08-20 16:00:00","gastname":"Gegner 1","zuschauer":11200,"soldterraces":8000,"soldbasic":2400,"soldroof":800,"soldvip":0,"isneutral":false,"fanclubsize":560},
+{"matchid":700901,"matchtyp":1,"spieldatum":"2026-09-03 16:00:00","gastname":"Gegner 2","zuschauer":11500,"soldterraces":8000,"soldbasic":2600,"soldroof":900,"soldvip":0,"isneutral":false,"fanclubsize":564},
+{"matchid":700902,"matchtyp":1,"spieldatum":"2026-09-17 16:00:00","gastname":"Gegner 3","zuschauer":10300,"soldterraces":7400,"soldbasic":2200,"soldroof":700,"soldvip":0,"isneutral":false,"fanclubsize":568},
+{"matchid":700903,"matchtyp":1,"spieldatum":"2026-10-01 16:00:00","gastname":"Gegner 4","zuschauer":11900,"soldterraces":8000,"soldbasic":2900,"soldroof":1000,"soldvip":0,"isneutral":false,"fanclubsize":572},
+{"matchid":700904,"matchtyp":1,"spieldatum":"2026-10-15 16:00:00","gastname":"Gegner 5","zuschauer":11350,"soldterraces":8000,"soldbasic":2500,"soldroof":850,"soldvip":0,"isneutral":false,"fanclubsize":576},
+{"matchid":700905,"matchtyp":1,"spieldatum":"2026-10-29 16:00:00","gastname":"Gegner 6","zuschauer":10960,"soldterraces":7900,"soldbasic":2300,"soldroof":760,"soldvip":0,"isneutral":false,"fanclubsize":580},
+{"matchid":700906,"matchtyp":1,"spieldatum":"2026-11-12 16:00:00","gastname":"Gegner 7","zuschauer":11650,"soldterraces":8000,"soldbasic":2700,"soldroof":950,"soldvip":0,"isneutral":false,"fanclubsize":584},
+{"matchid":700907,"matchtyp":1,"spieldatum":"2026-11-26 16:00:00","gastname":"Gegner 8","zuschauer":10340,"soldterraces":7600,"soldbasic":2100,"soldroof":640,"soldvip":0,"isneutral":false,"fanclubsize":588},
+{"matchid":700950,"matchtyp":3,"spieldatum":"2026-09-02 18:00:00","gastname":"Pokalgegner","zuschauer":12000,"soldterraces":8000,"soldbasic":3000,"soldroof":1000,"soldvip":0,"isneutral":false,"fanclubsize":570}],
+"arenaHistory":[
+{"datum":"2026-08-01 10:00:00","anzsteh":8000,"anzsitz":3000,"anzdach":1000,"anzlogen":0}],
+"fanHistory":[
+{"datum":"2026-08-01 10:00:00","fans":556},
+{"datum":"2026-09-01 10:00:00","fans":568},
+{"datum":"2026-10-01 10:00:00","fans":578},
+{"datum":"2026-11-01 10:00:00","fans":590},
+{"datum":"2026-11-15 10:00:00","fans":592}]
 }
