@@ -1,0 +1,42 @@
+# Baut sync/TopHattSync.jar neu, wenn sich der Exporter ändert, und legt sie im PR-Branch ab.
+# So braucht niemand lokal ein JDK. Auf main wird nie direkt gepusht.
+name: TopHattSync.jar bauen
+
+on:
+  pull_request:
+    paths: ["sync/src/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# zwei schnelle Pushes nacheinander: nur der letzte baut, sonst scheitert der zweite Push
+concurrency:
+  group: sync-jar-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    # nie auf main pushen, auch nicht aus einem PR, dessen Quell-Branch main ist
+    if: (github.head_ref || github.ref_name) != 'main'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - run: npm run build:sync
+      - name: jar committen, falls geändert
+        run: |
+          if git diff --quiet -- sync/TopHattSync.jar; then
+            echo "jar unverändert"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add sync/TopHattSync.jar
+          git commit -m "TopHattSync.jar neu gebaut"
+          git push origin "HEAD:${{ github.head_ref || github.ref_name }}"
