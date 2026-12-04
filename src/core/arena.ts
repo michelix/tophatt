@@ -103,6 +103,8 @@ export interface MatchUse {
   sold: Seats;
   /** Kapazität zum Spielzeitpunkt */
   capacity: Seats;
+  /** false = vor dem ersten bekannten Stadionstand (zählt nicht zur Quote) */
+  capacityKnown: boolean;
   full: Record<Cat, boolean>;
   /** Fanclub zum Spiel */
   fanclub: number;
@@ -147,12 +149,15 @@ export function analyzeAttendance(ho: HoArenaData | null, now: ArenaSnapshot): A
   const matches: MatchUse[] = (ho?.matches ?? [])
     .filter((m) => !m.neutral)
     .map((m) => {
-      const capacity = lastUpTo(sortCap, m.date)?.seats ?? now.seats;
+      const known = lastUpTo(sortCap, m.date);
+      // ohne Kapazitäts-Historie gilt das heutige Stadion; mit Historie zählen Spiele davor nicht zur Quote
+      const capacity = known?.seats ?? now.seats;
+      const capacityKnown = !!known || !sortCap.length;
       const fanclub = m.fanclub > 0 ? m.fanclub : (lastUpTo(sortFans, m.date)?.fanclub ?? now.fanclub);
-      return { id: m.id, date: m.date, type: m.type, opponent: m.opponent, sold: m.sold, capacity, fanclub, full: perCat((k) => capacity[k] > 0 && m.sold[k] >= capacity[k]) };
+      return { id: m.id, date: m.date, type: m.type, opponent: m.opponent, sold: m.sold, capacity, capacityKnown, fanclub, full: perCat((k) => capacity[k] > 0 && m.sold[k] >= capacity[k]) };
     })
     .sort((a, z) => z.date.getTime() - a.date.getTime());
-  const league = matches.filter((m) => m.type === 1 && m.fanclub > 0).slice(0, LEAGUE_GAMES_ANALYZED);
+  const league = matches.filter((m) => m.type === 1 && m.fanclub > 0 && m.capacityKnown).slice(0, LEAGUE_GAMES_ANALYZED);
   const fullCount = perCat((k) => league.filter((m) => m.full[k]).length);
   const vipHasSales = league.some((m) => m.sold.vip > 0);
   const hoQuota = (k: Cat) => (k === "vip" && !vipHasSales ? 0 : ARENA_RULES.fansPerMember.normal * ARENA_RULES.hoShare[k]);

@@ -10,10 +10,16 @@ on:
 permissions:
   contents: write
 
+# zwei schnelle Pushes nacheinander: nur der letzte baut, sonst scheitert der zweite Push
+concurrency:
+  group: sync-jar-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   jar:
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request' || github.ref_name != 'main'
+    # nie auf main pushen, auch nicht aus einem PR, dessen Quell-Branch main ist
+    if: (github.head_ref || github.ref_name) != 'main'
     steps:
       - uses: actions/checkout@v4
         with:

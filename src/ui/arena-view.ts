@@ -152,7 +152,9 @@ function readAdd(el: HTMLElement): Seats {
 }
 
 function fillAdd(el: HTMLElement, add: Seats) {
-  el.querySelectorAll<HTMLInputElement>("[data-cat]").forEach((i) => (i.value = String(add[i.dataset.cat as Cat])));
+  el.querySelectorAll<HTMLInputElement>("[data-cat]").forEach((i) => {
+    if (i !== document.activeElement) i.value = String(add[i.dataset.cat as Cat]);
+  });
 }
 
 function wire(el: HTMLElement) {
@@ -196,7 +198,8 @@ function update() {
   const c = ctx;
   const r = rec();
   const add = inputs.add ?? r?.add ?? zeroSeats();
-  if (inputs.add === null) fillAdd(root, add);
+  // auch nach einem Neuzeichnen (Sprache, Auto-Reload) zeigen die Felder, womit gerechnet wird
+  fillAdd(root, add);
   const res = evaluatePlan(c.arena, c.att, { add, growthPerSeason: growth(), seasons: inputs.seasons });
 
   const v = root.querySelector("#arVerdict")!;

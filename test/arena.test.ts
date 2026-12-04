@@ -253,3 +253,16 @@ describe("Empfehlung", () => {
     expect(vipHint(12000)).toBe(300);
   });
 });
+
+describe("Abschlussprüfung", () => {
+  it("Spiele vor der ersten bekannten Kapazität zählen nicht zur Quote", () => {
+    // Ausbau von 8000 auf 12000 Steh; HO kennt erst den Stand danach (ab 01.11.)
+    const data = ho(
+      [game("2026-09-01", S(8000)), game("2026-09-15", S(8000)), game("2026-10-01", S(8000)), game("2026-11-15", S(11000))],
+      [{ date: new Date("2026-11-01T00:00:00"), seats: S(12000, 3000, 1000, 0) }],
+    );
+    const att = analyzeAttendance(data, snap({ seats: S(12000, 3000, 1000, 0) }));
+    expect(att.league).toHaveLength(1);
+    expect(att.matches).toHaveLength(4);
+  });
+});

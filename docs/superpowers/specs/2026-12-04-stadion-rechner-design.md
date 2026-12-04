@@ -114,9 +114,8 @@ Kategorien k ∈ {Steh, Sitz, Dach, VIP}.
    hochgerechnet; Nutzer kann ihn mit „+x % pro Saison“ überschreiben. Ohne genug Historie: 0 %.
 5. **Erwartete Nachfrage pro Heimspiel** in Saison s (1, 2): D_k(s) = q_k × Fanclub(s).
 6. **Erwartete Einnahmen** je Heimspiel bei Kapazität C_k: Σ min(D_k, C_k) × Ticket_k.
-7. **Heimspiele pro Saison:** 7 Liga-Heimspiele (Hattrick: 8 Teams, 14 Spieltage; Relegation
-   ggf. zusätzlich, Builder prüft gegen den Spielplan) plus Durchschnitt der
-   Pokal-Heimspiele aus der Historie.
+7. **Heimspiele pro Saison:** 7 Liga-Heimspiele (Hattrick: 8 Teams, 14 Spieltage). Pokal-Heimspiele
+   zählen nicht (siehe „Entscheidungen nach dem Builder-Check“).
 8. **Mehrertrag über 2 Saisons** = Σ_s Heimspiele × (Einnahmen neu − Einnahmen alt)
    − 32 Wochen × (Unterhalt neu − Unterhalt alt). **Lohnt sich**, wenn Mehrertrag ≥ Baukosten
    (Amortisationszeitraum einstellbar, Standard 2 Saisons = 32 Wochen).
