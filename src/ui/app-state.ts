@@ -81,6 +81,8 @@ export interface State {
   planBasis: string;
   /** Projektion der Fertigkeiten je Spieler (32 Wochen), einmal je Berechnung */
   projection: ((p: Player) => ProjectionPoint[]) | null;
+  /** Projektion mit vollem Training (nur junge Spieler, für „Talent“ in der Kaderplanung) */
+  projectionTrained: ((p: Player) => ProjectionPoint[]) | null;
   profiles: SearchProfile[];
   /** laufende Trainingswoche und was darin laut HRF schon gespielt wurde */
   week: { window: TrainingWindow; played: Map<number, WeekMinutes> } | null;
@@ -142,6 +144,7 @@ export const state: State = {
   squadPlan: null,
   planFilter: "all",
   projection: null,
+  projectionTrained: null,
   profiles: [],
   week: null,
   hideTrained: false,

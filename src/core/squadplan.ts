@@ -6,7 +6,7 @@
 // Überhang samt Gehalt und konkrete Schritte. Stärke wie in squad.ts: HO-Positionsstärke heute
 // und mit den projizierten Fertigkeiten (Training und Altersabbau) in zwei Saisons.
 
-import { type FieldPosition, type Player, Role } from "./model";
+import { type FieldPosition, type Player, Role, isKeeperType } from "./model";
 import { type LineupSector, lineupSector, playerPositionRating } from "./rating";
 import { DEV_SKILLS, type ProjectionPoint } from "./development";
 import { GROUPS, GROUP_DE } from "./squad";
@@ -39,6 +39,11 @@ export interface SquadPlanOptions {
   stars?: ReadonlyMap<number, number>;
   /** künftige Trainer (Trainer-Planung oder eigene Markierung): nie überzählig */
   futureCoaches?: ReadonlySet<number>;
+  /**
+   * Prognose mit vollem Training im aktuellen Vereinstraining. Gilt nur für Spieler bis TALENT_MAX_AGE, die nicht auf
+   * „Nicht trainieren“ stehen: Sie entscheidet, ob einer Talent ist, auch wenn er diese Woche keinen Trainingsplatz hat.
+   */
+  trainedProjection?: (p: Player) => ProjectionPoint[];
 }
 
 /** Stellvertretende Position je Mannschaftsteil (wie squad.ts) */
@@ -71,6 +76,10 @@ export interface PlannedPlayer {
   /** Anteil am Durchschnitt der Stammspieler des Mannschaftsteils (heute) */
   share: number;
   reason: string;
+  /** Stärke in zwei Saisons mit vollem Training (nur junge Spieler und nur mit `trainedProjection`) */
+  laterTrained?: number;
+  /** hat im B-Kader einen Trainingsplatz im Freundschaftsspiel */
+  trainingSlot: boolean;
 }
 
 export interface GroupNeed {
@@ -162,8 +171,18 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
     const pts = projection(p);
     later.set(p.id, atPoint(p, pts[Math.min(PLAN_WEEKS, pts.length - 1)]));
   }
+  const laterTrained = new Map<number, Player>();
+  if (opts.trainedProjection)
+    for (const p of players) {
+      if (p.age > TALENT_MAX_AGE || opts.exclude?.has(p.id)) continue;
+      // Torhüter bekommen im B-Kader nur im Torwarttraining einen Trainingsplatz
+      if (isKeeperType(p) && opts.training?.skill !== "keeper") continue;
+      const pts = opts.trainedProjection(p);
+      laterTrained.set(p.id, atPoint(p, pts[Math.min(PLAN_WEEKS, pts.length - 1)]));
+    }
   const nowV = (p: Player, g: LineupSector) => valueIn(p, g);
   const laterV = (p: Player, g: LineupSector) => valueIn(later.get(p.id)!, g);
+  const trainedV = (p: Player, g: LineupSector) => (laterTrained.has(p.id) ? valueIn(laterTrained.get(p.id)!, g) : undefined);
 
   // Bezug je Mannschaftsteil: Durchschnitt der Stammspieler (ohne Stammspieler: die zwei Besten des Kaders)
   const ref = new Map<LineupSector, number>();
@@ -235,6 +254,8 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
       ageLater: later.get(p.id)!.age,
       share: nowV(p, g) / ref.get(g)!,
       reason,
+      laterTrained: trainedV(p, g),
+      trainingSlot: trainees.has(p.id),
     });
     const st = starters.map((p) => {
       const drop = (nowV(p, g) - laterV(p, g)) / nowV(p, g);
@@ -249,7 +270,8 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
     const surplus: PlannedPlayer[] = [];
     for (const p of rest) {
       const share = nowV(p, g) / weakest;
-      const isTalent = p.age <= TALENT_MAX_AGE && startersLater > 0 && laterV(p, g) >= TALENT_SHARE * startersLater && laterV(p, g) > nowV(p, g);
+      const potential = Math.max(laterV(p, g), trainedV(p, g) ?? 0);
+      const isTalent = p.age <= TALENT_MAX_AGE && startersLater > 0 && potential >= TALENT_SHARE * startersLater && potential > nowV(p, g);
       // Ersatz laut Verteilung oben (kurz Verletzte bis 2 Wochen zählen mit)
       if (backupOf.get(p.id) === g) {
         backups.push(make(p, "backup", `${pct(share)} des schwächsten Stammspielers.`));
@@ -266,7 +288,15 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
                   : "Spielt im Freundschaftsspiel.";
         bsquad.push(make(p, "bsquad", why));
       } else if (isTalent) {
-        talents.push(make(p, "talent", `${p.age} Jahre, in zwei Saisons ${pct(laterV(p, g) / startersLater)} der Stammspieler.`));
+        talents.push(
+          make(
+            p,
+            "talent",
+            potential > laterV(p, g)
+              ? `${p.age} Jahre, mit Training in zwei Saisons ${pct(potential / startersLater)} der Stammspieler (ohne ${pct(laterV(p, g) / startersLater)}); bekommt noch keinen Trainingsplatz.`
+              : `${p.age} Jahre, in zwei Saisons ${pct(laterV(p, g) / startersLater)} der Stammspieler.`,
+          ),
+        );
       } else if (opts.futureCoaches?.has(p.id)) {
         coaches.push(make(p, "coach", `Soll Trainer werden (Führung ${p.leadership}, Erfahrung ${p.experience}). Nicht verkaufen.`));
       } else {
