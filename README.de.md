@@ -226,6 +226,13 @@ Trainingseffizienz wie die Hattrick-Sandbox, Kosten je Effizienzpunkt, günstigs
 Kontostand, Wochenbilanz, Personal und eine Ampel mit Prognose, ob geplante Ausgaben in die Schulden führen.
 
 ![Finanzen](docs/img/finanzen.png)
+</details>
+
+<details>
+<summary><b>Stadion</b>: lohnt sich ein Ausbau?</summary>
+<br>
+
+Auslastung jeder Kategorie aus HO, erwartete Nachfrage mit Fanwachstum, ein empfohlener Bauplan, der sich in höchstens 2 Saisons bezahlt macht, und die Kontostand-Prognose mit den Baukosten.
 </details>
 
 <details>

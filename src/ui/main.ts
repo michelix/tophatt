@@ -22,6 +22,8 @@ import { centralShare, tacticLevel } from "../core/tactics";
 import { type BenchSlot, type FieldPosition } from "../core/model";
 import { renderTransfers } from "./transfers-view";
 import { renderFinance } from "./finance-view";
+import { renderArena } from "./arena-view";
+import { parseArena } from "../core/arena";
 import { initTrainerPage, renderTrainerPage } from "./trainer";
 import { renderProgress } from "./progress-view";
 import { renderYouth } from "./youth-view";
@@ -370,6 +372,7 @@ function render() {
   renderSquad();
   renderGroups();
   renderFinance($("#finOut"), state.finance, state.financeWeeks);
+  renderArena($("#arenaOut"), parseArena(hrf.raw), state.ho?.arena ?? null, state.finance, state.financeWeeks);
   renderTrainerPage($("#trainerOut"), hrf.raw);
   renderProgressPage();
   renderYouthPage();
@@ -995,7 +998,7 @@ function renderSquad() {
 
 // --- Navigation ------------------------------------------------------------------------
 
-const VIEWS = ["spieltag", "aufstellung", "gegner", "kader", "schwachstellen", "entwicklung", "kaderplanung", "transfers", "training", "fortschritt", "jugend", "trainer", "spielplan", "finanzen", "verlauf"];
+const VIEWS = ["spieltag", "aufstellung", "gegner", "kader", "schwachstellen", "entwicklung", "kaderplanung", "transfers", "training", "fortschritt", "jugend", "trainer", "spielplan", "finanzen", "stadion", "verlauf"];
 const VIEW_ALIAS: Record<string, string> = { spiel: "spieltag", "": "spieltag", trainingswoche: "training", freundschaftsspiel: "training", historie: "verlauf", trainingsfortschritt: "fortschritt", anweisungen: "aufstellung", elfmeter: "aufstellung", auswechslungen: "aufstellung" };
 let currentView = "";
 

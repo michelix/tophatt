@@ -226,6 +226,13 @@ Training efficiency as in Hattrick's sandbox, cost per efficiency point, the che
 Cash, weekly balance, staff, and a traffic light with a forecast of whether planned spending leads into debt.
 
 ![Finances](docs/img/en/finanzen.png)
+</details>
+
+<details>
+<summary><b>Arena</b>: is an expansion worth it?</summary>
+<br>
+
+Attendance per seat category from HO, expected demand with fan growth, a recommended construction plan that pays back within 2 seasons at most, and the cash forecast including the construction cost.
 </details>
 
 <details>

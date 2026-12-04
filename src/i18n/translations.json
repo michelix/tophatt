@@ -10877,6 +10877,330 @@
    "{0} jugadores para {1} puestos, objetivo {2}. Sobran: {3}.",
    "{0} giocatori per {1} posti, obiettivo {2}. In eccesso: {3}.",
    "{0} zawodników na {1} miejsca, cel {2}. Nadmiar: {3}."
+  ],
+  "Lohnt sich ein Ausbau?": [
+   "Is an expansion worth it?",
+   "¿Merece la pena ampliar?",
+   "Conviene ampliare?",
+   "Czy rozbudowa się opłaca?"
+  ],
+  "Die geladene HRF-Datei enthält keine Stadiondaten. In HO einmal „Daten herunterladen“ und neu laden.": [
+   "The loaded HRF file contains no arena data. In HO, run “Download data” once and load again.",
+   "El archivo HRF cargado no contiene datos del estadio. En HO, ejecuta una vez «Descargar datos» y vuelve a cargar.",
+   "Il file HRF caricato non contiene dati dello stadio. In HO esegui una volta «Scarica dati» e ricarica.",
+   "Wczytany plik HRF nie zawiera danych stadionu. W HO uruchom raz „Pobierz dane” i wczytaj ponownie."
+  ],
+  "Schätzung ohne Auslastungsdaten aus HO – in HO „Daten herunterladen“ und TopHatt neu laden.": [
+   "Estimate without attendance data from HO – run “Download data” in HO and reload TopHatt.",
+   "Estimación sin datos de asistencia de HO – ejecuta «Descargar datos» en HO y recarga TopHatt.",
+   "Stima senza dati di affluenza da HO – esegui «Scarica dati» in HO e ricarica TopHatt.",
+   "Szacunek bez danych o frekwencji z HO – uruchom „Pobierz dane” w HO i wczytaj TopHatt ponownie."
+  ],
+  "Ausbau läuft bis {0}; gerechnet wird mit dem Stand danach.": [
+   "Expansion running until {0}; calculated with the arena after it.",
+   "Ampliación en curso hasta {0}; se calcula con el estadio resultante.",
+   "Ampliamento in corso fino al {0}; si calcola con lo stadio risultante.",
+   "Rozbudowa trwa do {0}; obliczenia dla stanu po jej zakończeniu."
+  ],
+  "Stehplätze": [
+   "Terraces",
+   "Gradas de pie",
+   "Posti in piedi",
+   "Miejsca stojące"
+  ],
+  "Sitzplätze": [
+   "Basic seating",
+   "Asientos",
+   "Posti a sedere",
+   "Miejsca siedzące"
+  ],
+  "Überdacht": [
+   "Under roof",
+   "Cubiertos",
+   "Coperti",
+   "Zadaszone"
+  ],
+  "VIP-Logen": [
+   "VIP boxes",
+   "Palcos VIP",
+   "Tribune VIP",
+   "Loże VIP"
+  ],
+  "Fanclub": [
+   "Fan club",
+   "Club de fans",
+   "Fan club",
+   "Fanklub"
+  ],
+  "Trend {0} pro Saison": [
+   "Trend {0} per season",
+   "Tendencia {0} por temporada",
+   "Tendenza {0} a stagione",
+   "Trend {0} na sezon"
+  ],
+  "kein Trend bekannt": [
+   "no trend known",
+   "tendencia desconocida",
+   "tendenza sconosciuta",
+   "brak znanego trendu"
+  ],
+  "Auslastung": [
+   "Attendance",
+   "Ocupación",
+   "Affluenza",
+   "Frekwencja"
+  ],
+  "Bauplan": [
+   "Construction plan",
+   "Plan de obras",
+   "Piano di costruzione",
+   "Plan budowy"
+  ],
+  "Fanwachstum je Saison (%)": [
+   "Fan growth per season (%)",
+   "Crecimiento de fans por temporada (%)",
+   "Crescita tifosi a stagione (%)",
+   "Wzrost kibiców na sezon (%)"
+  ],
+  "Standard: Trend des Fanclubs": [
+   "Default: fan club trend",
+   "Por defecto: tendencia del club de fans",
+   "Predefinito: tendenza del fan club",
+   "Domyślnie: trend fanklubu"
+  ],
+  "Trend verwenden": [
+   "Use trend",
+   "Usar tendencia",
+   "Usa tendenza",
+   "Użyj trendu"
+  ],
+  "Zeitraum (Saisons)": [
+   "Period (seasons)",
+   "Periodo (temporadas)",
+   "Periodo (stagioni)",
+   "Okres (sezony)"
+  ],
+  "Bauzeit (Wochen)": [
+   "Construction time (weeks)",
+   "Duración de la obra (semanas)",
+   "Durata lavori (settimane)",
+   "Czas budowy (tygodnie)"
+  ],
+  "Bauzeit nach Hattrick-Regel ungeprüft.": [
+   "Construction time not yet checked against Hattrick rules.",
+   "Duración de la obra aún sin comprobar con las reglas de Hattrick.",
+   "Durata dei lavori non ancora verificata con le regole di Hattrick.",
+   "Czas budowy jeszcze niesprawdzony z zasadami Hattricka."
+  ],
+  "Wie rechnet TopHatt?": [
+   "How does TopHatt calculate?",
+   "¿Cómo calcula TopHatt?",
+   "Come calcola TopHatt?",
+   "Jak liczy TopHatt?"
+  ],
+  "Ticketpreise, Bau- und Unterhaltskosten wie in HO.": [
+   "Ticket prices, construction and maintenance costs as in HO.",
+   "Precios de entradas, costes de obra y mantenimiento como en HO.",
+   "Prezzi dei biglietti, costi di costruzione e manutenzione come in HO.",
+   "Ceny biletów, koszty budowy i utrzymania jak w HO."
+  ],
+  "Aus den letzten Liga-Heimspielen ergibt sich, wie viele Zuschauer je Fanclub-Mitglied pro Kategorie kamen.": [
+   "The latest league home matches show how many spectators per fan club member came in each category.",
+   "Los últimos partidos de liga en casa muestran cuántos espectadores por miembro del club de fans acudieron en cada categoría.",
+   "Le ultime partite di campionato in casa mostrano quanti spettatori per membro del fan club sono venuti in ogni categoria.",
+   "Ostatnie ligowe mecze u siebie pokazują, ilu widzów na członka fanklubu przyszło w każdej kategorii."
+  ],
+  "War eine Kategorie in mindestens der Hälfte der Spiele ausverkauft, liegt die Nachfrage vermutlich darüber; dann nimmt TopHatt HOs Schätzung (Fanclub × 20 nach HOs Schlüssel).": [
+   "If a category was sold out in at least half of the matches, demand is probably higher; then TopHatt uses HO's estimate (fan club × 20 by HO's split).",
+   "Si una categoría se agotó en al menos la mitad de los partidos, la demanda probablemente es mayor; entonces TopHatt usa la estimación de HO (club de fans × 20 según el reparto de HO).",
+   "Se una categoria era esaurita in almeno metà delle partite, la domanda è probabilmente maggiore; allora TopHatt usa la stima di HO (fan club × 20 secondo la ripartizione di HO).",
+   "Jeśli kategoria była wyprzedana w co najmniej połowie meczów, popyt jest prawdopodobnie większy; wtedy TopHatt bierze szacunek HO (fanklub × 20 według podziału HO)."
+  ],
+  "Gezählt werden nur Liga-Heimspiele; Pokal- und Freundschaftsspiele stehen in der Tabelle, bringen aber keinen Ertrag in die Rechnung.": [
+   "Only league home matches count; cup and friendly matches appear in the table but add no income to the calculation.",
+   "Solo cuentan los partidos de liga en casa; los de copa y amistosos aparecen en la tabla, pero no aportan ingresos al cálculo.",
+   "Contano solo le partite di campionato in casa; coppa e amichevoli compaiono in tabella, ma non aggiungono entrate al calcolo.",
+   "Liczą się tylko ligowe mecze u siebie; mecze pucharowe i towarzyskie są w tabeli, ale nie wnoszą przychodu do obliczeń."
+  ],
+  "Der Zeitraum beginnt, wenn der Ausbau fertig ist.": [
+   "The period starts when the expansion is finished.",
+   "El periodo empieza cuando termina la ampliación.",
+   "Il periodo inizia quando l'ampliamento è finito.",
+   "Okres zaczyna się po zakończeniu rozbudowy."
+  ],
+  "Keine Heimspiele aus HO bekannt.": [
+   "No home matches known from HO.",
+   "No se conocen partidos en casa de HO.",
+   "Nessuna partita in casa nota da HO.",
+   "Brak znanych meczów u siebie z HO."
+  ],
+  "{0} von {1} ausverkauft": [
+   "{0} of {1} sold out",
+   "{0} de {1} agotados",
+   "{0} su {1} esauriti",
+   "{0} z {1} wyprzedanych"
+  ],
+  "geschätzt, Nachfrage über Kapazität": [
+   "estimated, demand above capacity",
+   "estimado, demanda por encima de la capacidad",
+   "stimato, domanda oltre la capienza",
+   "szacunek, popyt powyżej pojemności"
+  ],
+  "Heimspiele": [
+   "Home matches",
+   "Partidos en casa",
+   "Partite in casa",
+   "Mecze u siebie"
+  ],
+  "Steh": [
+   "Terr.",
+   "De pie",
+   "In piedi",
+   "Stoj."
+  ],
+  "Sitz": [
+   "Seats",
+   "Asientos",
+   "Sedere",
+   "Siedz."
+  ],
+  "Dach": [
+   "Roof",
+   "Cubierto",
+   "Coperti",
+   "Zadasz."
+  ],
+  "Verkauft / Kapazität zum Spielzeitpunkt; fett = ausverkauft.": [
+   "Sold / capacity at match time; bold = sold out.",
+   "Vendidas / capacidad en el momento del partido; negrita = agotado.",
+   "Venduti / capienza al momento della partita; grassetto = esaurito.",
+   "Sprzedane / pojemność w dniu meczu; pogrubienie = wyprzedane."
+  ],
+  "Lohnt sich": [
+   "Worth it",
+   "Merece la pena",
+   "Conviene",
+   "Opłaca się"
+  ],
+  "Kein Ausbau": [
+   "No expansion",
+   "Sin ampliación",
+   "Nessun ampliamento",
+   "Bez rozbudowy"
+  ],
+  "Empfohlener Ausbau": [
+   "Recommended expansion",
+   "Ampliación recomendada",
+   "Ampliamento consigliato",
+   "Zalecana rozbudowa"
+  ],
+  "amortisiert in ~{0} Saisons": [
+   "pays back in ~{0} seasons",
+   "se amortiza en ~{0} temporadas",
+   "si ripaga in ~{0} stagioni",
+   "zwraca się w ~{0} sezonów"
+  ],
+  "Kosten {0}": [
+   "Cost {0}",
+   "Coste {0}",
+   "Costo {0}",
+   "Koszt {0}"
+  ],
+  "Ein Ausbau lohnt sich derzeit nicht.": [
+   "An expansion is not worth it at the moment.",
+   "Ahora mismo no merece la pena ampliar.",
+   "Al momento non conviene ampliare.",
+   "Rozbudowa obecnie się nie opłaca."
+  ],
+  "Es gab ausverkaufte Spiele, aber Bau und Unterhalt zusätzlicher Plätze verdienen sich im Zeitraum nicht zurück.": [
+   "There were sold-out matches, but building and maintaining extra seats does not pay back within the period.",
+   "Hubo partidos agotados, pero construir y mantener plazas adicionales no se amortiza en el periodo.",
+   "Ci sono state partite esaurite, ma costruire e mantenere posti aggiuntivi non si ripaga nel periodo.",
+   "Były wyprzedane mecze, ale budowa i utrzymanie dodatkowych miejsc nie zwracają się w tym okresie."
+  ],
+  "Kein Engpass: keine Kategorie war ausverkauft, und das erwartete Fanwachstum füllt keine neuen Plätze.": [
+   "No bottleneck: no category was sold out, and the expected fan growth fills no new seats.",
+   "Sin cuello de botella: ninguna categoría se agotó y el crecimiento de fans esperado no llena plazas nuevas.",
+   "Nessun collo di bottiglia: nessuna categoria era esaurita e la crescita prevista dei tifosi non riempie nuovi posti.",
+   "Brak wąskiego gardła: żadna kategoria nie była wyprzedana, a oczekiwany wzrost kibiców nie zapełni nowych miejsc."
+  ],
+  "HOs Schlüssel sähe {0} VIP-Plätze vor – ohne VIP-Verkäufe nicht in der Empfehlung.": [
+   "HO's split would plan {0} VIP seats – without VIP sales not part of the recommendation.",
+   "El reparto de HO preveía {0} plazas VIP – sin ventas VIP no entran en la recomendación.",
+   "La ripartizione di HO prevedrebbe {0} posti VIP – senza vendite VIP non rientrano nel consiglio.",
+   "Podział HO przewidywałby {0} miejsc VIP – bez sprzedaży VIP nie są w rekomendacji."
+  ],
+  "Trage Plätze ein, um einen Bauplan zu prüfen.": [
+   "Enter seats to check a construction plan.",
+   "Introduce plazas para comprobar un plan de obras.",
+   "Inserisci i posti per verificare un piano di costruzione.",
+   "Wpisz miejsca, aby sprawdzić plan budowy."
+  ],
+  "Vorher": [
+   "Before",
+   "Antes",
+   "Prima",
+   "Przed"
+  ],
+  "Nachher": [
+   "After",
+   "Después",
+   "Dopo",
+   "Po"
+  ],
+  "Max. Einnahmen je Heimspiel": [
+   "Max. income per home match",
+   "Ingresos máx. por partido en casa",
+   "Entrate max. per partita in casa",
+   "Maks. przychód na mecz u siebie"
+  ],
+  "Unterhalt je Woche": [
+   "Maintenance per week",
+   "Mantenimiento por semana",
+   "Manutenzione a settimana",
+   "Utrzymanie na tydzień"
+  ],
+  "Baukosten": [
+   "Construction cost",
+   "Coste de la obra",
+   "Costo di costruzione",
+   "Koszt budowy"
+  ],
+  "Mehrertrag Saison {0}": [
+   "Extra profit season {0}",
+   "Beneficio adicional temporada {0}",
+   "Guadagno extra stagione {0}",
+   "Dodatkowy zysk sezon {0}"
+  ],
+  "Amortisation": [
+   "Payback",
+   "Amortización",
+   "Rientro",
+   "Zwrot"
+  ],
+  "nicht binnen 10 Saisons": [
+   "not within 10 seasons",
+   "no en 10 temporadas",
+   "non entro 10 stagioni",
+   "nie w ciągu 10 sezonów"
+  ],
+  "Saisons": [
+   "seasons",
+   "temporadas",
+   "stagioni",
+   "sezony"
+  ],
+  "Kontostand mit diesem Bauplan": [
+   "Cash with this construction plan",
+   "Saldo con este plan de obras",
+   "Saldo con questo piano di costruzione",
+   "Stan konta z tym planem budowy"
+  ],
+  "Plätze gesamt": [
+   "Total seats",
+   "Plazas totales",
+   "Posti totali",
+   "Miejsca łącznie"
   ]
  }
 }
