@@ -53,6 +53,14 @@ public class TopHattSync {
         section(w, c, "lineupPlayers", "SELECT l.MATCHID,l.TEAMID,l.SPIELERID,l.ROLEID,l.VNAME,l.NICKNAME,l.NAME,m.SPIELDATUM "
             + "FROM MATCHLINEUPPLAYER l JOIN MATCHDETAILS m ON m.MATCHID=l.MATCHID AND m.MATCHTYP=l.MATCHTYP "
             + "WHERE l.ROLEID BETWEEN 100 AND 113 AND m.SPIELDATUM > CURRENT_TIMESTAMP - INTERVAL '120' DAY ORDER BY m.SPIELDATUM DESC");
+        // Stadion: Auslastung je Heimspiel, Kapazität und Fanclub je HRF (für die Seite „Stadion“)
+        String own = "(SELECT TEAMID FROM BASICS WHERE HRF_ID=(SELECT MAX(HRF_ID) FROM BASICS))";
+        section(w, c, "arenaMatches", "SELECT d.MATCHID,d.MATCHTYP,d.SPIELDATUM,d.GASTNAME,d.ZUSCHAUER,d.SOLDTERRACES,d.SOLDBASIC,d.SOLDROOF,d.SOLDVIP,k.ISNEUTRAL,r.FANCLUBSIZE "
+            + "FROM MATCHDETAILS d LEFT JOIN MATCHESKURZINFO k ON k.MATCHID=d.MATCHID AND k.MATCHTYP=d.MATCHTYP AND k.ISOBSOLETE=FALSE "
+            + "LEFT JOIN MATCHTEAMRATING r ON r.MATCHID=d.MATCHID AND r.MATCHTYP=d.MATCHTYP AND r.TEAMID=d.HEIMID "
+            + "WHERE d.HEIMID=" + own + " ORDER BY d.SPIELDATUM");
+        section(w, c, "arenaHistory", "SELECT h.DATUM,s.ANZSTEH,s.ANZSITZ,s.ANZDACH,s.ANZLOGEN FROM STADION s JOIN HRF h ON h.HRF_ID=s.HRF_ID ORDER BY h.DATUM");
+        section(w, c, "fanHistory", "SELECT h.DATUM,v.FANS FROM VEREIN v JOIN HRF h ON h.HRF_ID=v.HRF_ID ORDER BY h.DATUM");
         section(w, c, "training", "SELECT * FROM TRAINING ORDER BY TRAINING_DATE");
         section(w, c, "futureTraining", "SELECT * FROM FUTURETRAINING ORDER BY TRAINING_DATE");
         // Käufe und Verkäufe des Vereins (HO lädt sie mit „Daten herunterladen“)
