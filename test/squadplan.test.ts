@@ -138,3 +138,60 @@ describe("Kaderplanung für den ganzen Kader", () => {
     expect(p3.actions.some((a) => a.kind === "successor" && a.players.includes(st))).toBe(true);
   });
 });
+
+describe("Talente mit Training", () => {
+  const t = TRAININGS[8];
+  const base = planWholeSquad(hrf.players, positions, flat(), { training: t });
+  const roles = (p: ReturnType<typeof planWholeSquad>) => p.players.map((x) => [x.player.id, x.role]).sort();
+
+  it("ohne trainedProjection bleibt alles wie bisher", () => {
+    expect(base.players.every((x) => x.laterTrained === undefined)).toBe(true);
+    const same = planWholeSquad(hrf.players, positions, flat(), { training: t, trainedProjection: flat() });
+    expect(roles(same)).toEqual(roles(base));
+  });
+
+  it("junger Überzähliger wird mit Training zum Talent und hat keinen Trainingsplatz", () => {
+    // ein junger Feldspieler, der überzählig ist (per eigener Einteilung „–“ aus dem B-Kader gehalten)
+    const young = base.players.filter((x) => x.player.age <= 21 && x.group !== "goal" && (x.role === "surplus" || x.role === "bsquad")).sort((a, b) => a.player.age - b.player.age)[0]?.player;
+    expect(young).toBeDefined();
+    const own = { [young.id]: "R" as const };
+    const off = planWholeSquad(hrf.players, positions, flat(), { training: t, own }).players.find((x) => x.player.id === young.id)!;
+    expect(off.role).toBe("surplus");
+    const p = planWholeSquad(hrf.players, positions, flat(), { training: t, own, trainedProjection: flat({ [young.id]: 4 }) });
+    const x = p.players.find((y) => y.player.id === young.id)!;
+    expect(x.role).toBe("talent");
+    expect(x.laterTrained!).toBeGreaterThan(x.later);
+    expect(x.trainingSlot).toBe(false);
+    expect(x.reason).toContain("noch keinen Trainingsplatz");
+    // „Nicht trainieren“: dann zählt die Trainings-Prognose nicht
+    const ex = planWholeSquad(hrf.players, positions, flat(), { training: t, exclude: new Set([young.id]), trainedProjection: flat({ [young.id]: 4 }) });
+    expect(ex.players.find((y) => y.player.id === young.id)!.role).toBe("surplus");
+  });
+
+  it("Torhüter zählen mit Training nur im Torwarttraining", () => {
+    const k = base.players.find((x) => x.group === "goal" && x.role !== "starter" && x.player.age <= 21);
+    if (!k) return;
+    const p = planWholeSquad(hrf.players, positions, flat(), { training: t, trainedProjection: flat({ [k.player.id]: 4 }) });
+    expect(p.players.find((y) => y.player.id === k.player.id)!.laterTrained).toBeUndefined();
+    const q = planWholeSquad(hrf.players, positions, flat(), { training: TRAININGS[9], trainedProjection: flat({ [k.player.id]: 4 }) });
+    expect(q.players.find((y) => y.player.id === k.player.id)!.laterTrained).toBeDefined();
+  });
+
+  it("über 21 zählt nur die normale Prognose", () => {
+    const old = base.players.find((x) => x.role === "surplus" && x.player.age > 21);
+    if (!old) return;
+    const p = planWholeSquad(hrf.players, positions, flat(), { training: t, trainedProjection: flat({ [old.player.id]: 4 }) });
+    const x = p.players.find((y) => y.player.id === old.player.id)!;
+    expect(x.role).toBe("surplus");
+    expect(x.laterTrained).toBeUndefined();
+  });
+
+  it("B-Kader mit Trainingsplatz bleibt B-Kader", () => {
+    const b = base.players.find((x) => x.role === "bsquad" && x.group !== "goal" && x.player.age <= 21)!;
+    expect(b).toBeDefined();
+    const p = planWholeSquad(hrf.players, positions, flat(), { training: t, trainedProjection: flat({ [b.player.id]: 4 }) });
+    const x = p.players.find((y) => y.player.id === b.player.id)!;
+    expect(x.role).toBe("bsquad");
+    expect(x.trainingSlot).toBe(true);
+  });
+});

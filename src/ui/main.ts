@@ -29,7 +29,7 @@ import { hoYouthTraining, parseYouth } from "../core/youth";
 import { seasonProgress } from "../core/progress";
 import { initOrdersPage, loadOrders, ordersBlocking, ordersSummary, withOrders } from "./orders-view";
 import { teamPlayers } from "../core/hodata";
-import { tiersFromPlan } from "../core/squadplan";
+import { ROLE_DE as PLAN_ROLE_DE, TALENT_MAX_AGE, tiersFromPlan } from "../core/squadplan";
 import { type PlanFilter, planViewHtml } from "./plan-view";
 import { suggestStars } from "../core/trainees";
 import { cycleStars, isOwnCoach, plannedCoach, resetOwnStars, restoreOwnStars, setSuggestedStars, starHtml, starMap, starsOf, toggleOwnCoach } from "./stars";
@@ -243,6 +243,8 @@ function compute() {
     state.outlooks = new Map(hrf.players.map((p) => [p.id, outlookFor(p, startSkills(p), state.setup!, trainingShare(p.id))]));
     const projections = new Map(hrf.players.map((p) => [p.id, project(startSkills(p), p.age, p.ageDays, state.setup!, trainingShare(p.id), 32)]));
     state.projection = (p) => projections.get(p.id)!;
+    const trained = new Map(hrf.players.filter((p) => p.age <= TALENT_MAX_AGE).map((p) => [p.id, project(startSkills(p), p.age, p.ageDays, state.setup!, 1, 32)]));
+    state.projectionTrained = (p) => trained.get(p.id) ?? projections.get(p.id)!;
     updateAnalysis();
     const m = state.match;
     state.opponent = m && state.ho ? opponentProfile(state.ho.matchRatings, m.homeId === hrf.team.teamId ? m.awayId : m.homeId) : null;
@@ -626,7 +628,15 @@ function renderPlan() {
     const s = slotOf.get(id);
     return s ? ` <span class="tslot${s.full ? "" : " half"}" title="${esc(`Trainingsplatz diese Woche: ${s.full ? "voll" : "halb"} (${s.where})`)}">${s.full ? "▲" : "△"}</span>` : "";
   };
-  $("#planOut").innerHTML = planViewHtml(state.squadPlan, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter, { star: starHtml, slot: slotBadge, week: weekSlotsHtml(slots) });
+  $("#planOut").innerHTML = planViewHtml(state.squadPlan, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter, {
+    star: starHtml,
+    slot: slotBadge,
+    week: weekSlotsHtml(slots),
+    trainees: state.hrf!.players
+      .map((p) => ({ id: p.id, name: p.name, stars: starsOf(p.id) as number }))
+      .filter((x) => x.stars > 0)
+      .sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name)),
+  });
 }
 
 /** Trainingsplätze der laufenden Woche: gespielt laut HRF plus Liga-Aufstellung und zweites Spiel */
@@ -853,11 +863,27 @@ function renderPlayerCard() {
     <div class="pc-kader"><span class="sub">Kader</span><span class="kd-seg">${seg}</span><span class="sub">Vorschlag: ${TIER_NAME[suggested ?? "R"]}</span></div>
     <div class="pc-kader"><span class="sub">Trainee</span>${starHtml(p.id, true)}<span class="sub">${esc(starsOf(p.id) ? `${starsOf(p.id)} von 3` : "kein Trainee")}</span></div>
     <div class="pc-kader"><label class="pc-coach"><input type="checkbox" data-pccoach${plannedCoach() === p.id ? " checked disabled" : isOwnCoach(p.id) ? " checked" : ""}> künftiger Trainer${plannedCoach() === p.id ? " (Trainer-Planung)" : ""}</label></div>
+    ${planBlock(p.id)}
     <h3>Fertigkeiten</h3>${skillRows}
     <h3>Beste Positionen</h3><div class="pc-poss">${posCards}</div>
     ${trainHtml ? `<h3>Training und Entwicklung</h3>${trainHtml}` : ""}
     <h3>Letztes Spiel</h3><p class="sub">${last}</p>
     <div class="pc-actions">${actions}</div>`;
+}
+
+/** Block „Kaderplanung“ der Spielerkarte: Rolle, Warum, Stärke heute und in zwei Saisons (mit/ohne Training) */
+function planBlock(id: number): string {
+  const x = state.squadPlan?.players.find((y) => y.player.id === id);
+  if (!x) return "";
+  const trained = x.laterTrained !== undefined && x.laterTrained > x.later + 0.005;
+  const stars = starsOf(id);
+  return `<h3>Kaderplanung</h3>
+    <div class="pc-plan">
+      <div><span class="sp-role ${x.role}">${esc(PLAN_ROLE_DE[x.role])}</span> <span class="sub">${esc(GROUP_DE[x.group])}</span></div>
+      <p class="sub">${esc(x.reason)}</p>
+      <div class="pc-plan-v"><span>Stärke heute <b>${deNum(x.now, 1)}</b></span><span>in zwei Saisons <b>${deNum(x.later, 1)}</b></span>${trained ? `<span>mit Training <b>${deNum(x.laterTrained!, 1)}</b></span>` : ""}</div>
+      <div class="sub">${stars ? `Trainee ${"★".repeat(stars)}${x.trainingSlot ? ", hat einen Trainingsplatz im B-Kader" : ""}` : "kein Trainee"}</div>
+    </div>`;
 }
 
 function initPlayerCard() {
@@ -908,9 +934,7 @@ function initPlayerCard() {
       if (suggestedTiers().get(cardPlayer) === tier) delete state.squadOwn[cardPlayer];
       else state.squadOwn[cardPlayer] = tier;
       saveOwnSquads();
-      renderPlayerCard();
-      renderLineup();
-      renderTrainingWeek();
+      starsChanged();
       return;
     }
     if (el.closest("[data-pcdev]")) {
