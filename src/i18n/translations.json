@@ -10906,7 +10906,7 @@
    "Trainees",
    "Aprendices",
    "Allievi",
-   "Trenowani"
+   "Wychowankowie"
   ],
   "keine Sterne vergeben": [
    "no stars given",
@@ -10925,6 +10925,36 @@
    "{0} años, con entrenamiento {1} de los titulares en dos temporadas (sin él {2}); aún sin plaza de entrenamiento.",
    "{0} anni, con allenamento {1} dei titolari tra due stagioni (senza {2}); ancora nessun posto di allenamento.",
    "{0} lat, z treningiem za dwa sezony {1} podstawowych (bez {2}); jeszcze bez miejsca treningowego."
+  ],
+  "Stärke heute": [
+   "Strength today",
+   "Fuerza hoy",
+   "Forza oggi",
+   "Siła dziś"
+  ],
+  "in zwei Saisons": [
+   "in two seasons",
+   "en dos temporadas",
+   "tra due stagioni",
+   "za dwa sezony"
+  ],
+  "mit Training": [
+   "with training",
+   "con entrenamiento",
+   "con allenamento",
+   "z treningiem"
+  ],
+  "hat einen Trainingsplatz im B-Kader": [
+   "has a training slot in the B squad",
+   "tiene plaza de entrenamiento en el equipo B",
+   "ha un posto di allenamento nella squadra B",
+   "ma miejsce treningowe w składzie B"
+  ],
+  "Trainee {0}": [
+   "Trainee {0}",
+   "Aprendiz {0}",
+   "Allievo {0}",
+   "Wychowanek {0}"
   ]
  }
 }

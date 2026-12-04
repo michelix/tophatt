@@ -168,6 +168,15 @@ describe("Talente mit Training", () => {
     expect(ex.players.find((y) => y.player.id === young.id)!.role).toBe("surplus");
   });
 
+  it("Torhüter zählen mit Training nur im Torwarttraining", () => {
+    const k = base.players.find((x) => x.group === "goal" && x.role !== "starter" && x.player.age <= 21);
+    if (!k) return;
+    const p = planWholeSquad(hrf.players, positions, flat(), { training: t, trainedProjection: flat({ [k.player.id]: 4 }) });
+    expect(p.players.find((y) => y.player.id === k.player.id)!.laterTrained).toBeUndefined();
+    const q = planWholeSquad(hrf.players, positions, flat(), { training: TRAININGS[9], trainedProjection: flat({ [k.player.id]: 4 }) });
+    expect(q.players.find((y) => y.player.id === k.player.id)!.laterTrained).toBeDefined();
+  });
+
   it("über 21 zählt nur die normale Prognose", () => {
     const old = base.players.find((x) => x.role === "surplus" && x.player.age > 21);
     if (!old) return;

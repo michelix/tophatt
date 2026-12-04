@@ -6,7 +6,7 @@
 // Überhang samt Gehalt und konkrete Schritte. Stärke wie in squad.ts: HO-Positionsstärke heute
 // und mit den projizierten Fertigkeiten (Training und Altersabbau) in zwei Saisons.
 
-import { type FieldPosition, type Player, Role } from "./model";
+import { type FieldPosition, type Player, Role, isKeeperType } from "./model";
 import { type LineupSector, lineupSector, playerPositionRating } from "./rating";
 import { DEV_SKILLS, type ProjectionPoint } from "./development";
 import { GROUPS, GROUP_DE } from "./squad";
@@ -175,6 +175,8 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
   if (opts.trainedProjection)
     for (const p of players) {
       if (p.age > TALENT_MAX_AGE || opts.exclude?.has(p.id)) continue;
+      // Torhüter bekommen im B-Kader nur im Torwarttraining einen Trainingsplatz
+      if (isKeeperType(p) && opts.training?.skill !== "keeper") continue;
       const pts = opts.trainedProjection(p);
       laterTrained.set(p.id, atPoint(p, pts[Math.min(PLAN_WEEKS, pts.length - 1)]));
     }
