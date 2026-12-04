@@ -19,6 +19,24 @@ describe("Verlauf", () => {
     expect(weekOf(new Date(2026, 10, 15, 12, 0))).toBe("2026-11-13"); // Sonntag
   });
 
+  it("zählt eine HRF vom Freitag vor dem Trainingsupdate noch zur alten Woche", () => {
+    // Training läuft Freitag 00:30; die HRF entstand 00:10, also vorher.
+    const before = patch(text, { date: "2026-11-20 00:10:00", TrainingDate: "2026-11-20 00:30:00" });
+    expect(snapshotFromHrf(before)!.week).toBe("2026-11-13");
+    const after = patch(text, { date: "2026-11-20 00:40:00", TrainingDate: "2026-11-27 00:30:00" });
+    expect(snapshotFromHrf(after)!.week).toBe("2026-11-20");
+  });
+
+  it("ordnet auch Ligen mit Training am Donnerstagabend richtig zu", () => {
+    const s = patch(text, { date: "2026-11-27 09:00:00", TrainingDate: "2026-11-26 21:00:00" });
+    // Kein plausibles nächstes Training (liegt vor der HRF): Kalender wie bisher
+    expect(snapshotFromHrf(s)!.week).toBe("2026-11-27");
+    const thu = patch(text, { date: "2026-11-26 20:00:00", TrainingDate: "2026-11-26 21:00:00" });
+    expect(snapshotFromHrf(thu)!.week).toBe("2026-11-20");
+    const thuAfter = patch(text, { date: "2026-11-26 22:00:00", TrainingDate: "2026-12-03 21:00:00" });
+    expect(snapshotFromHrf(thuAfter)!.week).toBe("2026-11-27");
+  });
+
   it("liest Training, Personal, Mannschaft und Kader aus der HRF", () => {
     const s = snapshotFromHrf(text)!;
     expect(s.week).toBe("2026-11-13");

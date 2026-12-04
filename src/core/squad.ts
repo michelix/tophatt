@@ -87,6 +87,11 @@ export interface SquadGroup {
   members: GroupMember[];
 }
 
+/** Zweitgruppe: Anteil an der eigenen relativen Bestleistung … */
+const SECOND_GROUP_OWN = 0.85;
+/** … und am Gruppenbesten, ab dem ein Spieler auch dort erscheint */
+const SECOND_GROUP_TOP = 0.7;
+
 /**
  * Kader nach Mannschaftsteilen: jeder Spieler erscheint in seiner besten Gruppe und dort, wo er mindestens
  * 85 % seiner relativen Bestleistung und 70 % des Gruppenbesten erreicht (Allrounder tauchen mehrfach auf).
@@ -98,7 +103,7 @@ export function squadGroups(players: Player[]): SquadGroup[] {
   const best = new Map(players.map((p) => [p.id, GROUPS.reduce((a, b) => (rel(p, b) > rel(p, a) ? b : a))]));
   return GROUPS.map((g) => {
     const members = players
-      .filter((p) => best.get(p.id) === g || (rel(p, g) >= 0.85 * rel(p, best.get(p.id)!) && rel(p, g) >= 0.7))
+      .filter((p) => best.get(p.id) === g || (rel(p, g) >= SECOND_GROUP_OWN * rel(p, best.get(p.id)!) && rel(p, g) >= SECOND_GROUP_TOP))
       .map((p) => {
         const av = availability(p);
         const st = staminaShare(p.stamina);

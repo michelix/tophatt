@@ -263,9 +263,15 @@ export function parseHoData(json: string): HoData {
 
 export const isOwn = (m: { homeId: number; awayId: number }, teamId: number) => m.homeId === teamId || m.awayId === teamId;
 
+const HOUR_MS = 3600_000;
+/** Ein Spiel gilt noch bis so lange nach Anpfiff als kommend (es läuft vielleicht gerade). */
+const MATCH_RUNNING_MS = 2 * HOUR_MS;
+/** HO-Spielerstand und HRF gelten als derselbe Stand, wenn sie höchstens so weit auseinanderliegen. */
+const SAME_DOWNLOAD_MS = 6 * HOUR_MS;
+
 /** Kommende eigene Spiele (Liga und Pokal zuerst relevant), nach Datum */
 export function upcomingMatches(d: HoData, now = new Date()): HoMatch[] {
-  return d.matches.filter((m) => isOwn(m, d.teamId) && !m.finished && m.date.getTime() > now.getTime() - 2 * 3600e3).sort((a, z) => a.date.getTime() - z.date.getTime());
+  return d.matches.filter((m) => isOwn(m, d.teamId) && !m.finished && m.date.getTime() > now.getTime() - MATCH_RUNNING_MS).sort((a, z) => a.date.getTime() - z.date.getTime());
 }
 
 export function recentMatches(d: HoData, count = 5): HoMatch[] {
@@ -363,7 +369,7 @@ export function applyHoSubskills(players: Player[], ho: HoData | null, hrfDate: 
     const list = ho.history.get(p.id);
     if (!list?.length) continue;
     const snap = list.reduce((a, b) => (Math.abs(b.date.getTime() - at) < Math.abs(a.date.getTime() - at) ? b : a));
-    if (Math.abs(snap.date.getTime() - at) > 6 * 3600_000) continue;
+    if (Math.abs(snap.date.getTime() - at) > SAME_DOWNLOAD_MS) continue;
     const subs: Partial<Record<SubSkill, number>> = {};
     for (const k of keys) {
       const whole = Math.floor(snap[k]);
