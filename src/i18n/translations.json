@@ -11094,6 +11094,48 @@
    "Se una categoria era esaurita in almeno metà delle partite, la domanda è probabilmente maggiore; allora TopHatt usa la stima di HO (fan club × 20 secondo la ripartizione di HO).",
    "Jeśli kategoria była wyprzedana w co najmniej połowie meczów, popyt jest prawdopodobnie większy; wtedy TopHatt bierze szacunek HO (fanklub × 20 według podziału HO)."
   ],
+  "Noch keine VIP-Logen: TopHatt schätzt die VIP-Nachfrage nach HOs Schlüssel (2,5 % von Fanclub × 20).": [
+   "No VIP boxes yet: TopHatt estimates VIP demand with HO's split (2.5 % of fan club × 20).",
+   "Aún no hay palcos VIP: TopHatt estima la demanda VIP con el reparto de HO (2,5 % de club de fans × 20).",
+   "Ancora nessuna tribuna VIP: TopHatt stima la domanda VIP con la ripartizione di HO (2,5 % di fan club × 20).",
+   "Brak lóż VIP: TopHatt szacuje popyt VIP według podziału HO (2,5 % z fanklubu × 20)."
+  ],
+  "Ohne Logen gibt es keine VIP-Verkäufe; dann gilt für VIP ebenfalls HOs Schlüssel.": [
+   "Without boxes there can be no VIP sales; then HO's split is used for VIP as well.",
+   "Sin palcos no puede haber ventas VIP; entonces también se usa el reparto de HO para VIP.",
+   "Senza tribune non ci sono vendite VIP; allora anche per i VIP vale la ripartizione di HO.",
+   "Bez lóż nie ma sprzedaży VIP; wtedy także dla VIP obowiązuje podział HO."
+  ],
+  "{0}: noch keine": [
+   "{0}: none yet",
+   "{0}: aún ninguno",
+   "{0}: ancora nessuna",
+   "{0}: jeszcze brak"
+  ],
+  "geschätzt nach HOs Schlüssel": [
+   "estimated with HO's split",
+   "estimado con el reparto de HO",
+   "stimato con la ripartizione di HO",
+   "szacowane według podziału HO"
+  ],
+  "Faustregel: erst ab etwa {0} Fanclub-Mitgliedern ausbauen, außer das Stadion ist mehrfach ausverkauft.": [
+   "Rule of thumb: only expand from about {0} fan club members, unless the stadium has sold out several times.",
+   "Regla general: ampliar solo a partir de unos {0} socios del club de fans, salvo que el estadio se haya agotado varias veces.",
+   "Regola pratica: ampliare solo da circa {0} membri del fan club, a meno che lo stadio sia andato esaurito più volte.",
+   "Zasada: rozbudowuj dopiero od około {0} członków fanklubu, chyba że stadion był wielokrotnie wyprzedany."
+  ],
+  "Bei dir war es in {0} Liga-Heimspielen ausverkauft, der Ausbau ist also gedeckt.": [
+   "Yours sold out in {0} league home games, so the expansion is justified.",
+   "El tuyo se agotó en {0} partidos de liga en casa, así que la ampliación está justificada.",
+   "Il tuo è andato esaurito in {0} partite di campionato in casa, quindi l'ampliamento è giustificato.",
+   "Twój był wyprzedany w {0} ligowych meczach u siebie, więc rozbudowa jest uzasadniona."
+  ],
+  "Dein Fanclub hat erst {0} Mitglieder und das Stadion war nicht mehrfach ausverkauft; lieber noch warten.": [
+   "Your fan club has only {0} members and the stadium has not sold out several times; better wait.",
+   "Tu club de fans solo tiene {0} socios y el estadio no se ha agotado varias veces; mejor esperar.",
+   "Il tuo fan club ha solo {0} membri e lo stadio non è andato esaurito più volte; meglio aspettare.",
+   "Twój fanklub ma dopiero {0} członków, a stadion nie był wielokrotnie wyprzedany; lepiej poczekać."
+  ],
   "Gezählt werden nur Liga-Heimspiele; Pokal- und Freundschaftsspiele stehen in der Tabelle, bringen aber keinen Ertrag in die Rechnung.": [
    "Only league home matches count; cup and friendly matches appear in the table but add no income to the calculation.",
    "Solo cuentan los partidos de liga en casa; los de copa y amistosos aparecen en la tabla, pero no aportan ingresos al cálculo.",
@@ -11201,12 +11243,6 @@
    "Sin cuello de botella: ninguna categoría se agotó y el crecimiento de fans esperado no llena plazas nuevas.",
    "Nessun collo di bottiglia: nessuna categoria era esaurita e la crescita prevista dei tifosi non riempie nuovi posti.",
    "Brak wąskiego gardła: żadna kategoria nie była wyprzedana, a oczekiwany wzrost kibiców nie zapełni nowych miejsc."
-  ],
-  "HOs Schlüssel sähe {0} VIP-Plätze vor – ohne VIP-Verkäufe nicht in der Empfehlung.": [
-   "HO's split would plan {0} VIP seats – without VIP sales not part of the recommendation.",
-   "El reparto de HO preveía {0} plazas VIP – sin ventas VIP no entran en la recomendación.",
-   "La ripartizione di HO prevedrebbe {0} posti VIP – senza vendite VIP non rientrano nel consiglio.",
-   "Podział HO przewidywałby {0} miejsc VIP – bez sprzedaży VIP nie są w rekomendacji."
   ],
   "Trage Plätze ein, um einen Bauplan zu prüfen.": [
    "Enter seats to check a construction plan.",

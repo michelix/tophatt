@@ -6,6 +6,8 @@
 import {
   ARENA_RULES,
   CATS,
+  FANCLUB_RULE,
+  SOLD_OUT_RULE,
   type ArenaSnapshot,
   type Attendance,
   type Cat,
@@ -15,8 +17,8 @@ import {
   evaluatePlan,
   fanTrend,
   recommend,
+  soldOutGames,
   totalSeats,
-  vipHint,
   zeroSeats,
 } from "../core/arena";
 import { checkAffordability, type FinanceSnapshot, type PastWeek } from "../core/finance";
@@ -89,7 +91,6 @@ function skeleton(c: Ctx): string {
     c.att.source === "fallback"
       ? `<p class="sub">Schätzung ohne Auslastungsdaten aus HO – in HO „Daten herunterladen“ und TopHatt neu laden.</p>`
       : "";
-  const cats = CATS.filter((k) => k !== "vip" || c.att.vipHasSales);
   return `
   <div id="arVerdict"></div>
   ${expanding}${fallback}
@@ -104,10 +105,10 @@ function skeleton(c: Ctx): string {
   <h3>Bauplan</h3>
   <div class="fin-plan ar-plan">
     <div class="controls">
-      ${cats.map((k) => `<label>${CAT_DE[k]}<input data-cat="${k}" type="number" step="100" value="0"></label>`).join("")}
+      ${CATS.map((k) => `<label>${CAT_DE[k]}<input data-cat="${k}" type="number" step="100" value="0"></label>`).join("")}
       <button type="button" id="arTakeRec">Empfehlung übernehmen</button>
     </div>
-    ${c.att.vipHasSales ? "" : `<p class="sub" id="arVipHint"></p>`}
+    ${c.att.vipFromKey ? `<p class="sub">Noch keine VIP-Logen: TopHatt schätzt die VIP-Nachfrage nach HOs Schlüssel (2,5 % von Fanclub × 20).</p>` : ""}
     <div class="controls" style="margin-top:10px">
       <label>Fanwachstum je Saison (%)<input id="arGrowth" type="number" step="1" value="${Math.round(growth() * 100)}" title="Standard: Trend des Fanclubs"></label>
       <button type="button" id="arTrend">Trend verwenden</button>
@@ -120,15 +121,18 @@ function skeleton(c: Ctx): string {
   </div>
 
   <details><summary>Wie rechnet TopHatt?</summary>
-    <p class="sub">Ticketpreise, Bau- und Unterhaltskosten wie in HO. Aus den letzten Liga-Heimspielen ergibt sich, wie viele Zuschauer je Fanclub-Mitglied pro Kategorie kamen. War eine Kategorie in mindestens der Hälfte der Spiele ausverkauft, liegt die Nachfrage vermutlich darüber; dann nimmt TopHatt HOs Schätzung (Fanclub × 20 nach HOs Schlüssel). Gezählt werden nur Liga-Heimspiele; Pokal- und Freundschaftsspiele stehen in der Tabelle, bringen aber keinen Ertrag in die Rechnung. Der Zeitraum beginnt, wenn der Ausbau fertig ist.</p>
+    <p class="sub">Ticketpreise, Bau- und Unterhaltskosten wie in HO. Aus den letzten Liga-Heimspielen ergibt sich, wie viele Zuschauer je Fanclub-Mitglied pro Kategorie kamen. War eine Kategorie in mindestens der Hälfte der Spiele ausverkauft, liegt die Nachfrage vermutlich darüber; dann nimmt TopHatt HOs Schätzung (Fanclub × 20 nach HOs Schlüssel). Ohne Logen gibt es keine VIP-Verkäufe; dann gilt für VIP ebenfalls HOs Schlüssel. Gezählt werden nur Liga-Heimspiele; Pokal- und Freundschaftsspiele stehen in der Tabelle, bringen aber keinen Ertrag in die Rechnung. Der Zeitraum beginnt, wenn der Ausbau fertig ist.</p>
   </details>`;
 }
 
 function attendanceHtml(att: Attendance): string {
   if (!att.matches.length) return `<p class="sub">Keine Heimspiele aus HO bekannt.</p>`;
   const n = att.league.length;
-  const summary = CATS.filter((k) => k !== "vip" || att.vipHasSales)
-    .map((k) => `<span>${CAT_DE[k]}: ${att.fullCount[k]} von ${n} ausverkauft${att.estimated[k] && att.source === "ho" ? ` <span class="status warning">geschätzt, Nachfrage über Kapazität</span>` : ""}</span>`)
+  const summary = CATS.map((k) =>
+    k === "vip" && att.vipFromKey
+      ? `<span>${CAT_DE[k]}: noch keine <span class="status warning">geschätzt nach HOs Schlüssel</span></span>`
+      : `<span>${CAT_DE[k]}: ${att.fullCount[k]} von ${n} ausverkauft${att.estimated[k] && att.source === "ho" ? ` <span class="status warning">geschätzt, Nachfrage über Kapazität</span>` : ""}</span>`,
+  )
     .join("<br>");
   const cell = (m: Attendance["matches"][number], k: Cat) =>
     `<td class="num${m.full[k] ? " ar-full" : ""}">${int(m.sold[k])} / ${int(m.capacity[k])}</td>`;
@@ -205,15 +209,24 @@ function update() {
   const v = root.querySelector("#arVerdict")!;
   v.innerHTML = r
     ? `<div class="fin-verdict good"><span class="status good"><i>✓</i>Lohnt sich</span>
-        <div>Empfohlener Ausbau: <b>${planText(r.add)}</b> · amortisiert in ~${r.result.paybackSeasons!.toLocaleString(loc(), { maximumFractionDigits: 1 })} Saisons · Kosten ${eur(r.result.buildCost)}</div></div>`
+        <div>Empfohlener Ausbau: <b>${planText(r.add)}</b> · amortisiert in ~${r.result.paybackSeasons!.toLocaleString(loc(), { maximumFractionDigits: 1 })} Saisons · Kosten ${eur(r.result.buildCost)}</div>${fanclubRule(c)}</div>`
     : `<div class="fin-verdict warning"><span class="status warning"><i>!</i>Kein Ausbau</span>
         <div>Ein Ausbau lohnt sich derzeit nicht.</div><div class="sub">${reason(c.att)}</div></div>`;
 
-  const hint = root.querySelector("#arVipHint");
-  if (hint) hint.textContent = `HOs Schlüssel sähe ${int(vipHint(totalSeats(res.seatsAfter)))} VIP-Plätze vor – ohne VIP-Verkäufe nicht in der Empfehlung.`;
-
   root.querySelector("#arResult")!.innerHTML = resultHtml(res);
   root.querySelector("#arCash")!.innerHTML = cashHtml(res);
+}
+
+/** Faustregel des Arenasizers (ht-links): erst ab ~800 Fanclub-Mitgliedern, außer mehrfach ausverkauft. */
+function fanclubRule(c: Ctx): string {
+  if (c.arena.fanclub >= FANCLUB_RULE) return "";
+  const n = soldOutGames(c.att);
+  const rule = `Faustregel: erst ab etwa ${FANCLUB_RULE} Fanclub-Mitgliedern ausbauen, außer das Stadion ist mehrfach ausverkauft.`;
+  const you =
+    n >= SOLD_OUT_RULE
+      ? `Bei dir war es in ${n} Liga-Heimspielen ausverkauft, der Ausbau ist also gedeckt.`
+      : `Dein Fanclub hat erst ${int(c.arena.fanclub)} Mitglieder und das Stadion war nicht mehrfach ausverkauft; lieber noch warten.`;
+  return `<div class="sub">${rule}<br>${you}</div>`;
 }
 
 function reason(att: Attendance): string {

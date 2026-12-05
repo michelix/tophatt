@@ -40,7 +40,7 @@ describe("Hattrick-Werte", () => {
   });
 });
 
-import { analyzeAttendance, type ArenaSnapshot, type Seats } from "../src/core/arena";
+import { analyzeAttendance, type ArenaSnapshot, type Seats, soldOutGames } from "../src/core/arena";
 import { type HoArenaData, type HoArenaMatch, parseHoData } from "../src/core/hodata";
 
 const S = (terraces: number, basic = 0, roof = 0, vip = 0): Seats => ({ terraces, basic, roof, vip });
@@ -122,13 +122,34 @@ describe("Auslastung", () => {
     expect(att.source).toBe("fallback");
     expect(att.quota.basic).toBeCloseTo(20 * 0.235);
     expect(att.estimated.basic).toBe(true);
+    expect(att.quota.vip).toBeCloseTo(20 * 0.025);
+    expect(att.vipFromKey).toBe(true);
+  });
+
+  it("ohne Logen: VIP-Nachfrage nach HOs Schlüssel, als geschätzt markiert", () => {
+    const att = analyzeAttendance(ho([game("2026-09-01", S(8000, 3000, 1000, 0))]), snap());
+    expect(att.vipHasSales).toBe(false);
+    expect(att.vipFromKey).toBe(true);
+    expect(att.estimated.vip).toBe(true);
+    expect(att.quota.vip).toBeCloseTo(20 * 0.025);
+  });
+
+  it("Logen vorhanden, aber nichts verkauft: VIP-Quote 0", () => {
+    const att = analyzeAttendance(
+      ho([game("2026-09-01", S(8000, 3000, 1000, 0))], [{ date: new Date("2026-01-01T00:00:00"), seats: S(8000, 3000, 1000, 300) }]),
+      snap(),
+    );
+    expect(att.vipFromKey).toBe(false);
+    expect(att.estimated.vip).toBe(false);
     expect(att.quota.vip).toBe(0);
   });
 
-  it("ohne VIP-Verkäufe ist die VIP-Quote 0", () => {
-    const att = analyzeAttendance(ho([game("2026-09-01", S(8000, 3000, 1000, 0))]), snap());
-    expect(att.vipHasSales).toBe(false);
-    expect(att.quota.vip).toBe(0);
+  it("zählt Liga-Heimspiele, in denen eine Kategorie ausverkauft war", () => {
+    const att = analyzeAttendance(
+      ho([game("2026-09-01", S(8000, 2000, 500)), game("2026-09-15", S(7000, 2000, 1000)), game("2026-10-01", S(7000, 2000, 500))]),
+      snap(),
+    );
+    expect(soldOutGames(att)).toBe(2);
   });
 });
 
@@ -152,11 +173,11 @@ describe("HO-Daten: Stadion", () => {
   });
 });
 
-import { type Attendance, evaluatePlan, fanTrend, recommend, vipHint } from "../src/core/arena";
+import { type Attendance, evaluatePlan, fanTrend, recommend } from "../src/core/arena";
 
 const att = (quota: Seats): Attendance => ({
   source: "ho", matches: [], league: [], fullCount: { terraces: 0, basic: 0, roof: 0, vip: 0 },
-  quota, estimated: { terraces: false, basic: false, roof: false, vip: false }, vipHasSales: false,
+  quota, estimated: { terraces: false, basic: false, roof: false, vip: false }, vipHasSales: false, vipFromKey: false,
 });
 const NONE = S(0, 0, 0, 0);
 
@@ -244,13 +265,16 @@ describe("Empfehlung", () => {
     expect(recommend(snap(), att(S(12, 4, 1.5)), -0.1, 2)).toBeNull();
   });
 
-  it("ohne VIP-Verkäufe nie VIP, auch wenn die Quote hoch wäre", () => {
-    const rec = recommend(snap(), att(S(15, 4, 1.5, 5)), 0.05, 2);
-    expect(rec?.add.vip ?? 0).toBe(0);
+  it("ohne Logen: VIP nach HOs Schlüssel in der Empfehlung (wie Arenasizer)", () => {
+    // 662 Mitglieder × 0,5 ≈ 331 VIP-Zuschauer → 300 Logen in 100er-Schritten
+    const rec = recommend(snap({ fanclub: 662 }), att(S(12, 4, 1.5, 0.5)), 0, 2)!;
+    expect(rec.add.vip).toBe(300);
+    expect(rec.result.worthIt).toBe(true);
   });
 
-  it("VIP-Hinweis nach HOs Schlüssel", () => {
-    expect(vipHint(12000)).toBe(300);
+  it("VIP-Quote 0 → keine Logen", () => {
+    const rec = recommend(snap(), att(S(15, 4, 1.5, 0)), 0.05, 2);
+    expect(rec?.add.vip ?? 0).toBe(0);
   });
 });
 
