@@ -106,6 +106,24 @@ describe("Auslastung", () => {
     expect(att.quota.terraces).toBeCloseTo(3000 / 600);
   });
 
+  it("vor dem ersten bekannten Stand: Anfangsstadion gilt auch davor, wenn die Verkäufe passen", () => {
+    const cap = [{ date: new Date("2026-11-15T00:00:00"), seats: S(8000, 3000, 1000, 0) }];
+    const att = analyzeAttendance(
+      ho([game("2026-10-17", S(6000, 2000, 1000)), game("2026-11-14", S(6500, 2500, 1000)), game("2026-11-28", S(7000, 2800, 1000))], cap),
+      snap(),
+    );
+    expect(att.league).toHaveLength(3);
+    expect(att.fullCount.roof).toBe(3);
+    expect(att.matches.every((m) => m.capacity.terraces === 8000)).toBe(true);
+  });
+
+  it("Verkäufe über dem ältesten Stand: Spiel davor zählt nicht", () => {
+    const cap = [{ date: new Date("2026-11-15T00:00:00"), seats: S(8000, 3000, 1000, 0) }];
+    const att = analyzeAttendance(ho([game("2026-10-17", S(9000, 2000, 1000)), game("2026-11-28", S(7000, 2800, 1000))], cap), snap());
+    expect(att.league).toHaveLength(1);
+    expect(att.matches.find((m) => !m.capacityKnown)?.date.toISOString().slice(0, 10)).toBe("2026-10-17");
+  });
+
   it("wertet nur die letzten 16 Liga-Heimspiele aus", () => {
     const games = Array.from({ length: 20 }, (_, i) => game(`2026-${String(1 + Math.floor(i / 2)).padStart(2, "0")}-${i % 2 ? "15" : "01"}`, S(1000)));
     expect(analyzeAttendance(ho(games), snap()).league).toHaveLength(16);

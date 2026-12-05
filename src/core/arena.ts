@@ -103,7 +103,7 @@ export interface MatchUse {
   sold: Seats;
   /** Kapazität zum Spielzeitpunkt */
   capacity: Seats;
-  /** false = vor dem ersten bekannten Stadionstand (zählt nicht zur Quote) */
+  /** false = vor dem ersten bekannten Stadionstand, und der war nicht das Anfangsstadion (zählt nicht zur Quote) */
   capacityKnown: boolean;
   full: Record<Cat, boolean>;
   /** Fanclub zum Spiel */
@@ -145,14 +145,22 @@ const median = (xs: number[]) => {
 
 const perCat = <T>(f: (k: Cat) => T): Record<Cat, T> => ({ terraces: f("terraces"), basic: f("basic"), roof: f("roof"), vip: f("vip") });
 
+const fits = (sold: Seats, cap: Seats) => CATS.every((k) => sold[k] <= cap[k]);
+/** Anfangsstadion jedes neuen Vereins */
+export const STARTER_ARENA: Seats = { terraces: 8000, basic: 3000, roof: 1000, vip: 0 };
+const isStarter = (s: Seats) => CATS.every((k) => s[k] === STARTER_ARENA[k]);
+
 export function analyzeAttendance(ho: HoArenaData | null, now: ArenaSnapshot): Attendance {
   const sortCap = [...(ho?.capacity ?? [])].sort((a, z) => a.date.getTime() - z.date.getTime());
   const sortFans = [...(ho?.fans ?? [])].sort((a, z) => a.date.getTime() - z.date.getTime());
   const matches: MatchUse[] = (ho?.matches ?? [])
     .filter((m) => !m.neutral)
     .map((m) => {
-      const known = lastUpTo(sortCap, m.date);
-      // ohne Kapazitäts-Historie gilt das heutige Stadion; mit Historie zählen Spiele davor nicht zur Quote
+      // HO kennt die Stadiongröße oft erst seit kurzem. Ist der älteste Stand noch das Anfangsstadion, war es
+      // vorher dasselbe (sofern die Verkäufe hineinpassen); sonst zählen Spiele davor nicht zur Quote.
+      // Ohne Kapazitäts-Historie gilt das heutige Stadion.
+      const first = sortCap[0];
+      const known = lastUpTo(sortCap, m.date) ?? (first && isStarter(first.seats) && fits(m.sold, first.seats) ? first : undefined);
       const capacity = known?.seats ?? now.seats;
       const capacityKnown = !!known || !sortCap.length;
       const fanclub = m.fanclub > 0 ? m.fanclub : (lastUpTo(sortFans, m.date)?.fanclub ?? now.fanclub);
