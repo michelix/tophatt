@@ -103,7 +103,7 @@ export interface MatchUse {
   sold: Seats;
   /** Kapazität zum Spielzeitpunkt */
   capacity: Seats;
-  /** false = vor dem ersten bekannten Stadionstand (zählt nicht zur Quote) */
+  /** false = vor dem ersten bekannten Stadionstand, und der war nicht das Anfangsstadion (zählt nicht zur Quote) */
   capacityKnown: boolean;
   full: Record<Cat, boolean>;
   /** Fanclub zum Spiel */
@@ -122,6 +122,8 @@ export interface Attendance {
   /** Nachfrage über der Kapazität, geschätzt nach HO */
   estimated: Record<Cat, boolean>;
   vipHasSales: boolean;
+  /** noch keine Logen und keine VIP-Verkäufe: VIP-Nachfrage nach HOs Schlüssel geschätzt */
+  vipFromKey: boolean;
 }
 
 /** so viele Liga-Heimspiele fließen in die Quote ein */
@@ -143,14 +145,22 @@ const median = (xs: number[]) => {
 
 const perCat = <T>(f: (k: Cat) => T): Record<Cat, T> => ({ terraces: f("terraces"), basic: f("basic"), roof: f("roof"), vip: f("vip") });
 
+const fits = (sold: Seats, cap: Seats) => CATS.every((k) => sold[k] <= cap[k]);
+/** Anfangsstadion jedes neuen Vereins */
+export const STARTER_ARENA: Seats = { terraces: 8000, basic: 3000, roof: 1000, vip: 0 };
+const isStarter = (s: Seats) => CATS.every((k) => s[k] === STARTER_ARENA[k]);
+
 export function analyzeAttendance(ho: HoArenaData | null, now: ArenaSnapshot): Attendance {
   const sortCap = [...(ho?.capacity ?? [])].sort((a, z) => a.date.getTime() - z.date.getTime());
   const sortFans = [...(ho?.fans ?? [])].sort((a, z) => a.date.getTime() - z.date.getTime());
   const matches: MatchUse[] = (ho?.matches ?? [])
     .filter((m) => !m.neutral)
     .map((m) => {
-      const known = lastUpTo(sortCap, m.date);
-      // ohne Kapazitäts-Historie gilt das heutige Stadion; mit Historie zählen Spiele davor nicht zur Quote
+      // HO kennt die Stadiongröße oft erst seit kurzem. Ist der älteste Stand noch das Anfangsstadion, war es
+      // vorher dasselbe (sofern die Verkäufe hineinpassen); sonst zählen Spiele davor nicht zur Quote.
+      // Ohne Kapazitäts-Historie gilt das heutige Stadion.
+      const first = sortCap[0];
+      const known = lastUpTo(sortCap, m.date) ?? (first && isStarter(first.seats) && fits(m.sold, first.seats) ? first : undefined);
       const capacity = known?.seats ?? now.seats;
       const capacityKnown = !!known || !sortCap.length;
       const fanclub = m.fanclub > 0 ? m.fanclub : (lastUpTo(sortFans, m.date)?.fanclub ?? now.fanclub);
@@ -160,17 +170,20 @@ export function analyzeAttendance(ho: HoArenaData | null, now: ArenaSnapshot): A
   const league = matches.filter((m) => m.type === 1 && m.fanclub > 0 && m.capacityKnown).slice(0, LEAGUE_GAMES_ANALYZED);
   const fullCount = perCat((k) => league.filter((m) => m.full[k]).length);
   const vipHasSales = league.some((m) => m.sold.vip > 0);
-  const hoQuota = (k: Cat) => (k === "vip" && !vipHasSales ? 0 : ARENA_RULES.fansPerMember.normal * ARENA_RULES.hoShare[k]);
+  // Ohne Logen kann es keine VIP-Verkäufe geben; dann gilt HOs Schlüssel (wie der Arenasizer).
+  // Gab es Logen und niemand kaufte, ist die Nachfrage wirklich 0.
+  const vipFromKey = !vipHasSales && league.every((m) => m.capacity.vip === 0);
+  const hoQuota = (k: Cat) => ARENA_RULES.fansPerMember.normal * ARENA_RULES.hoShare[k];
   if (!league.length) {
-    return { source: "fallback", matches, league, fullCount, quota: perCat(hoQuota), estimated: perCat(() => true), vipHasSales };
+    return { source: "fallback", matches, league, fullCount, quota: perCat(hoQuota), estimated: perCat(() => true), vipHasSales, vipFromKey };
   }
-  const estimated = perCat((k) => (k !== "vip" || vipHasSales) && fullCount[k] >= ARENA_RULES.soldOutShare * league.length);
+  const estimated = perCat((k) => (k === "vip" && vipFromKey) || fullCount[k] >= ARENA_RULES.soldOutShare * league.length);
   const quota = perCat((k) => {
-    if (k === "vip" && !vipHasSales) return 0;
+    if (k === "vip" && vipFromKey) return hoQuota(k);
     const med = median(league.map((m) => m.sold[k] / m.fanclub));
     return estimated[k] ? Math.max(med, hoQuota(k)) : med;
   });
-  return { source: "ho", matches, league, fullCount, quota, estimated, vipHasSales };
+  return { source: "ho", matches, league, fullCount, quota, estimated, vipHasSales, vipFromKey };
 }
 
 const DAY = 86_400_000;
@@ -276,7 +289,6 @@ const STEP = 100;
  * (Mehrertrag über den Zeitraum minus Baukosten des Schritts); zum Schluss das Paket mit Grundkosten prüfen.
  */
 export function recommend(a: ArenaSnapshot, att: Attendance, growthPerSeason: number, seasons: number): { add: Seats; result: PlanResult } | null {
-  const cats = CATS.filter((k) => k !== "vip" || att.vipHasSales);
   const base = seatsAfterExpansion(a);
   const add = zeroSeats();
   const gainOver = (before: Seats, after: Seats) => {
@@ -288,7 +300,7 @@ export function recommend(a: ArenaSnapshot, att: Attendance, growthPerSeason: nu
     const cur = addSeats(base, add);
     let best: Cat | null = null;
     let bestValue = 0;
-    for (const k of cats) {
+    for (const k of CATS) {
       const next = { ...cur, [k]: cur[k] + STEP };
       const value = gainOver(cur, next) - STEP * ARENA_RULES.build[k];
       if (value > bestValue) {
@@ -304,7 +316,12 @@ export function recommend(a: ArenaSnapshot, att: Attendance, growthPerSeason: nu
   return result.worthIt ? { add, result } : null;
 }
 
-/** VIP-Plätze nach HOs Schlüssel für ein Stadion dieser Größe */
-export function vipHint(total: number): number {
-  return Math.round(ARENA_RULES.hoShare.vip * total);
+/** Faustregel (ht-links Arenasizer): erst ab so vielen Fanclub-Mitgliedern ausbauen … */
+export const FANCLUB_RULE = 800;
+/** … außer das Stadion war mindestens so oft ausverkauft */
+export const SOLD_OUT_RULE = 2;
+
+/** Wie oft war das Stadion in den ausgewerteten Liga-Heimspielen in mindestens einer Kategorie ausverkauft? */
+export function soldOutGames(att: Attendance): number {
+  return att.league.filter((m) => CATS.some((k) => m.full[k])).length;
 }
