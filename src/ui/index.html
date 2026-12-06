@@ -50,6 +50,8 @@ a{color:var(--brand)}
 .brand{display:flex;align-items:center;gap:8px;font-family:"Bahnschrift","Segoe UI",sans-serif;font-weight:700;font-size:20px;color:var(--ink);text-decoration:none}
 .brand svg{width:28px;height:28px}
 .team{color:var(--ink-2);font-size:14px}
+.build{font-size:11px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap;cursor:help}
+.build.warn{color:var(--warning-ink);border:1px solid var(--warning);border-radius:999px;padding:1px 8px}
 .spacer{flex:1}
 .chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px 10px;white-space:nowrap}
 .chip.stale{border-color:var(--warning)}
@@ -967,6 +969,7 @@ select.training{border-color:var(--brand);font-weight:600}
       <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 4h14v18H9z" fill="var(--brand)"/><path d="M9 17h14v3H9z" fill="var(--gold)"/><ellipse cx="16" cy="24" rx="14" ry="4" fill="var(--brand)"/></svg>
       TopHatt
     </a>
+    <span class="build" id="buildTag" data-no-i18n hidden></span>
     <span class="team" id="teamName" data-no-i18n></span>
     <span class="spacer"></span>
     <span class="chip" id="dataChip" hidden></span>
