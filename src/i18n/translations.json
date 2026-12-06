@@ -11315,6 +11315,30 @@
    "Plazas totales",
    "Posti totali",
    "Miejsca łącznie"
+  ],
+  "Commit {0} vom {1}": [
+   "Commit {0} from {1}",
+   "Commit {0} del {1}",
+   "Commit {0} del {1}",
+   "Commit {0} z {1}"
+  ],
+  "Branch {0} (nicht main)": [
+   "Branch {0} (not main)",
+   "Rama {0} (no main)",
+   "Branch {0} (non main)",
+   "Gałąź {0} (nie main)"
+  ],
+  "Mit nicht eingecheckten Änderungen gebaut": [
+   "Built with uncommitted changes",
+   "Compilado con cambios sin confirmar",
+   "Compilato con modifiche non salvate nel repository",
+   "Zbudowano z niezatwierdzonymi zmianami"
+  ],
+  "Gebaut am {0}": [
+   "Built on {0}",
+   "Compilado el {0}",
+   "Compilato il {0}",
+   "Zbudowano {0}"
   ]
  }
 }

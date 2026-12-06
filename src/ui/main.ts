@@ -38,7 +38,8 @@ import { cycleStars, isOwnCoach, plannedCoach, resetOwnStars, restoreOwnStars, s
 import { avatarHtml, cutoutAvatars } from "./avatar";
 import { SETTLED_EXPERIENCE } from "../core/portfolio";
 import { loc } from "../core/locale";
-import { LANGS, currentLang, setLang, startI18n, type Lang } from "./i18n";
+import { LANGS, currentLang, setLang, startI18n, translateText, type Lang } from "./i18n";
+import { BUILD, buildLabel } from "./build-info";
 import { esc, statusChip } from "./html";
 import { $, fmtDate, fmtDateTime, fmtShort, type State, state, bruisedOk, myLineup, playersById, teamState, toast, trainingShare, startSkills, app, deNum, skillName } from "./app-state";
 import { ROLE_DE, BENCH_DE, SPECIALTY_DE, SECTOR_NAME } from "./labels";
@@ -1258,6 +1259,7 @@ function init() {
   });
   initTheme();
   initLang();
+  renderBuildTag();
   $("#refresh").addEventListener("click", refresh);
   $("#openSettings").addEventListener("click", openSettings);
   $("#closeSettings").addEventListener("click", () => $<HTMLDialogElement>("#settings").close());
@@ -1346,6 +1348,18 @@ function initTheme() {
   label();
 }
 
+/** Build-Stempel neben dem Logo: Version und Commit, Tooltip mit Branch und Zeiten; gelb, wenn nicht von main oder mit lokalen Änderungen gebaut. */
+function renderBuildTag() {
+  if (!BUILD) return;
+  const tag = $("#buildTag");
+  const fmt = (d: Date) => d.toLocaleString(loc(), { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const b = buildLabel(BUILD, fmt);
+  tag.textContent = b.text;
+  tag.title = b.title.map((l) => translateText(l)).join("\n");
+  tag.classList.toggle("warn", b.warn);
+  tag.hidden = false;
+}
+
 /** Sprachumschalter: Wahl wird gespeichert, ohne Wahl gilt die Browsersprache, sonst Deutsch. */
 function initLang() {
   const sel = $<HTMLSelectElement>("#langSel");
@@ -1353,6 +1367,7 @@ function initLang() {
   sel.value = currentLang();
   sel.addEventListener("change", () => {
     setLang(sel.value as Lang, () => {
+      renderBuildTag();
       if (!state.hrf) return;
       render();
       renderPlayerCard();
