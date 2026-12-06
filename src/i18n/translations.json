@@ -11339,6 +11339,102 @@
    "Compilado el {0}",
    "Compilato il {0}",
    "Zbudowano {0}"
+  ],
+  "Dein Stadion": [
+   "Your stadium",
+   "Tu estadio",
+   "Il tuo stadio",
+   "Twój stadion"
+  ],
+  "{0} Fanclub-Mitglieder": [
+   "{0} fan club members",
+   "{0} socios del club de fans",
+   "{0} membri del fan club",
+   "{0} członków fanklubu"
+  ],
+  "Die Felder starten mit der Empfehlung. Ändere sie, um einen anderen Ausbau durchzurechnen; negative Zahlen bauen Plätze ab.": [
+   "The fields start with the recommendation. Change them to work out a different expansion; negative numbers remove seats.",
+   "Los campos empiezan con la recomendación. Cámbialos para calcular otra ampliación; los números negativos eliminan plazas.",
+   "I campi partono dal consiglio. Modificali per calcolare un altro ampliamento; i numeri negativi tolgono posti.",
+   "Pola zaczynają od rekomendacji. Zmień je, aby przeliczyć inną rozbudowę; liczby ujemne usuwają miejsca."
+  ],
+  "Empfehlung eintragen": [
+   "Fill in recommendation",
+   "Poner la recomendación",
+   "Inserisci il consiglio",
+   "Wpisz rekomendację"
+  ],
+  "nach Ausbau {0}": [
+   "after expansion {0}",
+   "tras la ampliación {0}",
+   "dopo l'ampliamento {0}",
+   "po rozbudowie {0}"
+  ],
+  "Von oben gesehen, die Fläche jeder Tribüne entspricht ihrer Platzzahl. Gold schraffiert ist der Ausbau aus dem Bauplan.": [
+   "Seen from above, the area of each stand matches its number of seats. Gold hatching is the expansion from the building plan.",
+   "Visto desde arriba, el área de cada grada corresponde a su número de plazas. El rayado dorado es la ampliación del plan de obra.",
+   "Visto dall'alto, l'area di ogni tribuna corrisponde al suo numero di posti. Il tratteggio oro è l'ampliamento del piano di costruzione.",
+   "Widok z góry, powierzchnia każdej trybuny odpowiada liczbie miejsc. Złote kreskowanie to rozbudowa z planu budowy."
+  ],
+  "noch keine, geschätzt nach HOs Schlüssel": [
+   "none yet, estimated with HO's key",
+   "aún ninguno, estimado con la clave de HO",
+   "ancora nessuno, stimato con la chiave di HO",
+   "jeszcze brak, szacowane wg klucza HO"
+  ],
+  "Nachfrage über Kapazität": [
+   "demand above capacity",
+   "demanda por encima de la capacidad",
+   "domanda oltre la capienza",
+   "popyt powyżej pojemności"
+  ],
+  "Ausverkauft": [
+   "Sold out",
+   "Agotado",
+   "Esaurito",
+   "Wyprzedane"
+  ],
+  "(Liga)": [
+   "(league)",
+   "(liga)",
+   "(campionato)",
+   "(liga)"
+  ],
+  "Alle Heimspiele ({0})": [
+   "All home matches ({0})",
+   "Todos los partidos en casa ({0})",
+   "Tutte le partite in casa ({0})",
+   "Wszystkie mecze u siebie ({0})"
+  ],
+  "Verkauft / Kapazität zum Spielzeitpunkt; rot = ausverkauft.": [
+   "Sold / capacity at match time; red = sold out.",
+   "Vendidas / capacidad en el momento del partido; rojo = agotado.",
+   "Venduti / capienza al momento della partita; rosso = esaurito.",
+   "Sprzedane / pojemność w dniu meczu; czerwone = wyprzedane."
+  ],
+  "Rechnung": [
+   "Calculation",
+   "Cálculo",
+   "Calcolo",
+   "Rachunek"
+  ],
+  "Die Felder zeigen bereits die Empfehlung": [
+   "The fields already show the recommendation",
+   "Los campos ya muestran la recomendación",
+   "I campi mostrano già il consiglio",
+   "Pola pokazują już rekomendację"
+  ],
+  "Felder wieder auf den empfohlenen Ausbau setzen": [
+   "Reset the fields to the recommended expansion",
+   "Volver a poner la ampliación recomendada",
+   "Riporta i campi all'ampliamento consigliato",
+   "Przywróć pola do zalecanej rozbudowy"
+  ],
+  "Stadionplan": [
+   "Stadium plan",
+   "Plano del estadio",
+   "Pianta dello stadio",
+   "Plan stadionu"
   ]
  }
 }
