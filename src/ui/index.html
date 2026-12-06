@@ -197,6 +197,37 @@ select,input[type=number]{font:inherit;font-size:14px;padding:6px 8px;border:1px
 .fin-plan input[type=number]{min-width:0;width:150px}
 .fin-verdict{display:grid;gap:4px;margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-left-width:4px;border-radius:8px;background:var(--surface)}
 .ar-full{font-weight:700;color:var(--critical)}
+.ar-hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"head head" "map stands";gap:4px 24px;align-items:center;margin-bottom:4px}
+.ar-hero-head{grid-area:head}.ar-hero-head h3{margin:4px 0 2px;font-size:17px}.ar-hero-head .sub{margin:0}
+.ar-map{grid-area:map;margin:0}.ar-map svg{display:block;width:100%;height:auto}.ar-map figcaption{margin-top:2px;font-size:12px}
+.ar-stands{grid-area:stands}
+.ar-pitch .ar-lines rect,.ar-pitch .ar-lines line,.ar-pitch .ar-lines circle{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.5}
+.ar-total-bg{fill:color-mix(in srgb,var(--surface) 88%,transparent)}
+.ar-total{font:700 26px "Bahnschrift","Segoe UI",sans-serif;fill:var(--ink)}
+.ar-total-sub{font-size:12px;fill:var(--muted)}
+.ar-total-new{font-size:12px;font-weight:600;fill:var(--gold)}
+.ar-stand{fill:var(--ink-2);opacity:.78}
+.ar-new{fill:url(#arHatch);stroke:var(--gold);stroke-width:1.2}
+.ar-hatch-bg{fill:color-mix(in srgb,var(--gold) 22%,transparent)}.ar-hatch{stroke:var(--gold);stroke-width:2.5}
+.ar-gone{fill:url(#arGone);stroke:var(--critical);stroke-width:1;stroke-dasharray:3 2}.ar-gone-line{stroke:var(--critical);stroke-width:1.5}
+.ar-empty{fill:none;stroke:var(--muted);stroke-width:1;stroke-dasharray:4 3}
+.ar-map text{font-size:13px;fill:var(--ink-2)}
+.ar-map .ar-num{font-weight:700;fill:var(--ink)}
+.ar-plus{color:var(--gold);fill:var(--gold);font-weight:700}
+.ar-table{width:100%;border-collapse:collapse;font-size:14px}
+.ar-table th,.ar-table td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;font-weight:400}
+.ar-table thead th{font-size:12px;color:var(--muted)}
+.ar-table tbody th{font-weight:600}
+.ar-table .num{text-align:right;font-variant-numeric:tabular-nums}
+.ar-table tfoot th,.ar-table tfoot td{border-bottom:0;font-weight:700}
+.ar-sold{white-space:nowrap}.ar-table .status{white-space:normal}
+.ar-meter{display:inline-block;width:42px;height:6px;margin-right:8px;vertical-align:middle;border-radius:3px;background:var(--grid);overflow:hidden}
+.ar-meter i{display:block;height:100%;background:var(--critical)}
+.ar-plan-hint{margin:0 0 8px}
+.ar-plan .btn:disabled{opacity:.5;cursor:default}.ar-plan .btn:disabled:hover{border-color:var(--line)}
+.ar-result{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;margin-top:10px}
+.ar-payback td{font-weight:700}
+@media (max-width:860px){.ar-hero{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "map" "stands"}.ar-result{grid-template-columns:minmax(0,1fr)}.ar-sold{white-space:normal}}
 .fin-verdict.good{border-left-color:var(--good)}.fin-verdict.warning{border-left-color:var(--warning)}.fin-verdict.critical{border-left-color:var(--critical)}
 .fin-verdict .sub{font-size:13px;color:var(--ink-2)}
 .fin-bal tr.grp th{padding-top:12px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em;font-size:11px}
