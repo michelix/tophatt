@@ -4326,11 +4326,11 @@
    "Capitano:",
    "Kapitan:"
   ],
-  "Karte schließen (Esc)": [
-   "Close card (Esc)",
-   "Cerrar ficha (Esc)",
-   "Chiudi scheda (Esc)",
-   "Zamknij kartę (Esc)"
+  "Pin lösen: Karte bleibt als Vorschau offen (Esc schließt sie)": [
+   "Unpin: the card stays open as a preview (Esc closes it)",
+   "Desfijar: la ficha queda abierta como vista previa (Esc la cierra)",
+   "Sblocca: la scheda resta aperta come anteprima (Esc la chiude)",
+   "Odepnij: karta zostaje otwarta jako podgląd (Esc ją zamyka)"
   ],
   "Karte vergrößern": [
    "Enlarge card",
