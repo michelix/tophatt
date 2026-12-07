@@ -91,7 +91,7 @@ export function inspectCardHtml(pid: number, pinned: boolean, pick: Pick): strin
   const bench = (Object.keys(C.bench) as BenchSlot[]).find((k) => C.bench[k] === p.id);
   const where = onField ? ROLE_DE[onField.role] : bench ? `Bank: ${BENCH_DE[bench]}` : "nicht aufgestellt";
   const pin = pinned
-    ? `<button type="button" class="ic-pin on pm-close" title="Karte schließen (Esc)">📌 festgehalten ×</button>`
+    ? `<button type="button" class="ic-pin on pm-unpin" title="Pin lösen: Karte bleibt als Vorschau offen (Esc schließt sie)">📌 festgehalten ×</button>`
     : `<span class="ic-pin" title="Spieler anklicken, um die Karte festzuhalten">Vorschau</span>`;
   const lvl = (v: number) => (v >= 7 ? "" : v >= 5 ? "y" : "r");
   const bar = (v: number, max: number, cls = "") => `<span class="ic-bar"><i class="${cls}" style="width:${Math.min(100, (v / max) * 100).toFixed(1)}%"></i></span>`;
@@ -256,11 +256,22 @@ export function initInspectHover() {
   // Fokus mit der Tastatur zeigt dieselbe Vorschau nicht; Klick/Enter wählt den Spieler wie bisher
 }
 
+/** Pin lösen: Auswahl aufheben, Karte und Linien bleiben als Vorschau stehen (Klick darauf hält sie wieder fest) */
+export function unpinInspect() {
+  const t = inspectTarget();
+  if (!t?.pinned || !t.pid) return clearFlow();
+  state.pick = null;
+  state.inspectPreview = t.pid;
+  state.flowPid = t.pid;
+  renderLineup();
+}
+
 export function menuClick(el: HTMLElement) {
   const b = el.closest<HTMLElement>("button");
   if (!b) return;
   const d = b.dataset;
   if (b.classList.contains("pm-close")) return clearFlow();
+  if (b.classList.contains("pm-unpin")) return unpinInspect();
   if (d.remove) return removeRole(Number(d.remove));
   if (d.bh !== undefined && state.pick?.kind === "slot") {
     const role = state.pick.role;
