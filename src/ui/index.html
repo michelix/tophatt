@@ -406,6 +406,8 @@ dialog h3:first-child{margin-top:0}
 .btn.lang select{border:0;background:transparent;color:inherit;font:inherit;padding:2px 0;cursor:pointer}
 .btn.lang select option{background:var(--surface);color:var(--ink)}
 @media (max-width:560px){.btn.lang svg{display:none}.btn.lang{padding:4px 6px}}
+@media (max-width:600px){.btn.lang select{min-width:0}}
+@media (max-width:370px){.top .brand{font-size:0;gap:0}}
 #themeBtn .ico-sun{display:none}
 :root[data-theme="dark"] #themeBtn .ico-sun{display:block}:root[data-theme="dark"] #themeBtn .ico-moon{display:none}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #themeBtn .ico-sun{display:block}:root:not([data-theme="light"]) #themeBtn .ico-moon{display:none}}
@@ -421,6 +423,19 @@ main [data-view]{display:none}
 main [data-view].show{display:block}
 main .tiles.show{display:grid}
 .tiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:16px 0}
+.weekplan{margin:16px 0 0}
+.weekplan header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.weekplan h3{margin:0}
+.wk-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 14px}
+.wk-steps a,.wk-steps li>div{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;color:var(--ink);text-decoration:none}
+.wk-steps a:hover{background:var(--surface-2)}
+.wk-ico{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;font-style:normal}
+.wk-done .wk-ico{background:var(--good);color:#fff}
+.wk-open .wk-ico{background:var(--warning);color:#1d1d1d}
+.wk-info .wk-ico{background:var(--line);color:var(--ink-2)}
+.wk-txt{display:flex;flex-direction:column;min-width:0}
+.wk-txt .sub{font-size:13px}
+.wk-done .wk-txt b{color:var(--ink-2)}
 .tile{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);text-decoration:none}
 .tile:hover{border-color:var(--brand)}
 .tile .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -778,13 +793,14 @@ select.training{border-color:var(--brand);font-weight:600}
 /* Speichern ohne Scrollen, kompakte Kopfzeile und Spielerliste auf dem Handy */
 @media (max-width:600px){
   .top .wrap{flex-wrap:nowrap;gap:8px;min-height:52px}
-  .top .team,.top #dataChip{display:none}
+  .top .team,.top #dataChip,.top #buildTag{display:none}
+  .navbuild:not([hidden]){display:inline-block;margin:0 0 10px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
   .top #refresh,.top #openSettings{font-size:0;gap:0;padding:7px}
   .top #refresh svg,.top #openSettings svg{margin:0}
   .navchip:not([hidden]){display:flex;margin:0 0 10px;white-space:normal}
   [data-view]{scroll-margin-top:64px}
 }
-@media (min-width:601px){.navchip{display:none}}
+@media (min-width:601px){.navchip,.navbuild{display:none}}
 @media (max-width:860px){.pool{max-height:none;overflow:visible}}
 .mplan .mp-controls label{min-width:0}
 
@@ -1021,6 +1037,7 @@ select.training{border-color:var(--brand);font-weight:600}
 <aside class="sidenav" id="sideNav" hidden>
   <nav>
     <span class="chip navchip" id="navDataChip" hidden></span>
+    <span class="build navbuild" id="navBuildTag" data-no-i18n hidden></span>
     <div class="navgroup">Spieltag</div>
     <a href="#spieltag" data-view="spieltag"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7l3 2-1 4h-4l-1-4z"/></svg>Übersicht</a>
     <a href="#aufstellung" data-view="aufstellung"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 12h16M9 3v3h6V3M9 21v-3h6v3"/></svg>Aufstellung</a>
@@ -1064,6 +1081,7 @@ select.training{border-color:var(--brand);font-weight:600}
 
   <div id="app" hidden>
     <section class="card hero" id="spiel" data-view="spieltag"></section>
+    <section class="card weekplan" id="weekPlan" data-view="spieltag" aria-label="Diese Woche"></section>
     <section class="tiles" id="tiles" data-view="spieltag"></section>
 
     <section class="card" id="gegner" data-view="gegner">

@@ -83,6 +83,8 @@ export function suggestedTiers(): Map<number, SquadTier> {
 }
 
 export let tierCache: Map<number, SquadTier> | null = null;
+/** „Nicht vergessen“ der zuletzt gezeigten Trainingswoche (Namen); null ohne Training. Für den Wochenfahrplan. */
+export let forgottenNames: string[] | null = null;
 export function tierOf(id: number): SquadTier | undefined {
   if (!tierCache) tierCache = squadTiers();
   return tierCache.get(id);
@@ -165,6 +167,8 @@ export function renderTrainingWeek() {
   const out = $("#friendlyOut");
   if (!t || !state.week) {
     out.innerHTML = `<p class="sub">In den HO-Daten ist kein Training eingestellt.</p>`;
+    forgottenNames = null;
+    app.renderWeekPlan();
     return;
   }
   const w = state.week.window;
@@ -325,6 +329,7 @@ export function renderTrainingWeek() {
   };
   const count = (x: SquadTier) => rows.filter((r) => r.tier === x).length;
   const forgot = forgotten(rows, t, 3, state.noTrain).filter((r) => r.player.injury < 0);
+  forgottenNames = forgot.map((r) => r.player.name);
   const ownCount = Object.keys(state.squadOwn).length;
   const squads = `<div class="tw-squads">
     <div class="card tw-card"><header><h3><span class="kd kd-A">A</span> A-Kader <span class="muted">Stammelf, ${count("A")}</span></h3></header>${table("A")}</div>
@@ -379,6 +384,7 @@ export function renderTrainingWeek() {
   dl.textContent = second?.kind === "pokal" ? "Pokal-Aufstellung für HO speichern" : "Freundschaftsspiel für HO speichern";
   $("#friendlyIdLabel").firstChild!.textContent = second?.kind === "pokal" ? "Spiel-ID Pokalspiel" : "Spiel-ID Freundschaftsspiel";
   if (second?.kind === "pokal" && cup) $<HTMLInputElement>("#friendlyMatchId").value ||= String(cup.id);
+  app.renderWeekPlan();
 }
 
 /** Spielerbild klein für Tabellen der Trainingswoche (Fläche in Kaderfarbe) */
