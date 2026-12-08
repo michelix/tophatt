@@ -72,4 +72,4 @@
 - [ ] **Step 5: Commit** „Spielerkarte: Block Kaderplanung, Änderungen rechnen die Planung neu“.
 
 ### Abschluss
-- Ganze Suite + typecheck + build einmal; PR gegen main (keine „Generated with Claude Code“-Zeile im Body, keine „Claude-Session:“-Zeile in Commits).
+- Ganze Suite + typecheck + build einmal; PR gegen main (ohne Werbe- oder Sitzungszeilen in PR-Text und Commits).
