@@ -1358,13 +1358,25 @@ function renderBuildTag() {
   tag.title = b.title.map((l) => translateText(l)).join("\n");
   tag.classList.toggle("warn", b.warn);
   tag.hidden = false;
+  // Auf dem Handy steht der Stempel im Menü statt in der Kopfzeile
+  const nav = $("#navBuildTag");
+  nav.textContent = tag.textContent;
+  nav.title = tag.title;
+  nav.className = tag.className + " navbuild";
+  nav.hidden = false;
 }
 
 /** Sprachumschalter: Wahl wird gespeichert, ohne Wahl gilt die Browsersprache, sonst Deutsch. */
 function initLang() {
   const sel = $<HTMLSelectElement>("#langSel");
-  sel.innerHTML = LANGS.map((l) => `<option value="${l.code}" lang="${l.code}">${l.name}</option>`).join("");
-  sel.value = currentLang();
+  // Auf dem Handy nur das Kürzel (DE, EN …), damit die Kopfzeile in die Breite passt
+  const narrow = window.matchMedia?.("(max-width:600px)");
+  const label = () => {
+    sel.innerHTML = LANGS.map((l) => `<option value="${l.code}" lang="${l.code}">${narrow?.matches ? l.code.toUpperCase() : l.name}</option>`).join("");
+    sel.value = currentLang();
+  };
+  label();
+  narrow?.addEventListener?.("change", label);
   sel.addEventListener("change", () => {
     setLang(sel.value as Lang, () => {
       renderBuildTag();
