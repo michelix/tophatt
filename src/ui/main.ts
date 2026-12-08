@@ -45,11 +45,12 @@ import { $, fmtDate, fmtDateTime, fmtShort, type State, state, bruisedOk, myLine
 import { ROLE_DE, BENCH_DE, SPECIALTY_DE, SECTOR_NAME } from "./labels";
 import { renderDevelopment, renderDevChart } from "./development-view";
 import { initGroups, renderGroups } from "./groups-view";
-import { saveOwnSquads, squadTiers, suggestedTiers, tierOf, tierBadge, weekMatches, secondLineup, renderTrainingWeek, initTrainingWeek, set_tierCache } from "./trainingweek-view";
+import { forgottenNames, saveOwnSquads, squadTiers, suggestedTiers, tierOf, tierBadge, weekMatches, secondLineup, renderTrainingWeek, initTrainingWeek, set_tierCache } from "./trainingweek-view";
 import { bestPerFormation, formationsHrf, scheduleFormations, formationPlans, formationPositions, manualEval, editPitch, kickoffAnimation, drawFlow, renderExplain, planOpponent, styleNoteFor, renderLineup, removeRole, initWeakness, set_formationsHrf } from "./lineup-editor";
 import { updateAnalysis, refreshSquadPlan, renderWeakness } from "./analysis-view";
 import { shirtNo, initEditor } from "./lineup-inspect";
-import { onStorageError, readText, writeText } from "./storage";
+import { onStorageError, readJson, readText, writeJson, writeText } from "./storage";
+import { type StepState, weekSteps } from "../core/weekplan";
 
 
 // --- Daten laden ---------------------------------------------------------------
@@ -1115,6 +1116,60 @@ function renderTiles() {
   }
   if (state.profiles[0]) tiles.push(tile("transfers", "Transfer-Tipp", esc(state.profiles[0].title.split(":")[0]), esc(state.profiles[0].title.split(":")[1] ?? "")));
   $("#tiles").innerHTML = tiles.join("");
+  renderWeekPlan();
+}
+
+// --- Wochenfahrplan ---------------------------------------------------------------------
+
+const SAVED_KEY = "tophatt.savedForHo";
+type SavedForHo = Record<string, { kind: "liga" | "freundschaft" | "pokal"; at: number }>;
+
+/** merkt sich „Für HO speichern“ je Spiel-ID; Einträge älter als 30 Tage fallen weg */
+function rememberSaved(matchId: number, kind: "liga" | "freundschaft" | "pokal") {
+  const all = readJson<SavedForHo>(SAVED_KEY, {});
+  const now = Date.now();
+  for (const [id, e] of Object.entries(all)) if (!e || now - e.at > 30 * 864e5) delete all[id];
+  all[String(matchId)] = { kind, at: now };
+  writeJson(SAVED_KEY, all);
+}
+
+const STEP_ICON: Record<StepState, string> = { done: "✓", open: "!", info: "i" };
+
+/** Karte „Diese Woche“ auf der Übersicht: Schritte der Woche mit Zustand aus den Daten */
+function renderWeekPlan() {
+  const out = $("#weekPlan");
+  const hrf = state.hrf;
+  if (!hrf) return;
+  const saved = readJson<SavedForHo>(SAVED_KEY, {});
+  const teamId = hrf.team.teamId;
+  const hrfDate = new Date(hrf.team.hrfDate.replace(" ", "T"));
+  // ein eigenes Spiel, das nach dem Download angepfiffen wurde und schon vorbei ist (2 Std. Spieldauer)
+  const played = state.ho && !isNaN(hrfDate.getTime())
+    ? state.ho.matches
+        .filter((m) => (m.homeId === teamId || m.awayId === teamId) && m.date.getTime() > hrfDate.getTime() && m.date.getTime() < Date.now() - 2 * 36e5)
+        .sort((a, b) => b.date.getTime() - a.date.getTime())[0]
+    : undefined;
+  const m = state.match;
+  const t = TRAININGS[hrf.team.trainingType];
+  const weekStart = state.week?.window.start.getTime() ?? Infinity;
+  const steps = weekSteps({
+    staleSince: played?.date ?? null,
+    match: m ? { date: m.date, lineupSent: m.lineupSent, saved: !!saved[String(m.id)] } : null,
+    opponentKnown: !!state.opponent,
+    second: t && state.week
+      ? { kind: weekMatches().cup ? "pokal" : "freundschaft", saved: Object.values(saved).some((e) => e && e.kind !== "liga" && e.at >= weekStart) }
+      : null,
+    forgotten: forgottenNames,
+    gaps: state.squadPlan ? state.squadPlan.groups.filter((g) => g.missing > 0).map((g) => g.name) : null,
+  });
+  const done = steps.filter((s) => s.state === "done").length;
+  out.innerHTML = `<header><h3>Diese Woche</h3><span class="sub">${done} von ${steps.length} erledigt</span></header>
+    <ol class="wk-steps">${steps
+      .map((s) => {
+        const body = `<span class="wk-ico" aria-hidden="true">${STEP_ICON[s.state]}</span><span class="wk-txt"><b>${esc(s.title)}</b><span class="sub">${esc(s.detail)}</span></span>`;
+        return `<li class="wk-${s.state}">${s.href ? `<a href="${s.href}">${body}</a>` : `<div>${body}</div>`}</li>`;
+      })
+      .join("")}</ol>`;
 }
 
 // --- HRF für HO speichern --------------------------------------------------------------
@@ -1136,6 +1191,8 @@ function download(lineup: Lineup, kind: "liga" | "freundschaft" | "pokal") {
   a.href = URL.createObjectURL(blob);
   a.download = `${state.hrf.team.teamId}-${state.hrf.team.hrfDate.slice(0, 10)}-${kind}.hrf`;
   a.click();
+  rememberSaved(matchId, kind);
+  renderWeekPlan();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 
@@ -1408,7 +1465,7 @@ function initEditorHint() {
 
 
 /** Funktionen aus main.ts, die herausgelöste Seiten über app.… aufrufen */
-const hooks = { closedWeek, compute, countdown, refreshFriendly, render, renderAdvice, renderFriendly, renderHero, renderMatchup, renderOpponent, renderPlan, renderTiles, traineeAlert };
+const hooks = { closedWeek, compute, countdown, refreshFriendly, render, renderAdvice, renderFriendly, renderHero, renderMatchup, renderOpponent, renderPlan, renderTiles, renderWeekPlan, traineeAlert };
 export type Hooks = typeof hooks;
 Object.assign(app, hooks);
 

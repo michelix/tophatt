@@ -11435,6 +11435,114 @@
    "Plano del estadio",
    "Pianta dello stadio",
    "Plan stadionu"
+  ],
+  "Daten holen": [
+   "Fetch data",
+   "Descargar datos",
+   "Scarica i dati",
+   "Pobierz dane"
+  ],
+  "Daten aktuell": [
+   "Data up to date",
+   "Datos actualizados",
+   "Dati aggiornati",
+   "Dane aktualne"
+  ],
+  "Diese Woche": [
+   "This week",
+   "Esta semana",
+   "Questa settimana",
+   "W tym tygodniu"
+  ],
+  "{0} von {1} erledigt": [
+   "{0} of {1} done",
+   "{0} de {1} hechos",
+   "{0} di {1} fatti",
+   "{0} z {1} zrobione"
+  ],
+  "Ohne Trainingsplatz: {0}.": [
+   "No training slot: {0}.",
+   "Sin plaza de entrenamiento: {0}.",
+   "Senza posto di allenamento: {0}.",
+   "Bez miejsca treningowego: {0}."
+  ],
+  "Lücke: {0}.": [
+   "Gap: {0}.",
+   "Hueco: {0}.",
+   "Lacuna: {0}.",
+   "Luka: {0}."
+  ],
+  "Laut HO abgegeben.": [
+   "Submitted according to HO.",
+   "Enviada según HO.",
+   "Inviata secondo HO.",
+   "Wysłany według HO."
+  ],
+  "Die Stärke des Gegners ist bekannt.": [
+   "The opponent’s strength is known.",
+   "Se conoce la fuerza del rival.",
+   "La forza dell’avversario è nota.",
+   "Siła rywala jest znana."
+  ],
+  "Alle mit spürbarem Trainingsnutzen haben einen Platz.": [
+   "Everyone with a noticeable training benefit has a slot.",
+   "Todos con un beneficio de entrenamiento notable tienen plaza.",
+   "Tutti quelli con un beneficio di allenamento evidente hanno un posto.",
+   "Każdy z odczuwalną korzyścią treningową ma miejsce."
+  ],
+  "Seit dem letzten HO-Download wurde gespielt. In HO herunterladen, dann TopHatt aktualisieren.": [
+   "A match has been played since the last HO download. Download in HO, then refresh TopHatt.",
+   "Se ha jugado desde la última descarga de HO. Descarga en HO y luego actualiza TopHatt.",
+   "Si è giocato dall’ultimo download di HO. Scarica in HO, poi aggiorna TopHatt.",
+   "Od ostatniego pobrania w HO rozegrano mecz. Pobierz dane w HO, potem odśwież TopHatt."
+  ],
+  "Kein Spiel seit dem letzten HO-Download.": [
+   "No match since the last HO download.",
+   "Ningún partido desde la última descarga de HO.",
+   "Nessuna partita dall’ultimo download di HO.",
+   "Brak meczu od ostatniego pobrania w HO."
+  ],
+  "In HO den Gegnercheck machen und TopHatt.bat starten.": [
+   "Run the opponent check in HO and start TopHatt.bat.",
+   "Haz el análisis del rival en HO e inicia TopHatt.bat.",
+   "Esegui l’analisi avversario in HO e avvia TopHatt.bat.",
+   "Sprawdź rywala w HO i uruchom TopHatt.bat."
+  ],
+  "Für HO gespeichert. In HO mit „Aufstellung senden“ hochladen.": [
+   "Saved for HO. Upload it in HO with “Send lineup”.",
+   "Guardada para HO. Súbela en HO con “Enviar alineación”.",
+   "Salvata per HO. Caricala in HO con “Invia formazione”.",
+   "Zapisano dla HO. Wyślij w HO przez „Wyślij skład”."
+  ],
+  "Prüfen und mit „Für HO speichern“ sichern.": [
+   "Check it and save it with “Save for HO”.",
+   "Revísala y guárdala con “Guardar para HO”.",
+   "Controllala e salvala con “Salva per HO”.",
+   "Sprawdź i zapisz przez „Zapisz dla HO”."
+  ],
+  "Aufstellung für HO gespeichert.": [
+   "Lineup saved for HO.",
+   "Alineación guardada para HO.",
+   "Formazione salvata per HO.",
+   "Skład zapisany dla HO."
+  ],
+  "Variante wählen und für HO speichern.": [
+   "Choose a variant and save it for HO.",
+   "Elige una variante y guárdala para HO.",
+   "Scegli una variante e salvala per HO.",
+   "Wybierz wariant i zapisz dla HO."
+  ],
+  "Freundschaftsspiel vereinbaren, B-Kader aufstellen und für HO speichern.": [
+   "Arrange a friendly, field the B squad and save it for HO.",
+   "Concierta un amistoso, alinea el equipo B y guárdalo para HO.",
+   "Organizza un’amichevole, schiera la squadra B e salvala per HO.",
+   "Umów mecz towarzyski, wystaw skład B i zapisz dla HO."
+  ],
+  "Keine Lücke in der Kaderplanung.": [
+   "No gap in squad planning.",
+   "Ningún hueco en la planificación de plantilla.",
+   "Nessuna lacuna nella pianificazione della rosa.",
+   "Brak luki w planowaniu kadry."
   ]
  }
 }

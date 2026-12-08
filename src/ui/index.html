@@ -423,6 +423,19 @@ main [data-view]{display:none}
 main [data-view].show{display:block}
 main .tiles.show{display:grid}
 .tiles{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin:16px 0}
+.weekplan{margin:16px 0 0}
+.weekplan header{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.weekplan h3{margin:0}
+.wk-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:6px 14px}
+.wk-steps a,.wk-steps li>div{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;color:var(--ink);text-decoration:none}
+.wk-steps a:hover{background:var(--surface-2)}
+.wk-ico{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:800;font-style:normal}
+.wk-done .wk-ico{background:var(--good);color:#fff}
+.wk-open .wk-ico{background:var(--warning);color:#1d1d1d}
+.wk-info .wk-ico{background:var(--line);color:var(--ink-2)}
+.wk-txt{display:flex;flex-direction:column;min-width:0}
+.wk-txt .sub{font-size:13px}
+.wk-done .wk-txt b{color:var(--ink-2)}
 .tile{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);text-decoration:none}
 .tile:hover{border-color:var(--brand)}
 .tile .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -1068,6 +1081,7 @@ select.training{border-color:var(--brand);font-weight:600}
 
   <div id="app" hidden>
     <section class="card hero" id="spiel" data-view="spieltag"></section>
+    <section class="card weekplan" id="weekPlan" data-view="spieltag" aria-label="Diese Woche"></section>
     <section class="tiles" id="tiles" data-view="spieltag"></section>
 
     <section class="card" id="gegner" data-view="gegner">
