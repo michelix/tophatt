@@ -103,6 +103,35 @@ export interface HoData {
   youth: YouthDbData | null;
   /** Stadion: Auslastung je Heimspiel, Kapazität und Fanclub über die Zeit; null = ältere tophatt-data.json */
   arena: HoArenaData | null;
+  /** Einsätze eigener Spieler mit Sternen (letztes Jahr), neueste zuerst; null = ältere tophatt-data.json */
+  playerMatches: PlayerMatchRow[] | null;
+  /** Ereignisse eigener Spiele (Tore, Chancen, Wechsel, Karten, Verletzungen, bester Spieler); null = ältere tophatt-data.json */
+  matchEvents: MatchEventRow[] | null;
+}
+
+/** Ein Eintrag aus HOs MATCHLINEUPPLAYER für die eigene Mannschaft */
+export interface PlayerMatchRow {
+  matchId: number;
+  matchType: number;
+  playerId: number;
+  /** 100–113 Position am Spielende, 19–21 ausgewechselt */
+  roleId: number;
+  /** Sterne (höchster Wert im Spiel), -1 = keine */
+  rating: number;
+  ratingEnd: number;
+  /** Position beim Anpfiff, -1 = eingewechselt */
+  startPosition: number;
+}
+
+/** Ein Ereignis aus HOs MATCHHIGHLIGHTS: playerId ist der Handelnde, objectId der Gegenspieler oder Mitspieler */
+export interface MatchEventRow {
+  matchId: number;
+  index: number;
+  minute: number;
+  eventId: number;
+  teamId: number;
+  playerId: number;
+  objectId: number;
 }
 
 export interface HoArenaMatch {
@@ -280,6 +309,30 @@ export function parseHoData(json: string): HoData {
       : null,
     youth: parseYouthDb(raw),
     arena: parseArenaDb(raw),
+    playerMatches: Array.isArray(raw.playerMatches)
+      ? rows("playerMatches").map((r) => ({
+          matchId: n(r.matchid),
+          matchType: n(r.matchtyp),
+          playerId: n(r.spielerid),
+          roleId: n(r.roleid),
+          rating: n(r.rating, -1),
+          ratingEnd: n(r.ratingstarsendofmatch, -1),
+          startPosition: n(r.startposition, -1),
+        }))
+      : null,
+    matchEvents: Array.isArray(raw.matchEvents)
+      ? rows("matchEvents")
+          .map((r) => ({
+            matchId: n(r.matchid),
+            index: n(r.event_index),
+            minute: n(r.minute),
+            eventId: n(r.match_event_id),
+            teamId: n(r.teamid),
+            playerId: n(r.spielerid),
+            objectId: n(r.gehilfeid),
+          }))
+          .sort((a, z) => a.matchId - z.matchId || a.index - z.index)
+      : null,
   };
 }
 

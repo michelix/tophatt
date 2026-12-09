@@ -11543,6 +11543,354 @@
    "Ningún hueco en la planificación de plantilla.",
    "Nessuna lacuna nella pianificazione della rosa.",
    "Brak luki w planowaniu kadry."
+  ],
+  "Spiele und Tore": [
+   "Matches and goals",
+   "Partidos y goles",
+   "Partite e gol",
+   "Mecze i gole"
+  ],
+  "Tor diese Saison": [
+   "goal this season",
+   "gol esta temporada",
+   "gol in questa stagione",
+   "gol w tym sezonie"
+  ],
+  "Tore diese Saison": [
+   "goals this season",
+   "goles esta temporada",
+   "gol in questa stagione",
+   "gole w tym sezonie"
+  ],
+  "Freundschaft": [
+   "Friendly",
+   "Amistoso",
+   "Amichevole",
+   "Towarzyski"
+  ],
+  "Spiel für den Verein": [
+   "match for the club",
+   "partido con el club",
+   "partita con il club",
+   "mecz dla klubu"
+  ],
+  "Spiele für den Verein": [
+   "matches for the club",
+   "partidos con el club",
+   "partite con il club",
+   "mecze dla klubu"
+  ],
+  "Tor in der Karriere": [
+   "career goal",
+   "gol en su carrera",
+   "gol in carriera",
+   "gol w karierze"
+  ],
+  "Tore in der Karriere": [
+   "career goals",
+   "goles en su carrera",
+   "gol in carriera",
+   "gole w karierze"
+  ],
+  "{0} Tor": [
+   "{0} goal",
+   "{0} gol",
+   "{0} gol",
+   "{0} gol"
+  ],
+  "{0} Tore": [
+   "{0} goals",
+   "{0} goles",
+   "{0} gol",
+   "{0} gole"
+  ],
+  "{0} Hattrick": [
+   "{0} hat-trick",
+   "{0} hat-trick",
+   "{0} tripletta",
+   "{0} hat-trick"
+  ],
+  "{0} Hattricks": [
+   "{0} hat-tricks",
+   "{0} hat-tricks",
+   "{0} triplette",
+   "{0} hat-tricki"
+  ],
+  "kein Hattrick": [
+   "no hat-trick",
+   "ningún hat-trick",
+   "nessuna tripletta",
+   "bez hat-tricka"
+  ],
+  "Niederlage": [
+   "Defeat",
+   "Derrota",
+   "Sconfitta",
+   "Porażka"
+  ],
+  "eingewechselt": [
+   "subbed on",
+   "entró de cambio",
+   "entrato dalla panchina",
+   "wszedł z ławki"
+  ],
+  "ausgewechselt": [
+   "subbed off",
+   "sustituido",
+   "sostituito",
+   "zmieniony"
+  ],
+  "{0} Min.": [
+   "{0} min",
+   "{0} min",
+   "{0} min",
+   "{0} min"
+  ],
+  "Vorlage {0}": [
+   "Assist {0}",
+   "Asistencia {0}",
+   "Assist {0}",
+   "Asysta {0}"
+  ],
+  "Tor": [
+   "Goal",
+   "Gol",
+   "Gol",
+   "Gol"
+  ],
+  "{0} Schuss gehalten": [
+   "{0} shot saved",
+   "{0} tiro parado",
+   "{0} tiro parato",
+   "{0} obroniony strzał"
+  ],
+  "{0} Schüsse gehalten": [
+   "{0} shots saved",
+   "{0} tiros parados",
+   "{0} tiri parati",
+   "{0} obronione strzały"
+  ],
+  "{0} Chance verhindert": [
+   "{0} chance stopped",
+   "{0} ocasión evitada",
+   "{0} occasione sventata",
+   "{0} zatrzymana okazja"
+  ],
+  "{0} Chancen verhindert": [
+   "{0} chances stopped",
+   "{0} ocasiones evitadas",
+   "{0} occasioni sventate",
+   "{0} zatrzymane okazje"
+  ],
+  "{0} Gegentor": [
+   "{0} goal conceded",
+   "{0} gol encajado",
+   "{0} gol subito",
+   "{0} stracony gol"
+  ],
+  "{0} Gegentore": [
+   "{0} goals conceded",
+   "{0} goles encajados",
+   "{0} gol subiti",
+   "{0} stracone gole"
+  ],
+  "{0} Chance vergeben": [
+   "{0} chance missed",
+   "{0} ocasión fallada",
+   "{0} occasione mancata",
+   "{0} zmarnowana okazja"
+  ],
+  "{0} Chancen vergeben": [
+   "{0} chances missed",
+   "{0} ocasiones falladas",
+   "{0} occasioni mancate",
+   "{0} zmarnowane okazje"
+  ],
+  "Rote Karte": [
+   "Red card",
+   "Tarjeta roja",
+   "Cartellino rosso",
+   "Czerwona kartka"
+  ],
+  "verletzt {0}": [
+   "injured {0}",
+   "lesionado {0}",
+   "infortunato {0}",
+   "kontuzja {0}"
+  ],
+  "Bester Spieler": [
+   "Best player",
+   "Mejor jugador",
+   "Miglior giocatore",
+   "Najlepszy zawodnik"
+  ],
+  "{0}× Bester Spieler": [
+   "{0}× best player",
+   "{0}× mejor jugador",
+   "{0}× miglior giocatore",
+   "{0}× najlepszy zawodnik"
+  ],
+  "Schwächster Spieler": [
+   "Weakest player",
+   "Jugador más flojo",
+   "Giocatore peggiore",
+   "Najsłabszy zawodnik"
+  ],
+  "{0} Sterne, am Ende {1}": [
+   "{0} stars, {1} at the end",
+   "{0} estrellas, {1} al final",
+   "{0} stelle, {1} alla fine",
+   "{0} gwiazdek, {1} na koniec"
+  ],
+  "{0} Minuten": [
+   "{0} minutes",
+   "{0} minutos",
+   "{0} minuti",
+   "{0} minut"
+  ],
+  "Letztes Spiel: {0}": [
+   "Last match: {0}",
+   "Último partido: {0}",
+   "Ultima partita: {0}",
+   "Ostatni mecz: {0}"
+  ],
+  "Tore, Vorlagen und Paraden je Spiel liefert der neue TopHatt-Sync: einmal neu synchronisieren.": [
+   "Goals, assists and saves per match come with the new TopHatt sync: run the sync once more.",
+   "Los goles, asistencias y paradas por partido llegan con el nuevo TopHatt-Sync: sincroniza una vez más.",
+   "Gol, assist e parate per partita arrivano con il nuovo TopHatt-Sync: sincronizza ancora una volta.",
+   "Gole, asysty i obrony w każdym meczu daje nowy TopHatt-Sync: zsynchronizuj jeszcze raz."
+  ],
+  "Tore, Vorlagen und Paraden je Spiel zeigt TopHatt mit den HO-Daten (TopHatt-Sync).": [
+   "TopHatt shows goals, assists and saves per match with the HO data (TopHatt sync).",
+   "TopHatt muestra goles, asistencias y paradas por partido con los datos de HO (TopHatt-Sync).",
+   "TopHatt mostra gol, assist e parate per partita con i dati di HO (TopHatt-Sync).",
+   "TopHatt pokazuje gole, asysty i obrony w każdym meczu z danymi HO (TopHatt-Sync)."
+  ],
+  "In HOs Spielberichten noch kein Einsatz. Letztes Spiel laut Hattrick: {0}": [
+   "No appearance in HO's match reports yet. Last match according to Hattrick: {0}",
+   "Aún sin partidos en los informes de HO. Último partido según Hattrick: {0}",
+   "Ancora nessuna presenza nei resoconti di HO. Ultima partita secondo Hattrick: {0}",
+   "Brak występów w raportach meczowych HO. Ostatni mecz według Hattricka: {0}"
+  ],
+  "Ø {0} Sterne": [
+   "avg {0} stars",
+   "media {0} estrellas",
+   "media {0} stelle",
+   "śr. {0} gwiazdek"
+  ],
+  "Letzte {0} Spiele": [
+   "Last {0} matches",
+   "Últimos {0} partidos",
+   "Ultime {0} partite",
+   "Ostatnie {0} mecze"
+  ],
+  "{0} Vorlage": [
+   "{0} assist",
+   "{0} asistencia",
+   "{0} assist",
+   "{0} asysta"
+  ],
+  "{0} Vorlagen": [
+   "{0} assists",
+   "{0} asistencias",
+   "{0} assist",
+   "{0} asysty"
+  ],
+  "Vorlagen nennt Hattrick nur bei manchen Toren (Ecke, Flanke, Pass nach Sololauf).": [
+   "Hattrick names an assist only for some goals (corner, cross, pass after a run).",
+   "Hattrick solo indica la asistencia en algunos goles (córner, centro, pase tras una carrera).",
+   "Hattrick indica l'assist solo per alcuni gol (calcio d'angolo, cross, passaggio dopo una corsa).",
+   "Hattrick podaje asystę tylko przy niektórych golach (rożny, dośrodkowanie, podanie po rajdzie)."
+  ],
+  "✓ geplant": [
+   "✓ planned",
+   "✓ previsto",
+   "✓ previsto",
+   "✓ zaplanowany"
+  ],
+  "aus der Trainer-Planung": [
+   "from the coach planning",
+   "de la planificación de entrenador",
+   "dalla pianificazione allenatore",
+   "z planowania trenera"
+  ],
+  "nicht möglich": [
+   "not possible",
+   "no es posible",
+   "non possibile",
+   "niemożliwe"
+  ],
+  "Erfahrung {0} reicht nicht, Trainer ab Erfahrung {1}": [
+   "Experience {0} is not enough, coach from experience {1}",
+   "La experiencia {0} no basta, entrenador desde experiencia {1}",
+   "Esperienza {0} non basta, allenatore da esperienza {1}",
+   "Doświadczenie {0} nie wystarcza, trener od doświadczenia {1}"
+  ],
+  "Erfahrung {0} reicht nicht": [
+   "Experience {0} is not enough",
+   "La experiencia {0} no basta",
+   "Esperienza {0} non basta",
+   "Doświadczenie {0} nie wystarcza"
+  ],
+  "möglich bis Stufe {0}": [
+   "possible up to level {0}",
+   "posible hasta nivel {0}",
+   "possibile fino al livello {0}",
+   "możliwy do poziomu {0}"
+  ],
+  "besser als dein Trainer (Stufe {0})": [
+   "better than your coach (level {0})",
+   "mejor que tu entrenador (nivel {0})",
+   "migliore del tuo allenatore (livello {0})",
+   "lepszy niż twój trener (poziom {0})"
+  ],
+  "so gut wie dein Trainer": [
+   "as good as your coach",
+   "tan bueno como tu entrenador",
+   "bravo come il tuo allenatore",
+   "tak dobry jak twój trener"
+  ],
+  "schwächer als dein Trainer (Stufe {0})": [
+   "weaker than your coach (level {0})",
+   "peor que tu entrenador (nivel {0})",
+   "più debole del tuo allenatore (livello {0})",
+   "słabszy niż twój trener (poziom {0})"
+  ],
+  "Vorgemerkte Spieler gelten in der Kaderplanung nie als überzählig.": [
+   "Earmarked players never count as surplus in the squad planning.",
+   "Los jugadores reservados nunca cuentan como sobrantes en la planificación de plantilla.",
+   "I giocatori segnati non risultano mai in esubero nella pianificazione della rosa.",
+   "Zaznaczeni zawodnicy nigdy nie są uznawani za zbędnych w planowaniu kadry."
+  ],
+  "✓ vorgemerkt": [
+   "✓ earmarked",
+   "✓ reservado",
+   "✓ segnato",
+   "✓ zaznaczony"
+  ],
+  "vormerken": [
+   "earmark",
+   "reservar",
+   "segna",
+   "zaznacz"
+  ],
+  "höchstens Stufe {0}": [
+   "at most level {0}",
+   "como mucho nivel {0}",
+   "al massimo livello {0}",
+   "najwyżej poziom {0}"
+  ],
+  "höchstens Stufe {0}, dein Trainer hat Stufe {1}; dafür braucht er Erfahrung {2}": [
+   "at most level {0}, your coach is level {1}; that needs experience {2}",
+   "como mucho nivel {0}, tu entrenador tiene nivel {1}; para eso necesita experiencia {2}",
+   "al massimo livello {0}, il tuo allenatore ha livello {1}; servirebbe esperienza {2}",
+   "najwyżej poziom {0}, twój trener ma poziom {1}; do tego potrzeba doświadczenia {2}"
+  ],
+  "höchstens Stufe {0}; dafür braucht er Erfahrung {1}": [
+   "at most level {0}; level 3 needs experience {1}",
+   "como mucho nivel {0}; el nivel 3 necesita experiencia {1}",
+   "al massimo livello {0}; il livello 3 richiede esperienza {1}",
+   "najwyżej poziom {0}; poziom 3 wymaga doświadczenia {1}"
   ]
  }
 }

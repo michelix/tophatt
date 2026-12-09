@@ -226,8 +226,8 @@ Training efficiency as in Hattrick's sandbox, cost per efficiency point, the che
 Cash, weekly balance, staff, and a traffic light with a forecast of whether planned spending leads into debt.
 
 ![Finances](docs/img/en/finanzen.png)
-</details>
-
+</details>
+
 <details>
 <summary><b>Arena</b>: is an expansion worth it?</summary>
 <br>
@@ -276,7 +276,7 @@ by updates and does not belong in the repository. The sync reads player pictures
 
 | Part | Contents |
 | --- | --- |
-| `sync/` | TopHatt sync (Java 17): reads the HO database (HSQLDB) and exports fixtures, table, player history, training, opponent ratings and player pictures |
+| `sync/` | TopHatt sync (Java 17): reads the HO database (HSQLDB) and exports fixtures, table, player history, training, opponent ratings, match reports of your own players (stars, goals, events) and player pictures |
 | `src/core/hrf.ts` | Read and write HRF files |
 | `src/core/hodata.ts` | Read `tophatt-data.json`, next match, table |
 | `src/core/rating.ts`, `optimizer.ts` | Rating formula from HO and lineup optimisation |

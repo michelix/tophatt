@@ -15,6 +15,9 @@ import java.util.Comparator;
 import java.util.stream.Stream;
 
 public class TopHattSync {
+  /** eigene Team-ID aus dem neuesten HRF-Stand */
+  static final String OWN = "(SELECT TEAMID FROM BASICS WHERE HRF_ID=(SELECT MAX(HRF_ID) FROM BASICS))";
+
   public static void main(String[] args) throws Exception {
     Path dbDir = Paths.get(args.length > 0 ? args[0] : "db");
     Path out = Paths.get(args.length > 1 ? args[1] : "tophatt-data.json");
@@ -53,12 +56,23 @@ public class TopHattSync {
         section(w, c, "lineupPlayers", "SELECT l.MATCHID,l.TEAMID,l.SPIELERID,l.ROLEID,l.VNAME,l.NICKNAME,l.NAME,m.SPIELDATUM "
             + "FROM MATCHLINEUPPLAYER l JOIN MATCHDETAILS m ON m.MATCHID=l.MATCHID AND m.MATCHTYP=l.MATCHTYP "
             + "WHERE l.ROLEID BETWEEN 100 AND 113 AND m.SPIELDATUM > CURRENT_TIMESTAMP - INTERVAL '120' DAY ORDER BY m.SPIELDATUM DESC");
+        // Einsätze eigener Spieler mit Sternen und Startposition (letztes Jahr), für „Letzte Spiele“ auf der Spielerkarte
+        section(w, c, "playerMatches", "SELECT l.MATCHID,l.MATCHTYP,l.SPIELERID,l.ROLEID,l.RATING,l.RATINGSTARSENDOFMATCH,l.STARTPOSITION "
+            + "FROM MATCHLINEUPPLAYER l JOIN MATCHDETAILS m ON m.MATCHID=l.MATCHID AND m.MATCHTYP=l.MATCHTYP "
+            + "WHERE l.TEAMID=" + OWN + " AND (l.ROLEID BETWEEN 100 AND 113 OR l.ROLEID BETWEEN 19 AND 21) "
+            + "AND m.SPIELDATUM > CURRENT_TIMESTAMP - INTERVAL '365' DAY ORDER BY m.SPIELDATUM DESC");
+        // Ereignisse eigener Spiele: Tore (100–199), Chancen (200–299), bester/schwächster Spieler (41/42),
+        // Verletzungen (90–96), Wechsel (350–352, 424) und Karten (510–514); ohne Texte
+        section(w, c, "matchEvents", "SELECT h.MATCHID,h.MATCHTYP,h.EVENT_INDEX,h.MINUTE,h.MATCH_EVENT_ID,h.TEAMID,h.SPIELERID,h.GEHILFEID "
+            + "FROM MATCHHIGHLIGHTS h JOIN MATCHDETAILS m ON m.MATCHID=h.MATCHID AND m.MATCHTYP=h.MATCHTYP "
+            + "WHERE (m.HEIMID=" + OWN + " OR m.GASTID=" + OWN + ") AND m.SPIELDATUM > CURRENT_TIMESTAMP - INTERVAL '365' DAY "
+            + "AND (h.MATCH_EVENT_ID BETWEEN 90 AND 299 OR h.MATCH_EVENT_ID IN (41,42,424) OR h.MATCH_EVENT_ID BETWEEN 350 AND 352 "
+            + "OR h.MATCH_EVENT_ID BETWEEN 510 AND 514) ORDER BY h.MATCHID, h.EVENT_INDEX");
         // Stadion: Auslastung je Heimspiel, Kapazität und Fanclub je HRF (für die Seite „Stadion“)
-        String own = "(SELECT TEAMID FROM BASICS WHERE HRF_ID=(SELECT MAX(HRF_ID) FROM BASICS))";
         section(w, c, "arenaMatches", "SELECT d.MATCHID,d.MATCHTYP,d.SPIELDATUM,d.GASTNAME,d.ZUSCHAUER,d.SOLDTERRACES,d.SOLDBASIC,d.SOLDROOF,d.SOLDVIP,k.ISNEUTRAL,r.FANCLUBSIZE "
             + "FROM MATCHDETAILS d LEFT JOIN MATCHESKURZINFO k ON k.MATCHID=d.MATCHID AND k.MATCHTYP=d.MATCHTYP AND k.ISOBSOLETE=FALSE "
             + "LEFT JOIN MATCHTEAMRATING r ON r.MATCHID=d.MATCHID AND r.MATCHTYP=d.MATCHTYP AND r.TEAMID=d.HEIMID "
-            + "WHERE d.HEIMID=" + own + " ORDER BY d.SPIELDATUM");
+            + "WHERE d.HEIMID=" + OWN + " ORDER BY d.SPIELDATUM");
         section(w, c, "arenaHistory", "SELECT h.DATUM,s.ANZSTEH,s.ANZSITZ,s.ANZDACH,s.ANZLOGEN FROM STADION s JOIN HRF h ON h.HRF_ID=s.HRF_ID ORDER BY h.DATUM");
         section(w, c, "fanHistory", "SELECT h.DATUM,v.FANS FROM VEREIN v JOIN HRF h ON h.HRF_ID=v.HRF_ID ORDER BY h.DATUM");
         section(w, c, "training", "SELECT * FROM TRAINING ORDER BY TRAINING_DATE");
