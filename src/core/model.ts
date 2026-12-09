@@ -56,6 +56,20 @@ export interface Player {
   lastMatchId?: number;
   /** Rückennummer (HRF PlayerNumber), 0/fehlend = keine */
   number?: number;
+  /** Tore und Einsätze laut Hattrick (HRF); fehlt in alten Dateien */
+  goals?: PlayerGoals;
+}
+
+/** Torstatistik aus der HRF: Saison je Wettbewerb, für den eigenen Verein, Karriere */
+export interface PlayerGoals {
+  league: number;
+  cup: number;
+  friendly: number;
+  career: number;
+  hattricks: number;
+  /** Tore und Spiele für den jetzigen Verein */
+  team: number;
+  matchesTeam: number;
 }
 
 export interface TeamInfo {

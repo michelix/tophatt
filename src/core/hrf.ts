@@ -75,6 +75,17 @@ function parsePlayer(p: Map<string, string>, id: number, currencyRate: number): 
     lastMatchMinutes: hrfNumber(p, "lastmatch_playedminutes"),
     lastMatchId: hrfNumber(p, "lastmatch_id"),
     number: hrfNumber(p, "playernumber"),
+    goals: p.has("gev")
+      ? {
+          league: hrfNumber(p, "gtl"),
+          cup: hrfNumber(p, "gtc"),
+          friendly: hrfNumber(p, "gtt"),
+          career: hrfNumber(p, "gev"),
+          hattricks: hrfNumber(p, 'hat'), // Karriere-Hattricks
+          team: hrfNumber(p, "goalscurrentteam"),
+          matchesTeam: hrfNumber(p, "matchescurrentteam"),
+        }
+      : undefined,
   };
   // HO schätzt die Form-Unterstufe aus der TSI. Mit aktuellen TSI-Werten liefert die Formel
   // durchweg den Maximalwert, deshalb nehmen wir die neutrale Mitte (0,5). Mit HO-Daten übernimmt

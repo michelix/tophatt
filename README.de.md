@@ -226,8 +226,8 @@ Trainingseffizienz wie die Hattrick-Sandbox, Kosten je Effizienzpunkt, günstigs
 Kontostand, Wochenbilanz, Personal und eine Ampel mit Prognose, ob geplante Ausgaben in die Schulden führen.
 
 ![Finanzen](docs/img/finanzen.png)
-</details>
-
+</details>
+
 <details>
 <summary><b>Stadion</b>: lohnt sich ein Ausbau?</summary>
 <br>
@@ -276,7 +276,7 @@ sie wird bei Updates nicht überschrieben und gehört nicht ins Repository. Spie
 
 | Teil | Inhalt |
 | --- | --- |
-| `sync/` | TopHatt-Sync (Java 17): liest die HO-Datenbank (HSQLDB) und exportiert Spielplan, Tabelle, Spielerhistorie, Training, Gegnerbewertungen und Spielerbilder |
+| `sync/` | TopHatt-Sync (Java 17): liest die HO-Datenbank (HSQLDB) und exportiert Spielplan, Tabelle, Spielerhistorie, Training, Gegnerbewertungen, Spielberichte der eigenen Spieler (Sterne, Tore, Ereignisse) und Spielerbilder |
 | `src/core/hrf.ts` | HRF-Dateien lesen und schreiben |
 | `src/core/hodata.ts` | `tophatt-data.json` lesen, nächstes Spiel, Tabelle |
 | `src/core/rating.ts`, `optimizer.ts` | Bewertungsformel aus HO und Aufstellungs-Optimierung |

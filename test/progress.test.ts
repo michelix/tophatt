@@ -49,6 +49,8 @@ function data(): HoData {
     transfers: null,
     youth: null,
     arena: null,
+    playerMatches: null,
+    matchEvents: null,
   };
 }
 const player = (id: number, playmaking: number, stamina: number) => ({ id, name: `P${id}`, age: 20, ageDays: 10, keeper: 1, defending: 3, playmaking, winger: 3, passing: 3, scoring: 3, setPieces: 3, stamina }) as unknown as Player;

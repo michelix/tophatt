@@ -72,6 +72,9 @@ export function renderTrainerPage(el: HTMLElement, hrfRaw: string) {
   draw();
 }
 
+/** Stufe des jetzigen Trainers aus der geladenen HRF, null = unbekannt */
+export const currentTrainerLevel = (): number | null => snap?.trainer?.level || null;
+
 function cur() {
   return { assistants: currentAssistants(snap!), trainer: snap!.trainer };
 }

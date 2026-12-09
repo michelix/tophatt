@@ -24,7 +24,9 @@ import { renderTransfers } from "./transfers-view";
 import { renderFinance } from "./finance-view";
 import { renderArena } from "./arena-view";
 import { parseArena } from "../core/arena";
-import { initTrainerPage, renderTrainerPage } from "./trainer";
+import { currentTrainerLevel, initTrainerPage, renderTrainerPage } from "./trainer";
+import { matchLogSection } from "./matchlog-view";
+import { levelName, maxTrainerLevelForExperience } from "../core/staff";
 import { renderProgress } from "./progress-view";
 import { renderYouth } from "./youth-view";
 import { hoYouthTraining, parseYouth } from "../core/youth";
@@ -849,11 +851,6 @@ function renderPlayerCard() {
     trainHtml = `<div class="pc-train">Trainingsnutzen für „${esc(t.name)}“: <b>${lvl}</b> (${deNum(benefit)} von 10).${o ? ` ${esc(o.text)}` : ""}</div>${chart}`;
   }
 
-  const last =
-    p.lastMatchDate && (p.lastMatchMinutes ?? 0) > 0
-      ? `${new Date(p.lastMatchDate.replace(" ", "T")).toLocaleDateString(loc(), { day: "2-digit", month: "2-digit" })} · ${esc(positionShort(p.lastMatchPosition) || "–")} · ${p.lastMatchMinutes} Minuten${p.lastMatchRating ? ` · ${deNum(p.lastMatchRating)} Sterne` : ""}`
-      : "kein Spiel bekannt";
-
   const actions = [
     `<button class="btn primary" data-pcdev>Ganze Entwicklung</button>`,
     onField ? `<button class="btn" data-pcremove="${onField.role}">Vom Feld nehmen</button>` : "",
@@ -865,15 +862,34 @@ function renderPlayerCard() {
       <div class="sub">${onField ? `auf dem Feld: ${ROLE_DE[onField.role]}` : bench ? `auf der Bank: ${BENCH_DE[bench]}` : "nicht aufgestellt"}</div></div>
       <button class="pc-close" aria-label="Schließen">×</button></div>
     <div class="pc-chips">${chips.join("")}</div>
-    <div class="pc-kader"><span class="sub">Kader</span><span class="kd-seg">${seg}</span><span class="sub">Vorschlag: ${TIER_NAME[suggested ?? "R"]}</span></div>
-    <div class="pc-kader"><span class="sub">Trainee</span>${starHtml(p.id, true)}<span class="sub">${esc(starsOf(p.id) ? `${starsOf(p.id)} von 3` : "kein Trainee")}</span></div>
-    <div class="pc-kader"><label class="pc-coach"><input type="checkbox" data-pccoach${plannedCoach() === p.id ? " checked disabled" : isOwnCoach(p.id) ? " checked" : ""}> künftiger Trainer${plannedCoach() === p.id ? " (Trainer-Planung)" : ""}</label></div>
+    <div class="pc-setup">
+      <span class="pc-lbl">Kader</span><span class="kd-seg">${seg}</span><span class="sub">Vorschlag: ${TIER_NAME[suggested ?? "R"]}</span>
+      <span class="pc-lbl">Trainee</span><span>${starHtml(p.id, true)}</span><span class="sub">${esc(starsOf(p.id) ? `${starsOf(p.id)} von 3` : "kein Trainee")}</span>
+      ${coachRow(p)}
+    </div>
     ${planBlock(p.id)}
     <h3>Fertigkeiten</h3>${skillRows}
     <h3>Beste Positionen</h3><div class="pc-poss">${posCards}</div>
     ${trainHtml ? `<h3>Training und Entwicklung</h3>${trainHtml}` : ""}
-    <h3>Letztes Spiel</h3><p class="sub">${last}</p>
+    ${matchLogSection(p, state.ho)}
     <div class="pc-actions">${actions}</div>`;
+}
+
+/**
+ * Zeile „Trainer“ der Spielerkarte. Ein eigener Spieler kann Trainer bis Stufe Erfahrung − 3 werden; ohne
+ * ausreichende Erfahrung gibt es nichts vorzumerken. Vorgemerkte zählen in der Kaderplanung nie als überzählig.
+ */
+function coachRow(p: Player): string {
+  const label = `<span class="pc-lbl">Trainer</span>`;
+  if (plannedCoach() === p.id) return `${label}<span class="pc-toggle on static">✓ geplant</span><span class="sub">aus der Trainer-Planung</span>`;
+  const max = maxTrainerLevelForExperience(p.experience);
+  const marked = isOwnCoach(p.id);
+  if (max < 1 && !marked) return `${label}<span class="pc-toggle static">nicht möglich</span><span class="sub">Erfahrung ${levelName(p.experience)} reicht nicht, Trainer ab Erfahrung ${levelName(4)}</span>`;
+  const cur = currentTrainerLevel();
+  const cmp = !cur || max < 1 ? "" : max > cur ? ` · besser als dein Trainer (Stufe ${cur})` : max === cur ? ` · so gut wie dein Trainer` : ` · schwächer als dein Trainer (Stufe ${cur})`;
+  const hint = max < 1 ? `Erfahrung ${levelName(p.experience)} reicht nicht` : `möglich bis Stufe ${max} · Führung ${levelName(p.leadership)}${cmp}`;
+  const title = "Vorgemerkte Spieler gelten in der Kaderplanung nie als überzählig.";
+  return `${label}<button type="button" class="pc-toggle${marked ? " on" : ""}" data-pccoach aria-pressed="${marked}" title="${title}">${marked ? "✓ vorgemerkt" : "vormerken"}</button><span class="sub">${hint}</span>`;
 }
 
 /** Block „Kaderplanung“ der Spielerkarte: Rolle, Warum, Stärke heute und in zwei Saisons (mit/ohne Training) */
@@ -928,7 +944,7 @@ function initPlayerCard() {
   $("#playerCard").addEventListener("click", (e) => {
     const el = e.target as HTMLElement;
     if (el.closest(".pc-close")) return closePlayerCard();
-    if (el.matches("[data-pccoach]")) {
+    if (el.closest("[data-pccoach]")) {
       toggleOwnCoach(cardPlayer);
       starsChanged();
       return;
