@@ -9998,9 +9998,9 @@
   ],
   "kein Kandidat": [
    "no candidate",
-   "ningún candidato",
-   "nessun candidato",
-   "brak kandydata"
+   "no es candidato",
+   "non è un candidato",
+   "nie jest kandydatem"
   ],
   "Talente": [
    "Talents",
@@ -11873,6 +11873,24 @@
    "reservar",
    "segna",
    "zaznacz"
+  ],
+  "höchstens Stufe {0}": [
+   "at most level {0}",
+   "como mucho nivel {0}",
+   "al massimo livello {0}",
+   "najwyżej poziom {0}"
+  ],
+  "höchstens Stufe {0}, dein Trainer hat Stufe {1}; dafür braucht er Erfahrung {2}": [
+   "at most level {0}, your coach is level {1}; that needs experience {2}",
+   "como mucho nivel {0}, tu entrenador tiene nivel {1}; para eso necesita experiencia {2}",
+   "al massimo livello {0}, il tuo allenatore ha livello {1}; servirebbe esperienza {2}",
+   "najwyżej poziom {0}, twój trener ma poziom {1}; do tego potrzeba doświadczenia {2}"
+  ],
+  "höchstens Stufe {0}; dafür braucht er Erfahrung {1}": [
+   "at most level {0}; level 3 needs experience {1}",
+   "como mucho nivel {0}; el nivel 3 necesita experiencia {1}",
+   "al massimo livello {0}; il livello 3 richiede esperienza {1}",
+   "najwyżej poziom {0}; poziom 3 wymaga doświadczenia {1}"
   ]
  }
 }

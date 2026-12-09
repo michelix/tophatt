@@ -886,6 +886,10 @@ function coachRow(p: Player): string {
   const marked = isOwnCoach(p.id);
   if (max < 1 && !marked) return `${label}<span class="pc-toggle static">nicht möglich</span><span class="sub">Erfahrung ${levelName(p.experience)} reicht nicht, Trainer ab Erfahrung ${levelName(4)}</span>`;
   const cur = currentTrainerLevel();
+  // Kandidat nur, wer mindestens die Stufe des jetzigen Trainers erreicht (ohne bekannten Trainer: Stufe 3)
+  const need = cur ?? 3;
+  if (max >= 1 && max < need && !marked)
+    return `${label}<span class="pc-toggle static">kein Kandidat</span><span class="sub">höchstens Stufe ${max}${cur ? `, dein Trainer hat Stufe ${cur}` : ""}; dafür braucht er Erfahrung ${levelName(need + 3)}</span>`;
   const cmp = !cur || max < 1 ? "" : max > cur ? ` · besser als dein Trainer (Stufe ${cur})` : max === cur ? ` · so gut wie dein Trainer` : ` · schwächer als dein Trainer (Stufe ${cur})`;
   const hint = max < 1 ? `Erfahrung ${levelName(p.experience)} reicht nicht` : `möglich bis Stufe ${max} · Führung ${levelName(p.leadership)}${cmp}`;
   const title = "Vorgemerkte Spieler gelten in der Kaderplanung nie als überzählig.";
