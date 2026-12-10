@@ -45,7 +45,7 @@ export function renderDevelopment() {
       const [cls, icon] = OUTLOOK_STATUS[o.outlook];
       const f = (v: number) => fixed(v, 1);
       return `<tr data-player="${p.id}" style="cursor:pointer">
-        <td>${esc(p.name)}</td><td class="num">${p.age}</td><td>${DEV_SKILL_DE[o.mainSkill]}</td>
+        <td>${nameLink(p.id, p.name)}</td><td class="num">${p.age}</td><td>${DEV_SKILL_DE[o.mainSkill]}</td>
         <td class="num">${f(o.now)}</td><td class="num">${f(o.inOneSeason)}</td><td class="num">${f(o.inTwoSeasons)}</td>
         <td class="num">${o.dropAge}</td>
         <td>${statusChip(cls, o.outlook, icon)}</td>
@@ -65,6 +65,9 @@ export function renderDevelopment() {
       }),
     );
 }
+
+/** Name als Link: öffnet die Spielerkarte (globaler Klick auf `data-detail`, fängt den Zeilen-Klick ab) */
+const nameLink = (id: number, name: string) => `<button type="button" class="linkbtn pname-link" data-detail="${id}">${esc(name)}</button>`;
 
 export const SERIES_VARS = ["var(--s1)", "var(--s2)", "var(--s3)"];
 
@@ -145,7 +148,7 @@ export function renderDevChart() {
         <rect x="${ml}" y="${mt}" width="${W - ml - mr}" height="${H - mt - mb}" fill="transparent" class="hit"/></svg>
       <div class="tip" hidden></div>
     </div>
-    <p class="sub">${esc(p.name)}, ${p.age} Jahre: ${esc(o.text)} ${trainingShare(p.id) === 1 ? "Bekommt diese Woche volles Training." : trainingShare(p.id) > 0 ? "Bekommt Teiltraining." : "Bekommt mit dem aktuellen Plan kein Training seiner Trainingsfertigkeit."}
+    <p class="sub">${nameLink(p.id, p.name)}, ${p.age} Jahre: ${esc(o.text)} ${trainingShare(p.id) === 1 ? "Bekommt diese Woche volles Training." : trainingShare(p.id) > 0 ? "Bekommt Teiltraining." : "Bekommt mit dem aktuellen Plan kein Training seiner Trainingsfertigkeit."}
     ${histPts.length < 3 ? " Gemessene Werte kommen mit jedem wöchentlichen HO-Download dazu." : ""}</p>`;
 
   const svg = $("#devChart").querySelector("svg")!;
