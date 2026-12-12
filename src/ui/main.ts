@@ -148,6 +148,7 @@ function afterLoad(resetMatch: boolean) {
     state.manual = retainPositions(state.manual, new Set(hrf.players.map((p) => p.id)));
   } else {
     state.manualEdited = false;
+    state.autoOpp = true;
     state.trainingMode = false;
     state.unplayed = false;
     state.choices = {};

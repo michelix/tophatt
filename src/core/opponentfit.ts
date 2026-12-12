@@ -80,6 +80,8 @@ export interface FitOptions {
   base?: Map<string, FieldPosition[]>;
   /** nur diese Formationen (sonst alle ab der Mindesterfahrung) */
   formations?: string[];
+  /** Verhalten (offensiv, defensiv, zur Mitte, nach außen) für die Elfen mit Gegnergewichten mit ausprobieren */
+  tryBehaviours?: boolean;
 }
 
 /** So viele erwartete Punkte darf die Elf mit mehr Trainingsplätzen kosten */
@@ -105,7 +107,7 @@ export function fitLineup(players: Player[], settings: MatchSettings, team: Team
       formationExperience: opt.formationExperience,
       objective,
       allowBruised: opt.allowBruised,
-      tryBehaviours: false,
+      tryBehaviours: !!opt.tryBehaviours && objective !== HATSTATS_OBJECTIVE,
       formations: [f],
     });
   for (const f of codes) {

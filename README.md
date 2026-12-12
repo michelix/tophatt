@@ -41,10 +41,14 @@ Pitch laid out as in HO (goalkeeper at the top). The numbered buttons at the top
 - **Formation tiles** with HatStats, win chance against the next opponent, experience and training slots: practised
   formations (experience 6 and up) first, then one **training formation** each against stronger, even and weaker
   teams, “Stronger, but hardly practised” with a disorganisation warning, and the rest collapsed.
-- **Line up at the push of a button:** “Field automatically” (strongest XI by HatStats), “Strongest XI + training”
-  (the formation with the most training slots, as long as it costs at most 2 % HatStats), **“Vs. opponent”**
-  (formation, players and tactic with the best win chance against the next opponent, compared with the strongest XI),
-  “B squad”, “Not played yet” and “Clear pitch”.
+- **Line up at the push of a button:** **“Field automatically”** uses the opponent check to line up against the next
+  opponent (formation, players, behaviour and tactic with the most expected points, compared with the strongest XI),
+  right after new data too; without opponent data it fields the strongest XI by HatStats. Also “Strongest XI”
+  (HatStats only), “Strongest XI + training” (the formation with the most training slots, as long as it costs at most
+  2 % HatStats), “B squad”, “Not played yet” and “Clear pitch”.
+- **Opponent analysis** below the pitch: how the opponent plays (formation, tactic, attack distribution, weakest
+  spot), where they are dangerous against your XI and where you have chances, remedies (behaviour, man marking), what
+  the automatic lineup chose and the tactic from the match prediction.
 - **Captain and set pieces** as a selection row above the pitch, automatic or chosen by you.
 - Player list with “Hide already trained” and “Hide already played”. After the second match of the week, TopHatt
   already plans the next training week.
@@ -130,7 +134,7 @@ balanced, by best position or as lined up.
 <br>
 
 Rating per team section for your own lineup, the biggest lever, and a comparison of all formations.
-If the XI on the lineup page differs from the best XI of its formation (for example after “Vs. opponent”), it gets its
+If the XI on the lineup page differs from the best XI of its formation (for example after “Field automatically” against the opponent), it gets its
 own row “Your lineup” in the table. Every change to the lineup shows up immediately.
 
 ![Weak spots](docs/img/en/schwachstellen.png)
@@ -286,7 +290,8 @@ by updates and does not belong in the repository. The sync reads player pictures
 | `src/core/orders.ts` | Match orders, penalty takers and bench reserves in HO's HRF format |
 | `src/core/portfolio.ts` | Training formations against stronger, even and weaker opponents |
 | `src/core/opponent.ts` | Opponent strength from their match ratings, direct duels |
-| `src/core/opponentfit.ts` | Lineup with the best win chance against the next opponent (“Vs. opponent”) |
+| `src/core/opponentfit.ts` | Lineup with the most expected points against the next opponent (“Field automatically”) |
+| `src/core/opponentreport.ts` | Opponent analysis: style of play, dangers, chances, remedies, tactic |
 | `src/core/weakness.ts` | Weak spots per team section and biggest lever |
 | `src/core/squad.ts`, `squadplan.ts` | Squad by team section; squad planning with roles, needs and gaps |
 | `src/core/development.ts` | Training gains and age decline (formulas from HO) |

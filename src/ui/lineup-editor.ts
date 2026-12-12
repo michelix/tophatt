@@ -11,6 +11,7 @@ import { standings } from "../core/hodata";
 import { DEV_SKILL_DE, type DevSkill } from "../core/development";
 import { MODELLED_TACTICS, evaluateSettings, planMatch, styleName, type MatchPlan } from "../core/matchplan";
 import { fitLineup } from "../core/opponentfit";
+import { opponentReport } from "../core/opponentreport";
 import { SECTOR_DE } from "../core/weakness";
 import { GROUP_SHORT, GROUP_SKILLS, fitTable, squadGroups } from "../core/squad";
 import { droppedChoices, evaluatePositions, explain, formationCode } from "../core/editor";
@@ -27,7 +28,7 @@ import { ROLE_DE, BEHAVIOUR_DE, BENCH_DE, GRID } from "./labels";
 import { leagueChoice, tierOf, renderTrainingWeek, set_tierCache } from "./trainingweek-view";
 import { renderWeakness, updateAnalysis } from "./analysis-view";
 import { renderInspect, shirtNo } from "./lineup-inspect";
-import { readText } from "./storage";
+import { readText, writeText } from "./storage";
 
 // --- Aufstellungs-Editor -------------------------------------------------------------
 
@@ -73,6 +74,11 @@ export function scheduleFormations() {
       app.renderAdvice();
     }
     renderWeakness();
+    // mit Gegnercheck stellt TopHatt nach neuen Daten gleich gegen den Gegner auf, statt nur nach HatStats
+    if (state.autoOpp) {
+      state.autoOpp = false;
+      if (state.opponent && state.league && !state.manualEdited && !state.trainingMode && !state.unplayed) fillAgainstOpponent();
+    }
   }, 30);
 }
 
@@ -406,6 +412,7 @@ export function fillAgainstOpponent(formation = "") {
       cup: state.match?.type === 3,
       training: TRAININGS[hrf.team.trainingType],
       formations: own,
+      tryBehaviours: true,
     });
     if (!fit) return toast("Keine Formation mit genug Erfahrung gefunden.");
     const s = state.settings;
@@ -433,7 +440,7 @@ export function fillAgainstOpponent(formation = "") {
       if (more.length || less.length) parts.push(`${more.length ? `Stärker: ${more.join(", ")}.` : ""}${more.length && less.length ? " " : ""}${less.length ? `Schwächer: ${less.join(", ")}.` : ""}`);
     }
     if (fit.byTraining) parts.push(`Bei fast gleicher Siegchance hat die Elf mit mehr Trainingsplätzen den Vorzug bekommen (${slotText(fit.pick)}).`);
-    if (own) parts.push(`Nur in der gewählten Formation gesucht. „Gegen Gegner“ erneut tippen sucht in allen.`);
+    if (own) parts.push(`Nur in der gewählten Formation gesucht. „Automatisch aufstellen“ sucht in allen.`);
     state.formation = fit.pick.formation === L.lineup.formation ? "" : fit.pick.formation;
     state.manual = fit.pick.positions.map((p) => ({ ...p }));
     state.manualEdited = true;
@@ -471,9 +478,14 @@ export function renderFormationPick() {
   const trainBest = trainBestActive() && !oppActive();
   $("#trainBestFill").classList.toggle("primary", trainBest);
   const opp = oppActive();
-  $("#oppFill").classList.toggle("primary", opp);
-  $<HTMLButtonElement>("#oppFill").disabled = !state.opponent;
-  $("#autoFill").classList.toggle("primary", !state.trainingMode && !state.unplayed && !trainBest && !oppActive());
+  const other = state.trainingMode || state.unplayed || trainBest;
+  // mit Gegnercheck stellt „Automatisch“ gegen den Gegner auf, „Stärkste Elf“ nur nach HatStats
+  $("#autoFill").classList.toggle("primary", !other && (state.opponent ? opp : true));
+  $("#oppFill").classList.toggle("primary", !other && !!state.opponent && !opp && !state.manualEdited);
+  $("#oppFill").hidden = !state.opponent;
+  const m = state.match;
+  const oppName = m && state.hrf ? (m.homeId === state.hrf.team.teamId ? m.awayName : m.homeName) : "";
+  $("#autoFillSub").textContent = state.opponent && oppName ? `gegen ${oppName}` : "stärkste Elf";
   sel.classList.toggle("training", state.trainingMode);
   // Formation wählt man über die Karten darunter; das Auswahlfeld bleibt nur als Rückfall
   const training = !!(state.trainingMode && t && state.week);
@@ -1115,6 +1127,7 @@ export function renderLineup() {
   renderOrdersPage();
   $("#oppFitNote").innerHTML = oppActive() && state.fit ? `<div class="focus ok">${state.fit.note}</div>` : "";
   app.renderMatchup();
+  renderOppReport();
   $("#matchIdInfo").textContent = m && mi === m.id ? `Spiel-ID gehört zu: ${fmtDate(m.date)} gegen ${m.homeId === state.hrf!.team.teamId ? m.awayName : m.homeName}` : mi ? "Spiel-ID von Hand eingetragen." : "";
 }
 
@@ -1190,4 +1203,53 @@ export function setBenchEmpty(slot: BenchSlot) {
 
 export function set_formationsHrf(v: typeof formationsHrf) {
   formationsHrf = v;
+}
+
+/**
+ * Gegner-Analyse unter dem Spielfeld: Spielweise des Gegners aus dem Gegnercheck, Gefahren und Chancen gegen die
+ * aufgestellte Elf, Gegenmittel und die Taktik laut Spielvorhersage. Nur mit Daten zum Gegner.
+ */
+export function renderOppReport() {
+  const out = $("#oppReport");
+  const O = state.opponent;
+  const hrf = state.hrf;
+  if (!O || !hrf || state.manual.length < 11) {
+    out.innerHTML = "";
+    return;
+  }
+  const opp = planOpponent();
+  const plan = opp?.known && planCache && planCache.oppLabel === opp.label ? planCache.plan : null;
+  const ours = plan?.neutral.ratings ?? evaluatePositions(state.manual, playersById(), { ...state.settings, tactic: Tactic.normal }, teamState()).ratings;
+  const ids = new Set(O.matches.map((m) => m.matchId));
+  const lineups = (state.ho?.lineupPlayers ?? []).filter((l) => l.teamId === O.teamId && ids.has(l.matchId)).map((l) => ({ roleId: l.roleId, name: l.name, matchId: l.matchId }));
+  const R = opponentReport({ profile: O, ours, plan, lineups, styleRange: styleRange(hrf.team), tacticalAssistants: hrf.team.tacticalAssistants });
+  const m = state.match;
+  const name = m ? (m.homeId === hrf.team.teamId ? m.awayName : m.homeName) : "Gegner";
+  const open = readText("tophatt.oppReportOpen") !== "0";
+  // was die Automatik gegen diesen Gegner gewählt hat: Verhalten auf dem Feld, und dass die Rechnung vorgeht
+  const moved = state.manual.filter((p) => p.behaviour).sort((a, b) => a.role - b.role);
+  const auto = oppActive()
+    ? `<div class="or-block auto"><h4>Was die Automatik gewählt hat</h4><ul>${
+        moved.length ? `<li>${moved.map((p) => `<b>${esc(ROLE_DE[p.role] ?? "")}</b> <span>${esc(BEHAVIOUR_DE[p.behaviour])}</span>`).join(" · ")}</li>` : `<li>Alle spielen mit normalem Verhalten.</li>`
+      }<li>Die Automatik nimmt die Variante mit den meisten erwarteten Punkten, auch wenn sie einem Gegenmittel oben widerspricht. Willst du lieber sicher spielen, stell das Verhalten auf dem Feld um: Die Taktik-Rechnung zeigt sofort, was es kostet.</li></ul></div>`
+    : "";
+  const list = (title: string, cls: string, items: string[]) => (items.length ? `<div class="or-block ${cls}"><h4>${title}</h4><ul>${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "");
+  out.innerHTML = `<details class="opp-report"${open ? " open" : ""}>
+    <summary><b>Gegner-Analyse: ${esc(name)}</b> <span class="sub">Gegnercheck, letzte ${O.matches.length} Pflichtspiele, gemessen an deiner Aufstellung</span></summary>
+    <div class="or-grid">
+      ${list("So spielt er", "style", R.style)}
+      ${list("Hier wird es gefährlich", "danger", R.dangers)}
+      ${list("Hier hast du Chancen", "chance", R.chances)}
+      ${list("Was dagegen hilft", "measure", R.measures)}
+      ${auto}
+      ${list("Taktik", "tactic", R.tactic)}
+    </div>
+  </details>`;
+  out.querySelector("details")!.addEventListener("toggle", (e) => {
+    try {
+      writeText("tophatt.oppReportOpen", (e.target as HTMLDetailsElement).open ? "1" : "0");
+    } catch {
+      /* ohne Speicher bleibt es beim Standard */
+    }
+  });
 }

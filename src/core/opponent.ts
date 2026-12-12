@@ -17,6 +17,8 @@ export interface MatchRating {
   goalsAgainst: number;
   ratings: SectorRatings;
   tactic: number;
+  /** Taktikstärke laut Spielbericht (0 = unbekannt oder Normal) */
+  tacticLevel: number;
   formation: string;
 }
 
@@ -54,6 +56,7 @@ export function parseMatchRatings(rows: Row[]): MatchRating[] {
           attackRight: v("rightatt"),
         },
         tactic: n(r[side + "tactictype"]),
+        tacticLevel: n(r[side + "tacticskill"]),
         formation: s(r[side === "heim" ? "homeformation" : "awayformation"]),
       });
     }

@@ -96,6 +96,8 @@ export interface State {
   unplayed: boolean;
   /** Modus „Gegen Gegner“: Formationswechsel sucht weiter die beste Siegchance */
   oppMode: boolean;
+  /** neue Daten oder neues Spiel: sobald die Formationen gerechnet sind, einmal gegen den Gegner aufstellen */
+  autoOpp: boolean;
   /** zuletzt gegen den Gegner aufgestellte Elf und der Hinweis dazu (gilt, solange genau diese Elf steht) */
   fit: { positions: FieldPosition[]; formation: string; note: string } | null;
   /** Spieler, die nicht mehr trainiert werden sollen (Verkauf, Entlassung), eigene Liste aus der Trainingswoche */
@@ -152,6 +154,7 @@ export const state: State = {
   trainingMode: false,
   unplayed: false,
   oppMode: false,
+  autoOpp: false,
   fit: null,
   noTrain: new Set(),
   squadOwn: {},
