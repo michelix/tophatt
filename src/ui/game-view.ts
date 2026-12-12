@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright © 2026 michelix
-// Spielmodus: der Stadionblick als Startseite, die Wochenziele und die Raumleiste auf den anderen Seiten.
+// Spielmodus: der Stadionblick als Startseite, das Vereinsgelände, die Wochenziele und die Raumleiste auf den anderen Seiten.
 
 import { parseArena, totalSeats } from "../core/arena";
 import { type GroundsFacts, clubBuildings, roomOf, stadiumTier, weekGoals } from "../core/clubgrounds";
 import { euro } from "../core/history";
 import { MATCH_TYPE_DE } from "../core/hodata";
+import { GROUNDS, signSpot } from "../core/grounds-map";
 import { Role } from "../core/model";
 import { FIELD_ROLES, STAGE, lastCrowd, pitchSpot } from "../core/stadium";
 import { TRAININGS } from "../core/training";
@@ -15,6 +16,7 @@ import { $, app, fmtDateTime, playersById, state } from "./app-state";
 import { hiddenCards, renderCards } from "./game-cards";
 import { duelsHtml, initMatchday, openMatchday } from "./game-matchday";
 import { renderTrophies } from "./game-trophies";
+import { groundsSvg } from "./grounds-art";
 import { esc } from "./html";
 import { shirtNo } from "./lineup-inspect";
 import { isGame, motionOff, toggleMotion } from "./skin";
@@ -42,6 +44,14 @@ function facts(steps: WeekStep[], seats: number | null): GroundsFacts {
     hasMatch: !!state.match,
   };
 }
+
+const seatsNow = (): number | null => {
+  const arena = parseArena(state.hrf!.raw);
+  return arena ? totalSeats(arena.seats) : null;
+};
+
+/** Prognose für das nächste Spiel (0 Regen … 3 Sonne), ohne Angabe leicht bewölkt */
+const weather = () => String(state.match && state.match.weatherForecast >= 0 ? state.match.weatherForecast : 2);
 
 /** gespielte Ligarunden der laufenden Saison; null ohne Spielplan */
 function seasonRounds(): number | null {
@@ -95,14 +105,13 @@ export function renderStage() {
   }
   const steps = app.weekStepsNow();
   const goals = weekGoals(steps);
-  const arena = parseArena(hrf.raw);
-  const seats = arena ? totalSeats(arena.seats) : null;
+  const seats = seatsNow();
   const rounds = seasonRounds();
   const m = state.match;
   const home = m?.homeId === hrf.team.teamId;
 
   const scene = $("#stage .st-scene");
-  scene.dataset.weather = String(m && m.weatherForecast >= 0 ? m.weatherForecast : 2);
+  scene.dataset.weather = weather();
   put("#stage .st-bg", stadiumSvg(narrow.matches ? "tall" : "wide", stadiumTier(seats), lastCrowd(state.ho?.arena, seats)));
   if (!introAt && !motionOff() && stage.classList.contains("show") && state.manual.length) {
     introAt = performance.now();
@@ -139,6 +148,30 @@ export function renderStage() {
   if (goals.complete) celebrate();
 }
 
+/** Vereinsgelände von schräg oben, mit denselben Zielen wie die Banden; schmal stehen die Schilder als Liste darunter */
+export function renderGrounds() {
+  const el = $("#grounds");
+  if (!isGame() || !state.hrf || !el.classList.contains("show")) return;
+  if (!el.firstChild) {
+    shown.delete("#grounds .gr-bg");
+    shown.delete("#grounds .gr-signs");
+    el.innerHTML = `<div class="gr-view"><div class="gr-scene"><div class="gr-bg"></div><i class="st-rain" aria-hidden="true"></i></div><nav class="gr-signs" aria-label="Vereinsbereiche"></nav></div>`;
+  }
+  $("#grounds .gr-scene").dataset.weather = weather();
+  const seats = seatsNow();
+  const tier = stadiumTier(seats);
+  put("#grounds .gr-bg", groundsSvg(tier));
+  put(
+    "#grounds .gr-signs",
+    clubBuildings(facts(app.weekStepsNow(), seats))
+      .map((b) => {
+        const [x, y] = signSpot(b.key, tier);
+        return `<a href="${b.href}"${b.alert ? ' class="alert"' : ""} style="--x:${((x / GROUNDS.w) * 100).toFixed(2)}%;--y:${((y / GROUNDS.h) * 100).toFixed(2)}%"><b>${esc(b.title)}</b><span>${esc(b.status)}</span></a>`;
+      })
+      .join(""),
+  );
+}
+
 /** Flutlicht leuchtet einmal je Trainingswoche auf, und nur, wenn die Startseite gerade zu sehen ist */
 function celebrate() {
   const stage = $("#stage");
@@ -167,6 +200,7 @@ export function renderRoomBar(view: string) {
 /** alles, was nur der Spielmodus zeigt */
 export function renderGame(view: string) {
   renderStage();
+  renderGrounds();
   renderRoomBar(view);
   renderCards();
 }

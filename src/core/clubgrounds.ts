@@ -15,8 +15,11 @@ export interface Room {
   views: { view: string; name: string }[];
 }
 
+/** Seite, die es nur im Spielmodus gibt; die klassische Ansicht leitet sie auf die Startseite um */
+export const GROUNDS_VIEW = "gelaende";
+
 export const ROOMS: Room[] = [
-  { key: "stadion", title: "Stadion", views: [{ view: "stadion", name: "Stadion" }, { view: "spielplan", name: "Spielplan & Tabelle" }] },
+  { key: "stadion", title: "Stadion", views: [{ view: "stadion", name: "Stadion" }, { view: "spielplan", name: "Spielplan & Tabelle" }, { view: GROUNDS_VIEW, name: "Vereinsgelände" }] },
   { key: "kabine", title: "Kabine", views: [{ view: "aufstellung", name: "Aufstellung" }, { view: "kader", name: "Kader" }, { view: "schwachstellen", name: "Schwachstellen" }] },
   {
     key: "training",

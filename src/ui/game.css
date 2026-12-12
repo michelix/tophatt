@@ -9,6 +9,7 @@
   --brand:#5b2d91;--brand-ink:#fff;--gold:#8a6414;--pitch:#d9e6d6;--pitch-line:#b3cbb0;--grass-a:#4f8a4a;--grass-b:#5a9752;
   --hero-a:#321a52;--hero-b:#2c1747;--hero-ink:#fff;--hero-muted:#cfc2df;
   --s-out:#a9b8a6;--s-tree:#7d9a78;--s-apron:#8f9a94;--s-wall:#6f7a80;--s-row0:#54317f;--s-row1:#5f3a8d;--s-roof:#dfe3e5;--s-fascia:#aab2b8;--s-turf0:#4f8a4a;--s-turf1:#5a9752;
+  --i-ground-a:#eef1ee;--i-ground-b:#cdd6cb;--i-plot:#bccab4;--i-edge0:#8f9d88;--i-edge1:#a3b09b;--i-path:#e9e6dc;--i-wall0:#fbfaf6;--i-wall1:#cfcdc6;--i-wall2:#e6e3db;--i-roof:#8d949b;--i-dark:#6b737b;--i-glass:#8fa9b8;--i-tree0:#6b8f58;--i-tree1:#557747;--i-turf0:#6f9c58;--i-turf1:#79a661;--i-shadow:.14;
   --g-display:"Bahnschrift","DIN Alternate","Segoe UI",system-ui,sans-serif;
 }
 :root[data-skin="game"][data-theme="dark"]{
@@ -16,12 +17,14 @@
   --bg:#0e141b;--surface:#171f29;--surface-2:#202a36;--ink:#f0f2f4;--ink-2:#c2cbd4;--muted:#98a5b2;--line:#2d3946;--grid:#263140;
   --brand:#b99ae4;--brand-ink:#180f28;--gold:#dfb65c;--pitch:#1b2b26;--pitch-line:#2f473d;--grass-a:#25533a;--grass-b:#2a5c41;--hero-a:#241338;--hero-b:#1b0f2b;
   --s-out:#101b22;--s-tree:#16302a;--s-apron:#25313a;--s-wall:#1b242c;--s-row0:#3a2260;--s-row1:#43296d;--s-roof:#39444e;--s-fascia:#55616b;--s-turf0:#2f7a46;--s-turf1:#37874e;
+  --i-ground-a:#1b3038;--i-ground-b:#0e1820;--i-plot:#1a3238;--i-edge0:#0f2026;--i-edge1:#142a30;--i-path:#2d474c;--i-wall0:#52696f;--i-wall1:#33484e;--i-wall2:#42595f;--i-roof:#2a3d44;--i-dark:#16272c;--i-glass:#ffd99a;--i-tree0:#1f5142;--i-tree1:#163c31;--i-turf0:#1d5a41;--i-turf1:#226549;--i-shadow:.3;
 }
 @media (prefers-color-scheme:dark){:root[data-skin="game"]:not([data-theme="light"]){
   --g-night:1;--critical:#f0705c;--g-cta:#d9ab4a;--g-cta-ink:#1a1408;--g-bar:#d9ab4a;--g-bar-bg:#465361;--g-pic-a:#2a3542;--g-pic-b:#1c2530;
   --bg:#0e141b;--surface:#171f29;--surface-2:#202a36;--ink:#f0f2f4;--ink-2:#c2cbd4;--muted:#98a5b2;--line:#2d3946;--grid:#263140;
   --brand:#b99ae4;--brand-ink:#180f28;--gold:#dfb65c;--pitch:#1b2b26;--pitch-line:#2f473d;--grass-a:#25533a;--grass-b:#2a5c41;--hero-a:#241338;--hero-b:#1b0f2b;
   --s-out:#101b22;--s-tree:#16302a;--s-apron:#25313a;--s-wall:#1b242c;--s-row0:#3a2260;--s-row1:#43296d;--s-roof:#39444e;--s-fascia:#55616b;--s-turf0:#2f7a46;--s-turf1:#37874e;
+  --i-ground-a:#1b3038;--i-ground-b:#0e1820;--i-plot:#1a3238;--i-edge0:#0f2026;--i-edge1:#142a30;--i-path:#2d474c;--i-wall0:#52696f;--i-wall1:#33484e;--i-wall2:#42595f;--i-roof:#2a3d44;--i-dark:#16272c;--i-glass:#ffd99a;--i-tree0:#1f5142;--i-tree1:#163c31;--i-turf0:#1d5a41;--i-turf1:#226549;--i-shadow:.3;
 }}
 
 /* Grundlook für alle Seiten */
@@ -123,6 +126,47 @@
 @media (min-width:1100px){:root[data-skin="game"]{
   .st-boards{position:absolute;left:7.5%;right:7.5%;bottom:65.6%;min-height:9.6%}
 }}
+
+/* Vereinsgelände */
+:root[data-skin="game"]{
+  .gr-view{position:relative;margin:14px 0}
+  .gr-scene{position:relative;overflow:hidden;background:radial-gradient(ellipse at 45% 40%,var(--i-ground-a),var(--i-ground-b) 75%)}
+  .gr-scene[data-weather="0"] .st-rain{display:block}
+  .gr-scene[data-weather="0"] .gr-bg,.gr-scene[data-weather="1"] .gr-bg{filter:saturate(.8) brightness(.93)}
+  .gr-bg svg{display:block;width:100%;height:auto}
+  .i-b{transition:filter .15s}
+  .i-b:hover{filter:brightness(1.12)}
+  .i-plot{fill:var(--i-plot)}.i-edge0{fill:var(--i-edge0)}.i-edge1{fill:var(--i-edge1)}.i-path{fill:var(--i-path)}
+  .i-wall0{fill:var(--i-wall0)}.i-wall1{fill:var(--i-wall1)}.i-wall2{fill:var(--i-wall2)}.i-roof{fill:var(--i-roof)}.i-dark{fill:var(--i-dark)}
+  .i-club0{fill:#7a55b5}.i-club1{fill:#4f3384}.i-club2{fill:#64439b}.i-gold{fill:#d9ab4a}
+  .i-glass{fill:var(--i-glass)}.i-side{opacity:.82}.i-off{opacity:calc(1 - .75*var(--g-night))}
+  .i-turf0{fill:var(--i-turf0)}.i-turf1{fill:var(--i-turf1)}
+  .i-line{fill:none;stroke:#fff;stroke-width:1.3;opacity:.85}
+  .i-row{fill:none;stroke:#7a55b5;stroke-width:3.2}
+  .i-mast{fill:none;stroke:#6d7c83;stroke-width:3}.i-head{fill:#eef1f2;stroke:#5c6a70;stroke-width:1.5}
+  .i-glow{opacity:var(--g-night);pointer-events:none}
+  .i-shadow{fill:#000;opacity:var(--i-shadow)}
+  .i-tree0{fill:var(--i-tree0)}.i-tree1{fill:var(--i-tree1)}
+  .gr-signs a{display:flex;flex-direction:column;justify-content:center;text-align:center;text-decoration:none;color:#fff;background:var(--g-plum);border-top:3px solid var(--g-gold);padding:5px 12px 6px;line-height:1.2}
+  .gr-signs b{font:700 15px/1.2 var(--g-display)}
+  .gr-signs span{font-size:12.5px;color:#e6dcf2}
+  .gr-signs a:hover{background:#4b2a78}
+  .gr-signs a.alert{background:var(--g-alert);border-top-color:#f3c9bd}
+  .gr-signs a.alert span{color:#fff}
+  .gr-signs a.alert:hover{background:#9c3421}
+}
+@media (min-width:1100px){:root[data-skin="game"]{
+  .gr-signs a{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-100%) translateY(-12px);width:max-content;max-width:164px}
+  .gr-signs a::after{content:"";position:absolute;left:50%;top:100%;height:12px;border-left:2px solid var(--g-plum)}
+  .gr-signs a.alert::after{border-color:var(--g-alert)}
+  .gr-signs a:is(:hover,:focus-visible){z-index:2}
+}}
+@media (max-width:1099px){:root[data-skin="game"]{
+  .gr-signs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:4px}
+  .gr-signs a{padding:9px 8px 10px}
+  .gr-signs a:first-child{grid-column:span 2}
+}}
+@media (max-width:760px){:root[data-skin="game"]{.gr-signs{grid-template-columns:repeat(2,minmax(0,1fr))}}}
 
 /* Wochenziele und Duelle */
 :root[data-skin="game"]{
