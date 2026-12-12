@@ -59,7 +59,7 @@ export interface OpponentReport {
 
 export interface ReportInput {
   profile: OpponentProfile;
-  /** Bewertungen der eigenen Elf (Taktik Normal) */
+  /** Bewertungen der eigenen Elf mit der eingestellten Taktik */
   ours: SectorRatings;
   /** Spielvorhersage der eigenen Elf gegen den Gegner (alle Taktiken), falls gerechnet */
   plan?: MatchPlan | null;

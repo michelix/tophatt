@@ -11922,12 +11922,6 @@
    "Analisi dell'avversario: {0}",
    "Analiza przeciwnika: {0}"
   ],
-  "Gegnercheck, letzte {0} Pflichtspiele, gemessen an deiner Aufstellung": [
-   "opponent check, last {0} competitive matches, measured against your lineup",
-   "análisis del rival, últimos {0} partidos oficiales, comparado con tu alineación",
-   "analisi dell'avversario, ultime {0} partite ufficiali, rispetto alla tua formazione",
-   "analiza przeciwnika, ostatnie {0} mecze o punkty, w porównaniu z twoim składem"
-  ],
   "Was die Automatik gewählt hat": [
    "What the automatic lineup chose",
    "Lo que eligió la alineación automática",
@@ -12275,6 +12269,12 @@
    "vale para anillo y líneas · número = fuerza en la posición · ! = aviso · ▲ ofensivo, ▼ defensivo, ⇥ hacia el centro, ⇤ hacia la banda = comportamiento (toca al jugador para cambiar)",
    "vale per anello e linee · numero = forza nel ruolo · ! = avviso · ▲ offensivo, ▼ difensivo, ⇥ verso il centro, ⇤ verso la fascia = comportamento (tocca il giocatore per cambiare)",
    "dotyczy pierścienia i linii · liczba = siła na pozycji · ! = ostrzeżenie · ▲ ofensywnie, ▼ defensywnie, ⇥ do środka, ⇤ do boku = zachowanie (dotknij zawodnika, aby zmienić)"
+  ],
+  "Gegnercheck, letzte {0} Pflichtspiele, gemessen an deiner Aufstellung mit Taktik {1}": [
+   "opponent check, last {0} competitive matches, measured against your lineup with tactic {1}",
+   "análisis del rival, últimos {0} partidos oficiales, comparado con tu alineación con táctica {1}",
+   "analisi dell'avversario, ultime {0} partite ufficiali, rispetto alla tua formazione con tattica {1}",
+   "analiza przeciwnika, ostatnie {0} mecze o punkty, w porównaniu z twoim składem z taktyką {1}"
   ]
  }
 }

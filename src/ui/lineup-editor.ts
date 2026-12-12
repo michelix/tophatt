@@ -1223,7 +1223,8 @@ export function renderOppReport() {
   }
   const opp = planOpponent();
   const plan = opp?.known && planCache && planCache.oppLabel === opp.label ? planCache.plan : null;
-  const ours = plan?.neutral.ratings ?? evaluatePositions(state.manual, playersById(), { ...state.settings, tactic: Tactic.normal }, teamState()).ratings;
+  // Bewertungen mit der eingestellten Taktik (Angriff über die Mitte schwächt z. B. die Flügelabwehr), wie HO sie zeigt
+  const ours = evaluatePositions(state.manual, playersById(), state.settings, teamState()).ratings;
   const ids = new Set(O.matches.map((m) => m.matchId));
   const lineups = (state.ho?.lineupPlayers ?? []).filter((l) => l.teamId === O.teamId && ids.has(l.matchId)).map((l) => ({ roleId: l.roleId, name: l.name, matchId: l.matchId }));
   const R = opponentReport({ profile: O, ours, plan, lineups, styleRange: styleRange(hrf.team), tacticalAssistants: hrf.team.tacticalAssistants });
@@ -1266,7 +1267,7 @@ export function renderOppReport() {
         .join("")}</div>`
     : "";
   out.innerHTML = `<details class="opp-report"${open ? " open" : ""}>
-    <summary><b>Gegner-Analyse: ${esc(name)}</b> <span class="sub">Gegnercheck, letzte ${O.matches.length} Pflichtspiele, gemessen an deiner Aufstellung</span></summary>
+    <summary><b>Gegner-Analyse: ${esc(name)}</b> <span class="sub">Gegnercheck, letzte ${O.matches.length} Pflichtspiele, gemessen an deiner Aufstellung mit Taktik ${esc(TACTIC_NAME[state.settings.tactic])}</span></summary>
     <div class="or-facts">${facts}</div>
     <div class="or-main">${pitch}<div class="or-cards">${measures}${auto}</div></div>
     ${tactics}
