@@ -29,6 +29,23 @@ direkt zur passenden Seite führen.
 </details>
 
 <details open>
+<summary><b>Spielmodus</b>: dieselbe App als Vereinsgelände</summary>
+<br>
+
+Der Knopf mit dem Gamepad in der Kopfzeile (auf dem Handy im Menü) schaltet zwischen der klassischen Ansicht und dem
+Spielmodus um; TopHatt merkt sich die Wahl. Startseite ist dann das Vereinsgelände:
+
+- **Sieben Gebäude** führen zu allen Seiten und zeigen, was dort los ist. Ein rotes „!“ heißt: Hier ist diese Woche noch
+  etwas zu tun. Das Stadion wächst mit deiner Platzzahl, das Wetter ist die Prognose für das nächste Spiel.
+- **Wochenziele** sind die Schritte aus „Diese Woche“. Ist alles geschafft, gibt es einen Stempel und einmal je Woche Konfetti.
+- **Hell und dunkel** bleiben wählbar: Nachmittag oder Abend mit Flutlicht. Animationen lassen sich abschalten.
+
+Berechnungen und Vorschläge sind in beiden Ansichten dieselben.
+
+![Vereinsgelände im Spielmodus](docs/img/spielmodus.png)
+</details>
+
+<details open>
 <summary><b>Aufstellung</b>: in sechs Schritten zur fertigen HRF-Datei</summary>
 <br>
 

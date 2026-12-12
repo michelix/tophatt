@@ -12401,6 +12401,180 @@
    "Marcaje quitado.",
    "Marcatura rimossa.",
    "Krycie usunięte."
+  ],
+  "Spielmodus": [
+   "Game mode",
+   "Modo juego",
+   "Modalità gioco",
+   "Tryb gry"
+  ],
+  "Klassisch": [
+   "Classic",
+   "Clásico",
+   "Classico",
+   "Klasyczny"
+  ],
+  "Zum Spielmodus wechseln": [
+   "Switch to game mode",
+   "Cambiar al modo juego",
+   "Passa alla modalità gioco",
+   "Przełącz na tryb gry"
+  ],
+  "Zur klassischen Ansicht wechseln": [
+   "Switch to the classic view",
+   "Cambiar a la vista clásica",
+   "Passa alla vista classica",
+   "Przełącz na widok klasyczny"
+  ],
+  "Animationen": [
+   "Animations",
+   "Animaciones",
+   "Animazioni",
+   "Animacje"
+  ],
+  "Vereinsgelände": [
+   "Club grounds",
+   "Instalaciones del club",
+   "Centro del club",
+   "Teren klubu"
+  ],
+  "Seiten in diesem Gebäude": [
+   "Pages in this building",
+   "Páginas de este edificio",
+   "Pagine in questo edificio",
+   "Strony w tym budynku"
+  ],
+  "Wochenziele": [
+   "Weekly goals",
+   "Objetivos de la semana",
+   "Obiettivi della settimana",
+   "Cele tygodnia"
+  ],
+  "{0} von {1} geschafft": [
+   "{0} of {1} completed",
+   "{0} de {1} logrados",
+   "{0} di {1} raggiunti",
+   "{0} z {1} osiągnięte"
+  ],
+  "Bereit zum Anpfiff": [
+   "Ready for kick-off",
+   "Listos para el partido",
+   "Pronti per il fischio d’inizio",
+   "Gotowi do gwizdka"
+  ],
+  "Kabine": [
+   "Dressing room",
+   "Vestuario",
+   "Spogliatoio",
+   "Szatnia"
+  ],
+  "Trainingsplatz": [
+   "Training ground",
+   "Campo de entrenamiento",
+   "Campo di allenamento",
+   "Boisko treningowe"
+  ],
+  "Jugendakademie": [
+   "Youth academy",
+   "Academia juvenil",
+   "Accademia giovanile",
+   "Akademia młodzieżowa"
+  ],
+  "Transfermarkt": [
+   "Transfer market",
+   "Mercado de fichajes",
+   "Calciomercato",
+   "Rynek transferowy"
+  ],
+  "Büro": [
+   "Office",
+   "Oficina",
+   "Ufficio",
+   "Biuro"
+  ],
+  "Späherturm": [
+   "Scout tower",
+   "Torre de ojeadores",
+   "Torre degli osservatori",
+   "Wieża zwiadowców"
+  ],
+  "Ausbau planen": [
+   "Plan an expansion",
+   "Planificar ampliación",
+   "Pianifica l’ampliamento",
+   "Zaplanuj rozbudowę"
+  ],
+  "Aufstellung offen": [
+   "Line-up missing",
+   "Falta la alineación",
+   "Formazione da fare",
+   "Brak składu"
+  ],
+  "{0} nicht einsatzbereit": [
+   "{0} unavailable",
+   "{0} no disponibles",
+   "{0} non disponibili",
+   "niedostępni: {0}"
+  ],
+  "{0} ohne Trainingsplatz": [
+   "{0} without a training place",
+   "{0} sin plaza de entrenamiento",
+   "{0} senza posto di allenamento",
+   "bez miejsca w treningu: {0}"
+  ],
+  "Woche planen": [
+   "Plan the week",
+   "Planificar la semana",
+   "Pianifica la settimana",
+   "Zaplanuj tydzień"
+  ],
+  "{0} Jugendspieler": [
+   "{0} youth players",
+   "{0} juveniles",
+   "{0} giovani",
+   "juniorzy: {0}"
+  ],
+  "Talente ansehen": [
+   "View talents",
+   "Ver talentos",
+   "Vedi i talenti",
+   "Zobacz talenty"
+  ],
+  "1 Lücke im Kader": [
+   "1 gap in the squad",
+   "1 hueco en la plantilla",
+   "1 lacuna in rosa",
+   "1 luka w kadrze"
+  ],
+  "{0} Lücken im Kader": [
+   "{0} gaps in the squad",
+   "{0} huecos en la plantilla",
+   "{0} lacune in rosa",
+   "luki w kadrze: {0}"
+  ],
+  "Suchprofile ansehen": [
+   "View search profiles",
+   "Ver perfiles de búsqueda",
+   "Vedi i profili di ricerca",
+   "Zobacz profile wyszukiwania"
+  ],
+  "Finanzen ansehen": [
+   "View finances",
+   "Ver finanzas",
+   "Vedi le finanze",
+   "Zobacz finanse"
+  ],
+  "Gegnercheck fehlt": [
+   "Opponent check missing",
+   "Falta analizar al rival",
+   "Manca l’analisi avversario",
+   "Brak sprawdzenia rywala"
+  ],
+  "kein Gegner bekannt": [
+   "no opponent known",
+   "rival desconocido",
+   "avversario non noto",
+   "rywal nieznany"
   ]
  }
 }

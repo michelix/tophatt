@@ -29,6 +29,23 @@ lead straight to the matching page.
 </details>
 
 <details open>
+<summary><b>Game mode</b>: the same app as your club grounds</summary>
+<br>
+
+The gamepad button in the header (in the menu on phones) switches between the classic view and game mode; TopHatt
+remembers your choice. The start page then is your club grounds:
+
+- **Seven buildings** lead to all pages and show what is going on there. A red “!” means there is still something to do
+  this week. The arena grows with your number of seats, and the weather is the forecast for the next match.
+- **Weekly goals** are the steps from “This week”. Once all are completed you get a stamp and, once a week, confetti.
+- **Light and dark** still work: afternoon or evening under floodlights. Animations can be switched off.
+
+Calculations and suggestions are the same in both views.
+
+![Club grounds in game mode](docs/img/en/spielmodus.png)
+</details>
+
+<details open>
 <summary><b>Lineup</b>: six steps to a finished HRF file</summary>
 <br>
 
