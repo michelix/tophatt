@@ -12575,6 +12575,252 @@
    "rival desconocido",
    "avversario non noto",
    "rywal nieznany"
+  ],
+  "Sammelkarten": [
+   "Player cards",
+   "Cromos",
+   "Figurine",
+   "Karty zawodników"
+  ],
+  "Silber": [
+   "Silver",
+   "Plata",
+   "Argento",
+   "Srebro"
+  ],
+  "Bronze": [
+   "Bronze",
+   "Bronce",
+   "Bronzo",
+   "Brąz"
+  ],
+  "Gold": [
+   "Gold",
+   "Oro",
+   "Oro",
+   "Złoto"
+  ],
+  "{0} Gold": [
+   "{0} gold",
+   "{0} de oro",
+   "{0} oro",
+   "złote: {0}"
+  ],
+  "{0} Silber": [
+   "{0} silver",
+   "{0} de plata",
+   "{0} argento",
+   "srebrne: {0}"
+  ],
+  "{0} Bronze": [
+   "{0} bronze",
+   "{0} de bronce",
+   "{0} bronzo",
+   "brązowe: {0}"
+  ],
+  "Die Zahl ist die Positionsstärke. Gold gibt es ab 95 % des Besten im selben Mannschaftsteil deines Kaders, Silber ab 70 %.": [
+   "The number is the position strength. Gold starts at 95 % of the best player in the same part of your squad, silver at 70 %.",
+   "El número es la fuerza en la posición. El oro empieza en el 95 % del mejor de la misma línea de tu plantilla, la plata en el 70 %.",
+   "Il numero è la forza nel ruolo. L'oro parte dal 95 % del migliore nello stesso reparto della tua rosa, l'argento dal 70 %.",
+   "Liczba to siła na pozycji. Złoto od 95 % najlepszego w tej samej formacji twojej kadry, srebro od 70 %."
+  ],
+  "Neu im Kader": [
+   "New in the squad",
+   "Nuevo en la plantilla",
+   "Nuovo in rosa",
+   "Nowy w kadrze"
+  ],
+  "ohne Spezialität": [
+   "no specialty",
+   "sin especialidad",
+   "nessuna specialità",
+   "bez specjalności"
+  ],
+  "1 Karte aufdecken": [
+   "Reveal 1 card",
+   "Descubrir 1 cromo",
+   "Scopri 1 figurina",
+   "Odkryj 1 kartę"
+  ],
+  "{0} Karten aufdecken": [
+   "Reveal {0} cards",
+   "Descubrir {0} cromos",
+   "Scopri {0} figurine",
+   "Karty do odkrycia: {0}"
+  ],
+  "Zum Spieltag": [
+   "Go to matchday",
+   "Ir a la jornada",
+   "Vai alla partita",
+   "Do meczu"
+  ],
+  "Duelle": [
+   "Duels",
+   "Duelos",
+   "Duelli",
+   "Pojedynki"
+  ],
+  "Es steht noch keine Elf.": [
+   "No eleven has been picked yet.",
+   "Aún no hay un once.",
+   "Non c'è ancora una formazione.",
+   "Nie ma jeszcze jedenastki."
+  ],
+  "Gegner noch unbekannt": [
+   "Opponent still unknown",
+   "Rival aún desconocido",
+   "Avversario ancora sconosciuto",
+   "Rywal jeszcze nieznany"
+  ],
+  "In HO den Gegnercheck machen und TopHatt.bat starten, dann stehen hier die Duelle.": [
+   "Run the opponent check in HO and start TopHatt.bat, then the duels appear here.",
+   "Haz el análisis del rival en HO e inicia TopHatt.bat; entonces aparecerán aquí los duelos.",
+   "Esegui l'analisi avversario in HO e avvia TopHatt.bat, poi qui compaiono i duelli.",
+   "Zrób analizę rywala w HO i uruchom TopHatt.bat, wtedy pojawią się tu pojedynki."
+  ],
+  "Nochmal abspielen": [
+   "Play again",
+   "Reproducir otra vez",
+   "Riproduci di nuovo",
+   "Odtwórz ponownie"
+  ],
+  "Trophäenschrank": [
+   "Trophy cabinet",
+   "Vitrina de trofeos",
+   "Bacheca dei trofei",
+   "Gablota z trofeami"
+  ],
+  "{0} von {1} geholt": [
+   "{0} of {1} won",
+   "{0} de {1} conseguidos",
+   "{0} di {1} conquistati",
+   "zdobyte: {0} z {1}"
+  ],
+  "Dafür fehlen noch Daten.": [
+   "No data for this yet.",
+   "Aún faltan datos para esto.",
+   "Mancano ancora i dati.",
+   "Brakuje jeszcze danych."
+  ],
+  "Hattrick": [
+   "Hat-trick",
+   "Triplete",
+   "Tripletta",
+   "Hat-trick"
+  ],
+  "Drei Tore eines Spielers in einem Pflichtspiel": [
+   "Three goals by one player in a competitive match",
+   "Tres goles de un jugador en un partido oficial",
+   "Tre gol di un giocatore in una partita ufficiale",
+   "Trzy gole jednego zawodnika w meczu o stawkę"
+  ],
+  "Siegesserie": [
+   "Winning streak",
+   "Racha de victorias",
+   "Serie di vittorie",
+   "Seria zwycięstw"
+  ],
+  "Drei Pflichtspiele in Folge gewinnen": [
+   "Win three competitive matches in a row",
+   "Ganar tres partidos oficiales seguidos",
+   "Vincere tre partite ufficiali di fila",
+   "Wygraj trzy mecze o stawkę z rzędu"
+  ],
+  "{0} Siege in Folge": [
+   "{0} wins in a row",
+   "{0} victorias seguidas",
+   "{0} vittorie di fila",
+   "zwycięstwa z rzędu: {0}"
+  ],
+  "Kantersieg": [
+   "Thrashing",
+   "Goleada",
+   "Goleada",
+   "Pogrom"
+  ],
+  "Pflichtspiel mit vier Toren Vorsprung gewinnen": [
+   "Win a competitive match by four goals",
+   "Ganar un partido oficial por cuatro goles",
+   "Vincere una partita ufficiale con quattro gol di scarto",
+   "Wygraj mecz o stawkę czterema golami"
+  ],
+  "Derbysieg": [
+   "Derby win",
+   "Victoria en el derbi",
+   "Derby vinto",
+   "Wygrane derby"
+  ],
+  "Ein Derby gewinnen": [
+   "Win a derby",
+   "Ganar un derbi",
+   "Vincere un derby",
+   "Wygraj derby"
+  ],
+  "Pokalabend": [
+   "Cup night",
+   "Noche de copa",
+   "Notte di coppa",
+   "Pucharowy wieczór"
+  ],
+  "Ein Pokalspiel gewinnen": [
+   "Win a cup match",
+   "Ganar un partido de copa",
+   "Vincere una partita di coppa",
+   "Wygraj mecz pucharowy"
+  ],
+  "Weiße Weste": [
+   "Clean sheet",
+   "Portería a cero",
+   "Porta inviolata",
+   "Czyste konto"
+  ],
+  "Pflichtspiel ohne Gegentor": [
+   "Competitive match without conceding",
+   "Partido oficial sin encajar",
+   "Partita ufficiale senza subire gol",
+   "Mecz o stawkę bez straconego gola"
+  ],
+  "Heimspiel ohne freien Platz": [
+   "Home match without an empty seat",
+   "Partido en casa sin asientos libres",
+   "Partita in casa senza posti liberi",
+   "Mecz u siebie bez wolnych miejsc"
+  ],
+  "Tabellenführer": [
+   "League leaders",
+   "Líder",
+   "Capolista",
+   "Lider tabeli"
+  ],
+  "Eine Woche auf Platz 1 stehen": [
+   "Spend a week in 1st place",
+   "Pasar una semana en el 1.er puesto",
+   "Restare una settimana al 1° posto",
+   "Spędź tydzień na 1. miejscu"
+  ],
+  "Trainingserfolg": [
+   "Training success",
+   "Éxito en el entrenamiento",
+   "Successo in allenamento",
+   "Sukces treningowy"
+  ],
+  "Ein Spieler steigt eine Stufe auf": [
+   "A player goes up a level",
+   "Un jugador sube un nivel",
+   "Un giocatore sale di un livello",
+   "Zawodnik awansuje o poziom"
+  ],
+  "Eigengewächs": [
+   "Home-grown",
+   "Canterano",
+   "Prodotto del vivaio",
+   "Wychowanek"
+  ],
+  "Ein Spieler aus der eigenen Jugend im Kader": [
+   "A player from your own youth academy in the squad",
+   "Un jugador de la propia cantera en la plantilla",
+   "Un giocatore del proprio vivaio in rosa",
+   "Zawodnik z własnej akademii w kadrze"
   ]
  }
 }

@@ -55,6 +55,8 @@ export interface GroundsFacts {
   lineup: StepState | null;
   /** verletzt oder gesperrt */
   unavailable: number;
+  /** verdeckte Sammelkarten: neue oder verbesserte Spieler */
+  newCards: number;
   /** Trainingsart; null, wenn unbekannt */
   training: string | null;
   /** Spieler ohne Trainingsplatz; null ohne Trainingswoche */
@@ -82,12 +84,12 @@ export interface Building {
 export function clubBuildings(f: GroundsFacts): Building[] {
   const signs: Record<BuildingKey, [status: string, alert?: boolean]> = {
     stadion: [f.seats ? `${f.seats.toLocaleString(loc())} Plätze` : "Ausbau planen"],
-    kabine: f.lineup === "open" ? ["Aufstellung offen", true] : [f.unavailable ? `${f.unavailable} nicht einsatzbereit` : "alle fit"],
+    kabine: f.lineup === "open" ? ["Aufstellung offen", true] : f.newCards ? [f.newCards === 1 ? "1 Karte aufdecken" : `${f.newCards} Karten aufdecken`] : [f.unavailable ? `${f.unavailable} nicht einsatzbereit` : "alle fit"],
     training: f.forgotten ? [`${f.forgotten} ohne Trainingsplatz`, true] : [f.training ?? "Woche planen"],
     jugend: [f.youth ? `${f.youth} Jugendspieler` : "Talente ansehen"],
     transfers: [f.gaps === 1 ? "1 Lücke im Kader" : f.gaps ? `${f.gaps} Lücken im Kader` : f.surplus ? `${f.surplus} überzählig` : f.gaps === 0 ? "gut besetzt" : "Suchprofile ansehen"],
     buero: [f.cash ?? "Finanzen ansehen"],
     spaeher: f.opponent ? [f.opponent] : f.hasMatch ? ["Gegnercheck fehlt", true] : ["kein Gegner bekannt"],
   };
-  return ROOMS.map((r) => ({ key: r.key, title: r.title, href: `#${r.views[0].view}`, status: signs[r.key][0], alert: !!signs[r.key][1] }));
+  return ROOMS.map((r) => ({ key: r.key, title: r.title, href: r.key === "kabine" && f.newCards && f.lineup !== "open" ? "#kader" : `#${r.views[0].view}`, status: signs[r.key][0], alert: !!signs[r.key][1] }));
 }

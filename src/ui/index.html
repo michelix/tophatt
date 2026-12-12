@@ -451,7 +451,7 @@ dialog h3:first-child{margin-top:0}
 @media (max-width:600px){.btn.lang select{min-width:0}#skinBtn{display:none}#navSkinBtn{margin-bottom:8px;justify-content:center}}
 @media (min-width:601px){#navSkinBtn{display:none}}
 @media (max-width:1500px){#skinBtn{padding:7px}#skinBtn span{display:none}}
-#roomBar[hidden],:root:not([data-skin="game"]) #grounds{display:none}
+#roomBar[hidden],:root:not([data-skin="game"]) :is(#grounds,#trophies,#cards){display:none}
 @media (max-width:370px){.top .brand{font-size:0;gap:0}}
 #themeBtn .ico-sun{display:none}
 :root[data-theme="dark"] #themeBtn .ico-sun{display:block}:root[data-theme="dark"] #themeBtn .ico-moon{display:none}
@@ -1157,6 +1157,7 @@ select.training{border-color:var(--brand);font-weight:600}
   <div id="app" hidden>
     <nav id="roomBar" aria-label="Seiten in diesem Gebäude" hidden></nav>
     <section id="grounds" data-view="spieltag" aria-label="Vereinsgelände"></section>
+    <section id="trophies" data-view="spieltag" aria-label="Trophäenschrank"></section>
     <section class="card hero" id="spiel" data-view="spieltag"></section>
     <section class="card weekplan" id="weekPlan" data-view="spieltag" aria-label="Diese Woche"></section>
     <section class="tiles" id="tiles" data-view="spieltag"></section>
@@ -1302,6 +1303,7 @@ select.training{border-color:var(--brand);font-weight:600}
     </section>
 
     <section class="card" id="transfers" data-view="transfers"><header><h2>Transfers</h2></header><div id="adviceOut"></div></section>
+    <section id="cards" data-view="kader" aria-label="Sammelkarten"></section>
     <section class="card" id="kader" data-view="kader">
       <header><h2>Kader</h2>
         <div class="seg" role="tablist"><button class="on" data-kview="groups">Nach Mannschaftsteilen</button><button data-kview="table">Tabelle</button></div>
@@ -1315,6 +1317,7 @@ select.training{border-color:var(--brand);font-weight:600}
 
 <div id="cardScrim" class="pc-scrim" hidden></div>
 <aside id="playerCard" class="pcard" hidden role="dialog" aria-label="Spielerdetails"></aside>
+<dialog id="matchday" aria-label="Spieltag"></dialog>
 <dialog id="settings">
   <div class="body">
     <h3>Daten</h3>

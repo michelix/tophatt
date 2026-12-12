@@ -5,13 +5,15 @@
 import { parseArena, totalSeats } from "../core/arena";
 import { type GroundsFacts, clubBuildings, roomOf, stadiumTier, weekGoals } from "../core/clubgrounds";
 import { euro } from "../core/history";
-import { duels, verdict } from "../core/opponent";
 import { TRAININGS } from "../core/training";
 import { type WeekStep } from "../core/weekplan";
 import { parseYouth } from "../core/youth";
 import { $, app, state } from "./app-state";
 import { avatarHtml } from "./avatar";
 import { backdropSvg, buildingSvg, cloudSvg } from "./game-art";
+import { hiddenCards, renderCards } from "./game-cards";
+import { initMatchday, openMatchday } from "./game-matchday";
+import { renderTrophies } from "./game-trophies";
 import { esc } from "./html";
 import { isGame, motionOff, toggleMotion } from "./skin";
 import { readText, writeText } from "./storage";
@@ -26,13 +28,14 @@ function facts(steps: WeekStep[], seats: number | null): GroundsFacts {
     seats,
     lineup: step("aufstellung")?.state ?? null,
     unavailable: hrf.players.filter((p) => p.injury > 0 || p.cards >= 3).length,
+    newCards: hiddenCards(),
     training: TRAININGS[hrf.team.trainingType]?.name ?? null,
     forgotten: app.forgottenCount(),
     youth: parseYouth(hrf.raw, state.ho?.youth).length,
     gaps: state.squadPlan ? state.squadPlan.groups.filter((g) => g.missing > 0).length : null,
     surplus: state.squadPlan?.players.filter((x) => x.role === "surplus").length ?? 0,
     cash: state.finance ? euro(state.finance.cash) : null,
-    opponent: state.opponent && state.league ? verdict(duels(app.ourSide().ratings, state.opponent.average)).text : null,
+    opponent: app.opponentVerdict(),
     hasMatch: !!state.match,
   };
 }
@@ -73,6 +76,7 @@ export function renderGrounds() {
     <header class="g-hud">
       <h2 data-no-i18n>${esc(hrf.team.teamName)}</h2>
       ${rounds === null ? "" : `<div class="g-season"><span>Saison</span><span class="g-pips" aria-hidden="true">${Array.from({ length: SEASON_ROUNDS }, (_, i) => `<i${i < rounds ? ' class="on"' : ""}></i>`).join("")}</span><b>${Math.min(rounds, SEASON_ROUNDS)}/${SEASON_ROUNDS}</b></div>`}
+      ${state.match ? `<button type="button" class="btn primary" id="matchdayBtn">Zum Spieltag</button>` : ""}
       <button type="button" class="btn sm" id="motionBtn" aria-pressed="${document.documentElement.dataset.motion !== "off"}">Animationen</button>
     </header>
     <div class="g-scene" data-weather="${weather}">
@@ -99,6 +103,7 @@ export function renderGrounds() {
     </section>`;
   // Unverändert nicht neu setzen, sonst beginnen Wolken und Fahne bei jedem Rechnen von vorn
   if (html !== lastHtml || !$("#grounds").firstChild) $("#grounds").innerHTML = lastHtml = html;
+  renderTrophies();
   if (goals.complete) celebrate();
 }
 
@@ -136,8 +141,17 @@ export function renderRoomBar(view: string) {
     : "";
 }
 
+/** alles, was nur der Spielmodus zeigt */
+export function renderGame(view: string) {
+  renderGrounds();
+  renderRoomBar(view);
+  renderCards();
+}
+
 export function initGame() {
+  initMatchday();
   $("#grounds").addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("#matchdayBtn")) return openMatchday();
     const b = (e.target as HTMLElement).closest("#motionBtn");
     if (!b) return;
     toggleMotion();

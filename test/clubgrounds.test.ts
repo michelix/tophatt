@@ -10,6 +10,7 @@ const facts: GroundsFacts = {
   seats: 24500,
   lineup: "done",
   unavailable: 0,
+  newCards: 0,
   training: "Spielaufbau",
   forgotten: 0,
   youth: 12,
@@ -64,13 +65,18 @@ describe("Gebäude", () => {
     expect(status({ opponent: null }, "spaeher")).toMatchObject({ alert: true, status: "Gegnercheck fehlt" });
     expect(status({ forgotten: 1 }, "training")).toMatchObject({ alert: true, status: "1 ohne Trainingsplatz" });
   });
+  it("schickt zu den verdeckten Karten, aber erst nach der offenen Aufstellung", () => {
+    expect(status({ newCards: 1 }, "kabine")).toMatchObject({ status: "1 Karte aufdecken", href: "#kader", alert: false });
+    expect(status({ newCards: 3 }, "kabine").status).toBe("3 Karten aufdecken");
+    expect(status({ newCards: 3, lineup: "open" }, "kabine")).toMatchObject({ status: "Aufstellung offen", href: "#aufstellung" });
+  });
   it("nennt Lücken vor Überzähligen, mit richtiger Einzahl", () => {
     expect(status({ gaps: 1, surplus: 3 }, "transfers").status).toBe("1 Lücke im Kader");
     expect(status({ gaps: 2 }, "transfers").status).toBe("2 Lücken im Kader");
     expect(status({ surplus: 3 }, "transfers").status).toBe("3 überzählig");
   });
   it("kommt ohne HO-Daten aus, ohne NaN, null oder undefined", () => {
-    const bare = clubBuildings({ seats: null, lineup: null, unavailable: 0, training: null, forgotten: null, youth: 0, gaps: null, surplus: 0, cash: null, opponent: null, hasMatch: false });
+    const bare = clubBuildings({ seats: null, lineup: null, unavailable: 0, newCards: 0, training: null, forgotten: null, youth: 0, gaps: null, surplus: 0, cash: null, opponent: null, hasMatch: false });
     expect(bare).toHaveLength(7);
     for (const b of bare) {
       expect(b.status).toMatch(/\S/);

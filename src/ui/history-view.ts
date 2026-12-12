@@ -34,6 +34,8 @@ const PLAN_KEYS: Record<string, string> = { trainerPlan: "tophatt.trainerPlan" }
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 
 let archive: HistoryArchive = load();
+/** gespeicherte Wochen, älteste zuerst */
+export const historyWeeks = () => archive.weeks;
 let folder: () => DirHandle | null = () => null;
 /** Schreibrecht im Datenordner für diese Sitzung erteilt */
 let canWrite = false;
