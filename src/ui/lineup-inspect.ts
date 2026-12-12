@@ -487,6 +487,12 @@ export function initEditor() {
   });
   $("#autoFill").addEventListener("click", () => {
     if (!state.league) return;
+    // mit Gegnercheck: Formation, Spieler, Verhalten und Taktik gegen den nächsten Gegner, in allen Formationen
+    if (state.opponent) {
+      leaveTrainingMode();
+      state.formation = "";
+      return fillAgainstOpponent();
+    }
     // aus einem Modus (B-Kader, Noch nicht gespielt, Stärkste Elf + Training) zurück zur besten Elf
     if (state.trainingMode || state.unplayed || state.oppMode || trainBestActive()) {
       leaveTrainingMode();
@@ -530,11 +536,17 @@ export function initEditor() {
     editorChanged();
     toast(lc.reason);
   });
+  // Stärkste Elf nach HatStats, ohne Rücksicht auf den Gegner
   $("#oppFill").addEventListener("click", () => {
     if (!state.league) return;
-    if (!state.opponent) return toast("Keine Daten zum Gegner: in HO den Gegnercheck machen und „Aktualisieren“ klicken.");
     leaveTrainingMode();
-    fillAgainstOpponent();
+    state.formation = "";
+    state.manual = formationPositions();
+    state.manualEdited = false;
+    state.pick = null;
+    state.choices = {};
+    renderLineup();
+    toast(`Stärkste Elf nach HatStats aufgestellt: ${formationLabel(state.league.lineup.formation)}.`);
   });
   $("#unplayedFill").addEventListener("click", () => {
     if (!state.hrf || !state.week) return toast("Keine Trainingswoche bekannt.");

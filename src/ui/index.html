@@ -287,6 +287,13 @@ details > summary{cursor:pointer;color:var(--ink-2);font-weight:600;margin:10px 
 .bar-val{position:absolute;left:calc(100% + 6px);top:-3px;font-size:12px;color:var(--ink-2);white-space:nowrap}
 .bar-track{margin-right:40px}
 .advice{font-size:13px;color:var(--ink-2);grid-column:2 / -1;margin-top:-4px}
+.opp-report{border:1px solid var(--line);background:var(--surface-2);border-radius:10px;padding:8px 14px;margin:0 0 14px}
+.opp-report summary{cursor:pointer;padding:4px 0}
+.opp-report .or-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 18px;margin-top:8px}
+.opp-report .or-block{border-left:3px solid var(--line);padding-left:10px}
+.opp-report .or-block.danger{border-left-color:var(--critical)}.opp-report .or-block.chance{border-left-color:var(--good)}.opp-report .or-block.measure{border-left-color:var(--warning)}.opp-report .or-block.auto{border-left-color:var(--brand)}
+.opp-report h4{margin:0 0 4px;font-size:13px}
+.opp-report ul{margin:0;padding-left:18px}.opp-report li{margin:2px 0;font-size:13px;line-height:1.4}
 .focus{border-left:4px solid var(--critical);background:var(--surface-2);border-radius:8px;padding:10px 14px;margin:6px 0 14px}
 .focus.ok{border-left-color:var(--good)}
 .mplan{border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:10px;padding:12px 14px;margin:4px 0 14px;background:var(--surface-2)}
@@ -1131,15 +1138,16 @@ select.training{border-color:var(--brand);font-weight:600}
       <div class="editor-bar">
         <div class="seg mode-seg" id="modeSeg" role="group" aria-label="Ansehen oder ändern"></div>
         <label class="inline">Formation<select id="formationPick"><option value="">Beste (automatisch)</option></select></label>
-        <button class="btn primary" id="autoFill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>Automatisch aufstellen</button>
+        <button class="btn btn2 primary" id="autoFill" title="Mit Gegnercheck: Formation, Spieler, Verhalten und Taktik mit den meisten erwarteten Punkten gegen den nächsten Gegner (Formationen ab der eingestellten Mindesterfahrung). Ohne Daten zum Gegner: die stärkste Elf nach HatStats."><span>Automatisch aufstellen</span><small id="autoFillSub">stärkste Elf</small></button>
         <button class="btn btn2" id="trainBestFill" title="Stärkste Elf in der Formation mit den meisten Trainingsplätzen, solange sie höchstens 2 % HatStats weniger hat als die stärkste Formation (nur Formationen ab der eingestellten Mindesterfahrung). Wie die Empfehlung fürs Ligaspiel auf der Seite Trainingswoche."><span>Stärkste Elf + Training</span><small>Trainingsformation</small></button>
-        <button class="btn btn2" id="oppFill" title="Formation, Spieler und Taktik mit der besten Siegchance gegen den nächsten Gegner statt der höchsten HatStats (Formationen ab der eingestellten Mindesterfahrung). Bei fast gleicher Siegchance zählen die Trainingsplätze."><span>Gegen Gegner</span><small>beste Siegchance</small></button>
+        <button class="btn btn2" id="oppFill" title="Die Elf mit den höchsten HatStats, ohne Rücksicht auf den Gegner (Formationen ab der eingestellten Mindesterfahrung)."><span>Stärkste Elf</span><small>nur HatStats</small></button>
         <button class="btn btn2" id="trainingFill" title="Stellt den B-Kader auf (Trainingsgruppe von der Seite Trainingswoche). Auf die Trainingspositionen kommen die, die diese Woche noch nicht trainiert haben und am meisten davon haben. Ohne die Liste „Nicht trainieren“."><span>B-Kader</span><small>Trainingsgruppe</small></button>
         <button class="btn btn2" id="unplayedFill" title="Stellt alle auf, die diese Trainingswoche noch nicht gespielt haben (Liga, Pokal oder Freundschaft), egal welcher Kader: die Besten ins Feld, der Rest auf die Bank, bis zu 3 werden eingewechselt."><span>Noch nicht gespielt</span><small>+ Einwechslungen</small></button>
         <button class="btn" id="clearField">Feld leeren</button>
         <span class="sub" id="editorHint">Ziehen oder antippen, um Spieler zu setzen oder zu tauschen. Maus auf einem Spieler zeigt seine Karte, Antippen hält sie fest (Verhalten, Kapitän, Standards).</span>
       </div>
       <div id="oppFitNote"></div>
+      <div id="oppReport"></div>
       <div id="trainingModeBar"></div>
       <div class="editor">
         <div id="pitchOut"></div>
