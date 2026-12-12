@@ -1254,6 +1254,44 @@ export function renderOppReport() {
   const chips = moved
     .map((p) => `<span class="or-chip bh${p.behaviour}"><b>${esc(ROLE_DE[p.role] ?? "")}</b> ${esc((byId.get(p.playerId)?.name ?? "").split(" ").slice(-1)[0])} <i>${BEHAVIOUR_ICON[p.behaviour]}</i> <span>${esc(BEHAVIOUR_DE[p.behaviour])}</span></span>`)
     .join("");
+  // Gegenmittel an der eigenen Elf durchgerechnet: was jede Verhaltensänderung bringt oder kostet
+  const wingAdvice = R.measures.some((x) => x.title === "Flügel dichtmachen");
+  const midAdvice = R.measures.some((x) => x.title === "Mitte dichtmachen");
+  let tryOut = "";
+  if ((wingAdvice || midAdvice) && opp?.known) {
+    const oppSide = { ratings: opp.ratings, tactic: opp.tactic, level: 8 };
+    const team = teamState();
+    const now = evaluateSettings(state.manual, byId, state.settings, team, oppSide);
+    const wanted: [number, number][] = wingAdvice
+      ? [[Role.leftBack, Behaviour.defensive], [Role.rightBack, Behaviour.defensive], [Role.leftCentralDefender, Behaviour.towardsWing], [Role.rightCentralDefender, Behaviour.towardsWing], [Role.leftWinger, Behaviour.defensive], [Role.rightWinger, Behaviour.defensive]]
+      : [[Role.leftBack, Behaviour.towardsMiddle], [Role.rightBack, Behaviour.towardsMiddle]];
+    const sideOf = (role: number) => ([Role.leftBack, Role.leftCentralDefender, Role.leftWinger] as number[]).includes(role) ? "defenceLeft" : ([Role.rightBack, Role.rightCentralDefender, Role.rightWinger] as number[]).includes(role) ? "defenceRight" : "defenceCentral";
+    const rows: { html: string; gain: number }[] = [];
+    for (const [role, bh] of wanted) {
+      const pos = state.manual.find((x) => x.role === role);
+      if (!pos || !behavioursFor(role).includes(bh as never)) continue;
+      const who = `<b>${esc(ROLE_DE[role] ?? "")}</b> ${esc((byId.get(pos.playerId)?.name ?? "").split(" ").slice(-1)[0])}`;
+      if (pos.behaviour === bh) {
+        rows.push({ html: `<div class="or-try done"><span>✓ ${who} <span>${esc(BEHAVIOUR_DE[bh])}</span></span><span class="sub">schon so eingestellt</span></div>`, gain: 9 });
+        continue;
+      }
+      const changed = state.manual.map((x) => (x.role === role ? { ...x, behaviour: bh as never } : x));
+      const after = evaluateSettings(changed, byId, state.settings, team, oppSide);
+      const k = sideOf(role) as keyof typeof now.ratings;
+      const dWin = after.prediction.win - now.prediction.win;
+      rows.push({
+        gain: dWin,
+        html: `<div class="or-try ${dWin >= 0.005 ? "up" : dWin <= -0.005 ? "down" : ""}"><span>${who}: <span>${esc(BEHAVIOUR_DE[pos.behaviour] || "normal")}</span> → <span>${esc(BEHAVIOUR_DE[bh])}</span></span><span class="sub"><span>${esc(SECTOR_DE[k])} ${de(now.ratings[k], 1)} → ${de(after.ratings[k], 1)}</span> · <span>Sieg ${pct(now.prediction.win)} → ${pct(after.prediction.win)}</span> · <span>Gegentore ${de(now.prediction.goalsAgainst, 1)} → ${de(after.prediction.goalsAgainst, 1)}</span></span><button class="btn" data-bhset="${role}:${bh}">Übernehmen</button></div>`,
+      });
+    }
+    rows.sort((a, b) => b.gain - a.gain);
+    const noSideCd = wingAdvice && !state.manual.some((x) => x.role === Role.leftCentralDefender || x.role === Role.rightCentralDefender);
+    tryOut = rows.length || noSideCd
+      ? `<div class="or-card try"><b>An deiner Elf durchgerechnet</b>${rows.map((r) => r.html).join("")}${
+          noSideCd ? `<span class="sub">Innenverteidiger „nach außen“ geht nur mit einem Innenverteidiger links oder rechts. In dieser Formation steht nur einer in der Mitte.</span>` : ""
+        }<span class="sub">Die Automatik nimmt nur, was laut Spielvorhersage mehr Punkte bringt. Darum fehlt ein Gegenmittel, wenn es dich vorne mehr kostet, als es hinten bringt.</span></div>`
+      : "";
+  }
   const auto = `<div class="or-card auto"><b>${oppActive() ? "Was die Automatik gewählt hat" : "Verhalten auf dem Feld"}</b>${
     moved.length ? `<span class="or-chips">${chips}</span>` : `<span>Alle spielen mit normalem Verhalten.</span>`
   }<span class="sub">Ändern: Spieler auf dem Feld antippen, dann in seiner Karte das Verhalten wählen. Die Zahl daneben ist seine Positionsstärke.</span></div>`;
@@ -1269,10 +1307,23 @@ export function renderOppReport() {
   out.innerHTML = `<details class="opp-report"${open ? " open" : ""}>
     <summary><b>Gegner-Analyse: ${esc(name)}</b> <span class="sub">Gegnercheck, letzte ${O.matches.length} Pflichtspiele, gemessen an deiner Aufstellung mit Taktik ${esc(TACTIC_NAME[state.settings.tactic])}</span></summary>
     <div class="or-facts">${facts}</div>
-    <div class="or-main">${pitch}<div class="or-cards">${measures}${auto}</div></div>
+    <div class="or-main">${pitch}<div class="or-cards">${measures}${tryOut}${auto}</div></div>
     ${tactics}
     <p class="or-notes">${R.notes.map(esc).join("<br>")}</p>
   </details>`;
+  // „Übernehmen“ in der durchgerechneten Liste setzt das Verhalten auf dem Feld
+  out.onclick = (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-bhset]");
+    if (!b) return;
+    const [role, bh] = b.dataset.bhset!.split(":").map(Number);
+    const pos = state.manual.find((x) => x.role === role);
+    if (!pos) return;
+    pos.behaviour = bh as never;
+    state.manualEdited = true;
+    renderLineup();
+    renderWeakness();
+    toast(`${ROLE_DE[role]}: ${BEHAVIOUR_DE[bh]}`);
+  };
   out.querySelector("details")!.addEventListener("toggle", (e) => {
     try {
       writeText("tophatt.oppReportOpen", (e.target as HTMLDetailsElement).open ? "1" : "0");

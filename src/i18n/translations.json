@@ -12024,18 +12024,6 @@
    "Chiudere le fasce",
    "Zamknij skrzydła"
   ],
-  "Außenverteidiger „defensiv“, Innenverteidiger „nach außen“. Vor allem links: Dort greift sein stärkerer Flügel an ({0}).": [
-   "Wing backs “defensive”, central defenders “towards wing”. Above all on the left: their stronger wing attacks there ({0}).",
-   "Laterales «defensivo», centrales «hacia la banda». Sobre todo por la izquierda: allí ataca su banda más fuerte ({0}).",
-   "Terzini «difensivo», difensori centrali «verso la fascia». Soprattutto a sinistra: lì attacca la sua fascia più forte ({0}).",
-   "Boczni obrońcy „defensywnie”, środkowi „do boku”. Przede wszystkim po lewej: tam atakuje jego mocniejsze skrzydło ({0})."
-  ],
-  "Außenverteidiger „defensiv“, Innenverteidiger „nach außen“. Vor allem rechts: Dort greift sein stärkerer Flügel an ({0}).": [
-   "Wing backs “defensive”, central defenders “towards wing”. Above all on the right: their stronger wing attacks there ({0}).",
-   "Laterales «defensivo», centrales «hacia la banda». Sobre todo por la derecha: allí ataca su banda más fuerte ({0}).",
-   "Terzini «difensivo», difensori centrali «verso la fascia». Soprattutto a destra: lì attacca la sua fascia più forte ({0}).",
-   "Boczni obrońcy „defensywnie”, środkowi „do boku”. Przede wszystkim po prawej: tam atakuje jego mocniejsze skrzydło ({0})."
-  ],
   "Auf {0}, seinen Spieler auf diesem Flügel (zuletzt {1}×). Unter Anweisungen. Der Manndecker selbst trägt dann viel weniger bei.": [
    "On {0}, their player on this wing (recently {1}×). Under orders. The marker himself then contributes much less.",
    "A {0}, su jugador de esa banda (últimamente {1}×). En órdenes. El marcador aporta entonces mucho menos.",
@@ -12275,6 +12263,60 @@
    "análisis del rival, últimos {0} partidos oficiales, comparado con tu alineación con táctica {1}",
    "analisi dell'avversario, ultime {0} partite ufficiali, rispetto alla tua formazione con tattica {1}",
    "analiza przeciwnika, ostatnie {0} mecze o punkty, w porównaniu z twoim składem z taktyką {1}"
+  ],
+  "Außenverteidiger und Flügelspieler „defensiv“, Innenverteidiger links oder rechts „nach außen“. Vor allem links: Dort greift sein stärkerer Flügel an ({0}).": [
+   "Wing backs and wingers “defensive”, left or right central defenders “towards wing”. Above all on the left: their stronger wing attacks there ({0}).",
+   "Laterales y extremos «defensivo», centrales izquierdo o derecho «hacia la banda». Sobre todo por la izquierda: allí ataca su banda más fuerte ({0}).",
+   "Terzini ed esterni «difensivo», difensori centrali sinistro o destro «verso la fascia». Soprattutto a sinistra: lì attacca la sua fascia più forte ({0}).",
+   "Boczni obrońcy i skrzydłowi „defensywnie”, lewy lub prawy środkowy obrońca „do boku”. Przede wszystkim po lewej: tam atakuje jego mocniejsze skrzydło ({0})."
+  ],
+  "Außenverteidiger und Flügelspieler „defensiv“, Innenverteidiger links oder rechts „nach außen“. Vor allem rechts: Dort greift sein stärkerer Flügel an ({0}).": [
+   "Wing backs and wingers “defensive”, left or right central defenders “towards wing”. Above all on the right: their stronger wing attacks there ({0}).",
+   "Laterales y extremos «defensivo», centrales izquierdo o derecho «hacia la banda». Sobre todo por la derecha: allí ataca su banda más fuerte ({0}).",
+   "Terzini ed esterni «difensivo», difensori centrali sinistro o destro «verso la fascia». Soprattutto a destra: lì attacca la sua fascia più forte ({0}).",
+   "Boczni obrońcy i skrzydłowi „defensywnie”, lewy lub prawy środkowy obrońca „do boku”. Przede wszystkim po prawej: tam atakuje jego mocniejsze skrzydło ({0})."
+  ],
+  "An deiner Elf durchgerechnet": [
+   "Calculated for your XI",
+   "Calculado con tu once",
+   "Calcolato sul tuo undici",
+   "Przeliczone dla twojej jedenastki"
+  ],
+  "schon so eingestellt": [
+   "already set",
+   "ya configurado",
+   "già impostato",
+   "już ustawione"
+  ],
+  "Gegentore {0} → {1}": [
+   "goals against {0} → {1}",
+   "goles en contra {0} → {1}",
+   "gol subiti {0} → {1}",
+   "gole stracone {0} → {1}"
+  ],
+  "Sieg {0} → {1}": [
+   "win {0} → {1}",
+   "victoria {0} → {1}",
+   "vittoria {0} → {1}",
+   "wygrana {0} → {1}"
+  ],
+  "{0} {1} → {2}": [
+   "{0} {1} → {2}",
+   "{0} {1} → {2}",
+   "{0} {1} → {2}",
+   "{0} {1} → {2}"
+  ],
+  "Innenverteidiger „nach außen“ geht nur mit einem Innenverteidiger links oder rechts. In dieser Formation steht nur einer in der Mitte.": [
+   "“Towards wing” only works for a left or right central defender. In this formation there is only one, in the middle.",
+   "«Hacia la banda» solo es posible con un central izquierdo o derecho. En esta formación solo hay uno, en el centro.",
+   "«Verso la fascia» funziona solo con un difensore centrale sinistro o destro. In questo modulo ce n'è solo uno, al centro.",
+   "„Do boku” działa tylko dla lewego lub prawego środkowego obrońcy. W tej formacji jest tylko jeden, w środku."
+  ],
+  "Die Automatik nimmt nur, was laut Spielvorhersage mehr Punkte bringt. Darum fehlt ein Gegenmittel, wenn es dich vorne mehr kostet, als es hinten bringt.": [
+   "The automatic lineup only takes what brings more points according to the match prediction. So a remedy is missing when it costs you more in attack than it gains in defence.",
+   "La alineación automática solo toma lo que da más puntos según la predicción. Por eso falta un remedio cuando te cuesta más arriba de lo que gana atrás.",
+   "La formazione automatica prende solo ciò che porta più punti secondo la previsione. Per questo manca un rimedio quando ti costa più davanti di quanto renda dietro.",
+   "Automatyczne ustawienie bierze tylko to, co według prognozy daje więcej punktów. Dlatego brakuje środka, gdy z przodu kosztuje więcej, niż daje z tyłu."
   ]
  }
 }

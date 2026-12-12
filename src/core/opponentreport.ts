@@ -136,8 +136,8 @@ export function opponentReport(input: ReportInput): OpponentReport {
       kind: "defend",
       title: "Flügel dichtmachen",
       text: strongRight
-        ? `Außenverteidiger „defensiv“, Innenverteidiger „nach außen“. Vor allem links: Dort greift sein stärkerer Flügel an (${num(them.attackRight)}).`
-        : `Außenverteidiger „defensiv“, Innenverteidiger „nach außen“. Vor allem rechts: Dort greift sein stärkerer Flügel an (${num(them.attackLeft)}).`,
+        ? `Außenverteidiger und Flügelspieler „defensiv“, Innenverteidiger links oder rechts „nach außen“. Vor allem links: Dort greift sein stärkerer Flügel an (${num(them.attackRight)}).`
+        : `Außenverteidiger und Flügelspieler „defensiv“, Innenverteidiger links oder rechts „nach außen“. Vor allem rechts: Dort greift sein stärkerer Flügel an (${num(them.attackLeft)}).`,
     });
     const w = regular(input.lineups, strongRight ? [106, 111] : [110, 113]);
     if (w) measures.push({ kind: "defend", title: "Manndeckung", text: `Auf ${w.name}, seinen Spieler auf diesem Flügel (zuletzt ${w.games}×). Unter Anweisungen. Der Manndecker selbst trägt dann viel weniger bei.` });
