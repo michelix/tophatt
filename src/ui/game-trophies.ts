@@ -28,7 +28,7 @@ export function renderTrophies() {
   for (const p of state.hrf.players) names.set(p.id, p.name);
   const list = trophies({ ho: state.ho, names, soldOut: soldOutGames(), weeks: historyWeeks(), homegrown: youthPlayers(state.hrf) });
   const won = list.filter((t) => t.count).length;
-  $("#trophies").innerHTML = `<header><h3>Trophäenschrank</h3><span class="g-count">${won} von ${list.length} geholt</span></header>
+  $("#trophies").innerHTML = `<header><h3>Trophäen</h3><span class="g-count">${won} von ${list.length} geholt</span></header>
     <ul>${list
       .map(
         (t) => `<li class="${t.count ? "won" : "open"}" title="${esc(t.how)}"><span class="tr-art">${trophySvg(t.key)}${t.count && t.count > 1 && t.key !== "serie" ? `<b>${t.count}×</b>` : ""}</span><span class="tr-txt"><b>${esc(t.title)}</b><span>${esc(text(t))}</span></span></li>`,
