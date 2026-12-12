@@ -12317,6 +12317,90 @@
    "La alineación automática solo toma lo que da más puntos según la predicción. Por eso falta un remedio cuando te cuesta más arriba de lo que gana atrás.",
    "La formazione automatica prende solo ciò che porta più punti secondo la previsione. Per questo manca un rimedio quando ti costa più davanti di quanto renda dietro.",
    "Automatyczne ustawienie bierze tylko to, co według prognozy daje więcej punktów. Dlatego brakuje środka, gdy z przodu kosztuje więcej, niż daje z tyłu."
+  ],
+  "Manndeckung auf {0} durchgerechnet": [
+   "Man marking on {0} calculated",
+   "Marcaje individual a {0} calculado",
+   "Marcatura a uomo su {0} calcolata",
+   "Krycie indywidualne {0} przeliczone"
+  ],
+  "Sein Spieler auf dieser Seite (zuletzt {0}×). Der Manndecker trägt 50 % weniger bei (nah) oder 65 % (weiter weg) und spielt mit normalem Verhalten. Wie stark {1} gebremst wird, hängt von der Verteidigung deines Manndeckers gegen seine beste Fähigkeit ab.": [
+   "Their player on this side (recently {0}×). The marker contributes 50 % less (close) or 65 % (further away) and plays with normal behaviour. How much {1} is slowed down depends on your marker's defending against his best skill.",
+   "Su jugador en ese lado (últimamente {0}×). El marcador aporta un 50 % menos (cerca) o un 65 % (más lejos) y juega con comportamiento normal. Cuánto se frena a {1} depende de la defensa de tu marcador contra su mejor habilidad.",
+   "Il suo giocatore su quel lato (di recente {0}×). Il marcatore contribuisce il 50 % in meno (vicino) o il 65 % (più lontano) e gioca con comportamento normale. Quanto {1} viene frenato dipende dalla difesa del tuo marcatore contro la sua abilità migliore.",
+   "Jego zawodnik po tej stronie (ostatnio {0}×). Kryjący wnosi 50 % mniej (blisko) lub 65 % (dalej) i gra z normalnym zachowaniem. To, jak bardzo {1} zostanie przyhamowany, zależy od obrony kryjącego wobec jego najlepszej umiejętności."
+  ],
+  "Verteidigung {0}": [
+   "Defending {0}",
+   "Defensa {0}",
+   "Difesa {0}",
+   "Obrona {0}"
+  ],
+  "nah": [
+   "close",
+   "cerca",
+   "vicino",
+   "blisko"
+  ],
+  "weiter weg": [
+   "further away",
+   "más lejos",
+   "più lontano",
+   "dalej"
+  ],
+  "Sieg {0} → {1} ohne Wirkung": [
+   "win {0} → {1} without effect",
+   "victoria {0} → {1} sin efecto",
+   "vittoria {0} → {1} senza effetto",
+   "wygrana {0} → {1} bez efektu"
+  ],
+  "lohnt selbst bei 60 % Bremsung nicht": [
+   "not worth it even at 60 % slowdown",
+   "no compensa ni con un 60 % de freno",
+   "non conviene nemmeno con il 60 % di freno",
+   "nie opłaca się nawet przy 60 % przyhamowania"
+  ],
+  "lohnt ab {0} Bremsung ({1} → {2})": [
+   "pays off from {0} slowdown ({1} → {2})",
+   "compensa a partir de {0} de freno ({1} → {2})",
+   "conviene da {0} di freno ({1} → {2})",
+   "opłaca się od {0} przyhamowania ({1} → {2})"
+  ],
+  "spielt dann normal statt {0}": [
+   "then plays normal instead of {0}",
+   "entonces juega normal en vez de {0}",
+   "poi gioca normale invece di {0}",
+   "wtedy gra normalnie zamiast {0}"
+  ],
+  "Setzen": [
+   "Set",
+   "Fijar",
+   "Imposta",
+   "Ustaw"
+  ],
+  "Lohnt sich heute eher nicht: Selbst der beste Manndecker müsste seinen {0} um mehr als {1} bremsen. {2} ist nur ein Teil davon.": [
+   "Probably not worth it today: even the best marker would have to slow their {0} by more than {1}. {2} is only part of it.",
+   "Hoy probablemente no compensa: incluso el mejor marcador tendría que frenar su {0} más de un {1}. {2} es solo una parte.",
+   "Oggi probabilmente non conviene: anche il miglior marcatore dovrebbe frenare il suo {0} di più del {1}. {2} ne è solo una parte.",
+   "Dziś raczej się nie opłaca: nawet najlepszy kryjący musiałby przyhamować jego {0} o ponad {1}. {2} to tylko część."
+  ],
+  "Kann sich lohnen: Die Bremsung hängt von der Verteidigung des Manndeckers gegen die beste Fähigkeit von {0} ab (die kennt TopHatt nicht).": [
+   "Can pay off: the slowdown depends on the marker's defending against the best skill of {0} (TopHatt does not know it).",
+   "Puede compensar: el freno depende de la defensa del marcador contra la mejor habilidad de {0} (TopHatt no la conoce).",
+   "Può convenire: il freno dipende dalla difesa del marcatore contro l'abilità migliore di {0} (TopHatt non la conosce).",
+   "Może się opłacić: przyhamowanie zależy od obrony kryjącego wobec najlepszej umiejętności {0} (TopHatt jej nie zna)."
+  ],
+  "Manndeckung gesetzt: {0} deckt {1}.": [
+   "Man marking set: {0} marks {1}.",
+   "Marcaje fijado: {0} marca a {1}.",
+   "Marcatura impostata: {0} marca {1}.",
+   "Krycie ustawione: {0} kryje {1}."
+  ],
+  "Manndeckung entfernt.": [
+   "Man marking removed.",
+   "Marcaje quitado.",
+   "Marcatura rimossa.",
+   "Krycie usunięte."
   ]
  }
 }

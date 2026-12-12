@@ -16,7 +16,8 @@ import { SECTOR_DE } from "../core/weakness";
 import { GROUP_SHORT, GROUP_SKILLS, fitTable, squadGroups } from "../core/squad";
 import { droppedChoices, evaluatePositions, explain, formationCode } from "../core/editor";
 import { ATTITUDE_NAME, TACTIC_NAME, loddarStats, settingsEffect, tacticLevel } from "../core/tactics";
-import { type PlannedMove, currentBackups, ordersSummary, plannedMoves, renderOrdersPage, setSubMode, staleOrders } from "./orders-view";
+import { type PlannedMove, currentBackups, currentMarking, ordersSummary, plannedMoves, renderOrdersPage, setMarking, setSubMode, staleOrders } from "./orders-view";
+import { markingOptions } from "../core/marking";
 import { starHtml } from "./stars";
 import { avatarHtml } from "./avatar";
 import { LEVEL_DE } from "../core/staff";
@@ -1226,7 +1227,7 @@ export function renderOppReport() {
   // Bewertungen mit der eingestellten Taktik (Angriff über die Mitte schwächt z. B. die Flügelabwehr), wie HO sie zeigt
   const ours = evaluatePositions(state.manual, playersById(), state.settings, teamState()).ratings;
   const ids = new Set(O.matches.map((m) => m.matchId));
-  const lineups = (state.ho?.lineupPlayers ?? []).filter((l) => l.teamId === O.teamId && ids.has(l.matchId)).map((l) => ({ roleId: l.roleId, name: l.name, matchId: l.matchId }));
+  const lineups = (state.ho?.lineupPlayers ?? []).filter((l) => l.teamId === O.teamId && ids.has(l.matchId)).map((l) => ({ roleId: l.roleId, name: l.name, matchId: l.matchId, playerId: l.playerId }));
   const R = opponentReport({ profile: O, ours, plan, lineups, styleRange: styleRange(hrf.team), tacticalAssistants: hrf.team.tacticalAssistants });
   const m = state.match;
   const name = m ? (m.homeId === hrf.team.teamId ? m.awayName : m.homeName) : "Gegner";
@@ -1247,7 +1248,7 @@ export function renderOppReport() {
       <div class="or-h"><i>🛡</i> <b>Gefahr</b> <span>sein Angriff gegen deine Abwehr</span></div>
     </div>`;
   const ICON = { defend: "🛡", attack: "⚡", info: "ℹ" } as const;
-  const measures = R.measures.map((x) => `<div class="or-card ${x.kind}"><b><i>${ICON[x.kind]}</i> <span>${esc(x.title)}</span></b><span>${esc(x.text)}</span></div>`).join("");
+  const measures = R.measures.filter((x) => !(x.title === "Manndeckung" && R.markTarget?.playerId && opp?.known)).map((x) => `<div class="or-card ${x.kind}"><b><i>${ICON[x.kind]}</i> <span>${esc(x.title)}</span></b><span>${esc(x.text)}</span></div>`).join("");
   // was die Automatik gewählt hat: Verhalten auf dem Feld
   const moved = state.manual.filter((p) => p.behaviour).sort((a, b) => a.role - b.role);
   const byId = playersById();
@@ -1292,6 +1293,31 @@ export function renderOppReport() {
         }<span class="sub">Die Automatik nimmt nur, was laut Spielvorhersage mehr Punkte bringt. Darum fehlt ein Gegenmittel, wenn es dich vorne mehr kostet, als es hinten bringt.</span></div>`
       : "";
   }
+  // Manndeckung auf seinen Stammspieler: was sie kostet und ab welcher Bremsung sie sich lohnt
+  let markCard = "";
+  const T = R.markTarget;
+  if (T && T.playerId && opp?.known) {
+    const oppSide = { ratings: opp.ratings, tactic: opp.tactic, level: 8 };
+    const opts = markingOptions(state.manual, byId, state.settings, teamState(), oppSide, T.lane).slice(0, 3);
+    const cur = currentMarking();
+    const sideKey = T.lane === "left" ? "attackRight" : T.lane === "right" ? "attackLeft" : "attackCentral";
+    const last = (id: number) => esc((byId.get(id)?.name ?? "").split(" ").slice(-1)[0]);
+    const best = opts[0];
+    const verdict = !best || best.breakEven === null || best.breakEven > 0.3
+      ? `<span class="sub">Lohnt sich heute eher nicht: Selbst der beste Manndecker müsste seinen ${esc(SECTOR_DE[sideKey])} um mehr als ${pct(best?.breakEven ?? 0.6)} bremsen. ${esc(T.name)} ist nur ein Teil davon.</span>`
+      : `<span class="sub">Kann sich lohnen: Die Bremsung hängt von der Verteidigung des Manndeckers gegen die beste Fähigkeit von ${esc(T.name)} ab (die kennt TopHatt nicht).</span>`;
+    const rows = opts
+      .map((o) => {
+        const pos = state.manual.find((x) => x.role === o.role)!;
+        const set = cur?.playerOut === o.playerId && cur.playerIn === T.playerId;
+        const lose = pos.behaviour ? ` · <span>spielt dann normal statt ${esc(BEHAVIOUR_DE[pos.behaviour])}</span>` : "";
+        return `<div class="or-try${set ? " done" : ""}"><span><b>${esc(ROLE_DE[o.role] ?? "")}</b> ${last(o.playerId)} · <span>Verteidigung ${o.defending}</span> · <span>${o.close ? "nah" : "weiter weg"}</span></span><span class="sub"><span>Sieg ${pct(o.winBefore)} → ${pct(o.winUnmarked)} ohne Wirkung</span> · <span>${
+          o.breakEven === null ? "lohnt selbst bei 60 % Bremsung nicht" : `lohnt ab ${pct(o.breakEven)} Bremsung (${de(opp.ratings[sideKey], 1)} → ${de(o.breakEvenRating!, 1)})`
+        }</span>${lose}</span>${set ? `<button class="btn" data-markset="0:0">Entfernen</button>` : `<button class="btn" data-markset="${o.playerId}:${o.role}">Setzen</button>`}</div>`;
+      })
+      .join("");
+    markCard = `<div class="or-card mark"><b>Manndeckung auf ${esc(T.name)} durchgerechnet</b><span class="sub">Sein Spieler auf dieser Seite (zuletzt ${T.games}×). Der Manndecker trägt 50 % weniger bei (nah) oder 65 % (weiter weg) und spielt mit normalem Verhalten. Wie stark ${esc(T.name)} gebremst wird, hängt von der Verteidigung deines Manndeckers gegen seine beste Fähigkeit ab.</span>${rows}${verdict}</div>`;
+  }
   const auto = `<div class="or-card auto"><b>${oppActive() ? "Was die Automatik gewählt hat" : "Verhalten auf dem Feld"}</b>${
     moved.length ? `<span class="or-chips">${chips}</span>` : `<span>Alle spielen mit normalem Verhalten.</span>`
   }<span class="sub">Ändern: Spieler auf dem Feld antippen, dann in seiner Karte das Verhalten wählen. Die Zahl daneben ist seine Positionsstärke.</span></div>`;
@@ -1307,12 +1333,31 @@ export function renderOppReport() {
   out.innerHTML = `<details class="opp-report"${open ? " open" : ""}>
     <summary><b>Gegner-Analyse: ${esc(name)}</b> <span class="sub">Gegnercheck, letzte ${O.matches.length} Pflichtspiele, gemessen an deiner Aufstellung mit Taktik ${esc(TACTIC_NAME[state.settings.tactic])}</span></summary>
     <div class="or-facts">${facts}</div>
-    <div class="or-main">${pitch}<div class="or-cards">${measures}${tryOut}${auto}</div></div>
+    <div class="or-main">${pitch}<div class="or-cards">${measures}${tryOut}${markCard}${auto}</div></div>
     ${tactics}
     <p class="or-notes">${R.notes.map(esc).join("<br>")}</p>
   </details>`;
   // „Übernehmen“ in der durchgerechneten Liste setzt das Verhalten auf dem Feld
   out.onclick = (e) => {
+    const mk = (e.target as HTMLElement).closest<HTMLElement>("[data-markset]");
+    if (mk) {
+      const [pid, role] = mk.dataset.markset!.split(":").map(Number);
+      const target = R.markTarget;
+      if (!pid || !target) {
+        setMarking(0, 0);
+        toast("Manndeckung entfernt.");
+      } else {
+        // ein Manndecker kann kein anderes Verhalten haben
+        const pos = state.manual.find((x) => x.role === role);
+        if (pos) pos.behaviour = Behaviour.normal;
+        setMarking(pid, target.playerId);
+        toast(`Manndeckung gesetzt: ${(playersById().get(pid)?.name ?? "").split(" ").slice(-1)[0]} deckt ${target.name}.`);
+      }
+      state.manualEdited = true;
+      renderLineup();
+      renderWeakness();
+      return;
+    }
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-bhset]");
     if (!b) return;
     const [role, bh] = b.dataset.bhset!.split(":").map(Number);

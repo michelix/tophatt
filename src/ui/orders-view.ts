@@ -112,6 +112,20 @@ export function loadOrders(matchId: number) {
   autoKey = "";
 }
 
+/** Manndeckung von außen setzen (Gegner-Analyse): ersetzt eine vorhandene; 0 als Manndecker entfernt sie */
+export function setMarking(playerOut: number, playerIn: number) {
+  store.orders = store.orders.filter((o) => o.kind !== "marking");
+  if (playerOut) store.orders.push(newOrder("marking", playerOut, playerIn));
+  autoKey = "";
+  save();
+}
+
+/** die gesetzte Manndeckung, falls es eine gibt */
+export const currentMarking = (): { playerOut: number; playerIn: number } | null => {
+  const o = store.orders.find((x) => x.kind === "marking");
+  return o ? { playerOut: o.playerOut, playerIn: o.playerIn } : null;
+};
+
 /**
  * Ziel der Wechsel von außen setzen (Knopf „Noch nicht gespielt“ auf der Aufstellungsseite): Wechsel werden wieder
  * automatisch geplant. `undefined` = wieder nach Spielart. `only`: nur ändern, wenn gerade dieses Ziel gilt.

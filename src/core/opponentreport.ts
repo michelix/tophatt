@@ -55,6 +55,8 @@ export interface OpponentReport {
   tactics: ReportTactic[];
   /** kurze Hinweise unter dem Taktik-Vergleich */
   notes: string[];
+  /** Ziel für eine Manndeckung: sein Stammspieler dort, wo er am stärksten angreift (Seite aus unserer Sicht) */
+  markTarget: { name: string; playerId: number; games: number; lane: "left" | "centre" | "right" } | null;
 }
 
 export interface ReportInput {
@@ -64,7 +66,7 @@ export interface ReportInput {
   /** Spielvorhersage der eigenen Elf gegen den Gegner (alle Taktiken), falls gerechnet */
   plan?: MatchPlan | null;
   /** Spieler des Gegners in seinen letzten Spielen: Position (Role-ID) und Name */
-  lineups?: { roleId: number; name: string; matchId: number }[];
+  lineups?: { roleId: number; name: string; matchId: number; playerId?: number }[];
   /** Spielstil-Spanne (−10 … 10) und Stufe der Taktik-Assistenten */
   styleRange: [number, number];
   tacticalAssistants: number;
@@ -75,11 +77,11 @@ const ratio = (a: number, b: number) => (a + b > 0 ? a / (a + b) : 0.5);
 const duel = (ours: number, theirs: number): ReportDuel => ({ ours, theirs, share: ratio(ours, theirs) });
 
 /** häufigster Spieler auf diesen Positionen (z. B. rechter Flügel), mit Anzahl Einsätze */
-function regular(lineups: ReportInput["lineups"], roles: number[]): { name: string; games: number } | null {
-  const c = new Map<string, number>();
-  for (const l of lineups ?? []) if (roles.includes(l.roleId)) c.set(l.name, (c.get(l.name) ?? 0) + 1);
-  const top = [...c].sort((a, b) => b[1] - a[1])[0];
-  return top ? { name: top[0], games: top[1] } : null;
+function regular(lineups: ReportInput["lineups"], roles: number[]): { name: string; games: number; playerId: number } | null {
+  const c = new Map<string, { games: number; playerId: number }>();
+  for (const l of lineups ?? []) if (roles.includes(l.roleId)) c.set(l.name, { games: (c.get(l.name)?.games ?? 0) + 1, playerId: l.playerId ?? 0 });
+  const top = [...c].sort((a, b) => b[1].games - a[1].games)[0];
+  return top ? { name: top[0], ...top[1] } : null;
 }
 
 export function opponentReport(input: ReportInput): OpponentReport {
@@ -130,6 +132,7 @@ export function opponentReport(input: ReportInput): OpponentReport {
 
   // --- Gegenmittel ---
   const measures: ReportMeasure[] = [];
+  let markTarget: OpponentReport["markTarget"] = null;
   const strongRight = them.attackRight >= them.attackLeft;
   if (wingHeavy || P.tactic === Tactic.attackWings) {
     measures.push({
@@ -140,12 +143,14 @@ export function opponentReport(input: ReportInput): OpponentReport {
         : `Außenverteidiger und Flügelspieler „defensiv“, Innenverteidiger links oder rechts „nach außen“. Vor allem rechts: Dort greift sein stärkerer Flügel an (${num(them.attackLeft)}).`,
     });
     const w = regular(input.lineups, strongRight ? [106, 111] : [110, 113]);
+    if (w) markTarget = { ...w, lane: strongRight ? "left" : "right" };
     if (w) measures.push({ kind: "defend", title: "Manndeckung", text: `Auf ${w.name}, seinen Spieler auf diesem Flügel (zuletzt ${w.games}×). Unter Anweisungen. Der Manndecker selbst trägt dann viel weniger bei.` });
     measures.push({ kind: "info", title: "Angriff über die Mitte?", text: `Schwächt deine Abwehr auf den Flügeln, also genau dort, wo er angreift. Nur wählen, wenn der Vergleich unten trotzdem mehr bringt.` });
   }
   if (centreHeavy || P.tactic === Tactic.attackMiddle) {
     measures.push({ kind: "defend", title: "Mitte dichtmachen", text: `Außenverteidiger „zur Mitte“ geben mehr Verteidigung in die Mitte, dafür weniger auf den Flügeln.` });
     const c = regular(input.lineups, [111, 112, 113]);
+    if (c && !markTarget) markTarget = { ...c, lane: "centre" };
     if (c) measures.push({ kind: "defend", title: "Manndeckung", text: `Auf ${c.name}, seinen Stürmer (zuletzt ${c.games}×). Unter Anweisungen.` });
   }
   if (P.tactic === Tactic.attackWings) measures.push({ kind: "attack", title: "Seine Mitte ist offen", text: `Sein Angriff über die Flügel schwächt seine zentrale Abwehr (${num(them.defenceCentral)}). Angriffe durch die Mitte haben bessere Chancen.` });
@@ -170,5 +175,5 @@ export function opponentReport(input: ReportInput): OpponentReport {
     const sp = (x: number) => (x === 0 ? "0 %" : `${x > 0 ? "+" : "−"}${Math.abs(x) * 10} %`);
     notes.push(`Taktik-Assistent Stufe ${a}: Spielstil zwischen ${sp(lo)} und ${sp(hi)}, ${a} zusätzliche Anweisungen. Neue Taktiken schaltet er nicht frei.`);
   }
-  return { facts, possession, lanes, measures, tactics, notes };
+  return { facts, possession, lanes, measures, tactics, notes, markTarget };
 }
