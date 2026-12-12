@@ -51,7 +51,7 @@ Berechnungen und Vorschläge sind in beiden Ansichten dieselben.
 
 ![Sammelkarten des Kaders](docs/img/sammelkarten.png)
 
-![Spieltag mit Einlauf und Duellen](docs/img/spieltag.png)
+![Spieltag mit Einlauf und Duellen](docs/img/spielmodus-spieltag.png)
 </details>
 
 <details open>

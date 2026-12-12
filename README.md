@@ -51,7 +51,7 @@ Calculations and suggestions are the same in both views.
 
 ![Player cards of the squad](docs/img/en/sammelkarten.png)
 
-![Matchday with the eleven and the duels](docs/img/en/spieltag.png)
+![Matchday with the eleven and the duels](docs/img/en/spielmodus-spieltag.png)
 </details>
 
 <details open>
