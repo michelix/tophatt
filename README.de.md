@@ -29,25 +29,27 @@ direkt zur passenden Seite führen.
 </details>
 
 <details open>
-<summary><b>Spielmodus</b>: dieselbe App als Vereinsgelände</summary>
+<summary><b>Spielmodus</b>: dieselbe App mit Blick ins Stadion</summary>
 <br>
 
 Der Knopf mit dem Gamepad in der Kopfzeile (auf dem Handy im Menü) schaltet zwischen der klassischen Ansicht und dem
-Spielmodus um; TopHatt merkt sich die Wahl. Startseite ist dann das Vereinsgelände:
+Spielmodus um; TopHatt merkt sich die Wahl. Startseite ist dann der Blick von der Tribüne ins Stadion:
 
-- **Sieben Gebäude** führen zu allen Seiten und zeigen, was dort los ist. Ein rotes „!“ heißt: Hier ist diese Woche noch
-  etwas zu tun. Das Stadion wächst mit deiner Platzzahl, das Wetter ist die Prognose für das nächste Spiel.
-- **Wochenziele** sind die Schritte aus „Diese Woche“. Ist alles geschafft, gibt es einen Stempel und einmal je Woche Konfetti.
+- **Deine eingestellte Elf** steht auf dem Rasen. Ein Klick auf einen Spieler öffnet seine Spielerkarte.
+- **Sieben Werbebanden** führen zu allen Seiten und zeigen, was dort los ist. Rot heißt: Hier ist diese Woche noch etwas
+  zu tun. Das Stadion wächst mit deiner Platzzahl, die Ränge füllen sich wie beim letzten Heimspiel, und bei Regen in der
+  Prognose regnet es.
+- **Wochenziele** sind die Schritte aus „Diese Woche“, daneben stehen die Duelle aus dem Gegner-Check.
 - **Sammelkarten** auf der Kader-Seite: Gold, Silber oder Bronze im Vergleich zum eigenen Kader. Wer sich seit dem
   letzten Ansehen verbessert hat oder neu ist, liegt verdeckt und dreht sich um.
 - **Zum Spieltag** zeigt beide Vereine, den Einlauf deiner eingestellten Elf und die Duelle aus dem Gegner-Check.
-- **Trophäenschrank** mit zehn Erfolgen, vom Hattrick bis zum ausverkauften Haus. Gezählt wird nur, was in deinen Daten
+- **Trophäen** mit zehn Erfolgen, vom Hattrick bis zum ausverkauften Haus. Gezählt wird nur, was in deinen Daten
   steht; Freundschaftsspiele zählen nicht.
-- **Hell und dunkel** bleiben wählbar: Nachmittag oder Abend mit Flutlicht. Animationen lassen sich abschalten.
+- **Hell und dunkel** bleiben wählbar: Nachmittag oder Flutlicht. Animationen lassen sich abschalten.
 
 Berechnungen und Vorschläge sind in beiden Ansichten dieselben.
 
-![Vereinsgelände im Spielmodus](docs/img/spielmodus.png)
+![Startseite im Spielmodus](docs/img/spielmodus.png)
 
 ![Sammelkarten des Kaders](docs/img/sammelkarten.png)
 

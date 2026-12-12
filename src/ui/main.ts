@@ -55,7 +55,7 @@ import { onStorageError, readJson, readText, writeJson, writeText } from "./stor
 import { type StepState, type WeekStep, weekSteps } from "../core/weekplan";
 import { initSkin } from "./skin";
 import { renderCards } from "./game-cards";
-import { initGame, renderGame, renderGrounds, renderRoomBar } from "./game-view";
+import { initGame, renderGame, renderRoomBar, renderStage } from "./game-view";
 
 
 // --- Daten laden ---------------------------------------------------------------
@@ -1072,7 +1072,7 @@ function route() {
   }
   currentView = v;
   renderRoomBar(v);
-  if (v === "spieltag") renderGrounds();
+  if (v === "spieltag") renderStage();
   if (v === "kader") renderCards();
   closeMenu();
 }
@@ -1189,10 +1189,10 @@ function weekStepsNow(): WeekStep[] {
   });
 }
 
-/** Karte „Diese Woche“ auf der Übersicht; im Spielmodus stehen die Schritte als Wochenziele auf dem Gelände */
+/** Karte „Diese Woche“ auf der Übersicht; im Spielmodus stehen die Schritte als Wochenziele auf der Startseite */
 function renderWeekPlan() {
   if (!state.hrf) return;
-  renderGrounds();
+  renderStage();
   const out = $("#weekPlan");
   const steps = weekStepsNow();
   const done = steps.filter((s) => s.state === "done").length;

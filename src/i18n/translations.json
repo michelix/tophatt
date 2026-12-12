@@ -12736,7 +12736,7 @@
    "Thrashing",
    "Goleada",
    "Goleada",
-   "Pogrom"
+   "Wysoka wygrana"
   ],
   "Pflichtspiel mit vier Toren Vorsprung gewinnen": [
    "Win a competitive match by four goals",
@@ -12821,6 +12821,42 @@
    "Un jugador de la propia cantera en la plantilla",
    "Un giocatore del proprio vivaio in rosa",
    "Zawodnik z własnej akademii w kadrze"
+  ],
+  "Trophäen": [
+   "Trophies",
+   "Trofeos",
+   "Trofei",
+   "Trofea"
+  ],
+  "Stadionblick": [
+   "Stadium view",
+   "Vista del estadio",
+   "Vista dello stadio",
+   "Widok stadionu"
+  ],
+  "Spieltag {0} von {1}": [
+   "Matchday {0} of {1}",
+   "Jornada {0} de {1}",
+   "Giornata {0} di {1}",
+   "Kolejka {0} z {1}"
+  ],
+  "Vereinsbereiche": [
+   "Club areas",
+   "Áreas del club",
+   "Aree del club",
+   "Obszary klubu"
+  ],
+  "erledigt": [
+   "done",
+   "hecho",
+   "fatto",
+   "zrobione"
+  ],
+  "Startseite": [
+   "Home",
+   "Inicio",
+   "Pagina iniziale",
+   "Strona główna"
   ]
  }
 }
