@@ -4,6 +4,7 @@
 // g-lit (Fenster, Flutlicht) leuchtet dann. Farben stehen in game.css.
 
 import type { BuildingKey } from "../core/clubgrounds";
+import type { TrophyKey } from "../core/trophies";
 
 const svg = (box: string, body: string, lit = "") =>
   `<svg viewBox="${box}" aria-hidden="true"><g class="g-body">${body}</g><g class="g-lit">${lit}</g></svg>`;
@@ -141,3 +142,31 @@ export const backdropSvg = () =>
   </g></svg>`;
 
 export const cloudSvg = `<svg viewBox="0 0 120 50" aria-hidden="true"><path d="M20 46a16 16 0 0 1 2-32 24 24 0 0 1 44-6 18 18 0 0 1 28 12 13 13 0 0 1 4 26z"/></svg>`;
+
+const ball = (x: number, y: number, r: number) =>
+  `<circle cx="${x}" cy="${y}" r="${r}" class="a-paper"/><path d="M${x} ${y - r * 0.45}l${r * 0.43} ${r * 0.31}-${r * 0.16} ${r * 0.5}h-${r * 0.54}l-${r * 0.16}-${r * 0.5}z" class="a-ink"/>`;
+const star = (x: number, y: number, r: number) => {
+  let d = "";
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const q = i % 2 ? r * 0.45 : r;
+    d += `${i ? "L" : "M"}${(x + q * Math.cos(a)).toFixed(1)} ${(y + q * Math.sin(a)).toFixed(1)}`;
+  }
+  return `<path d="${d}Z" class="a-gold"/>`;
+};
+
+const TROPHY: Record<TrophyKey, string> = {
+  // Zylinder mit drei Bällen
+  hattrick: `<path d="M38 22h44l-4 46H42z" class="a-plum"/><path d="M41 54h38l-1 14H42z" class="a-gold"/><ellipse cx="60" cy="70" rx="38" ry="9" class="a-plum"/>${ball(34, 86, 12)}${ball(60, 90, 12)}${ball(86, 86, 12)}`,
+  serie: `<path d="M22 100V74h26V56h26V38h26v62z" class="a-mint"/>${star(35, 56, 13)}${star(61, 38, 13)}${star(87, 20, 13)}`,
+  kantersieg: `<path d="M60 12l12 18 20-9-3 23 21 9-19 12 8 21-22-3-8 19-14-17-19 11 1-22-22-6 16-15-13-18 22 1z" class="a-red"/>${ball(60, 56, 19)}`,
+  derby: `<path d="M22 16H98V56Q98 88 60 102Q22 88 22 56Z" class="a-plum"/><path d="M60 16H98V56Q98 88 60 102Z" class="a-gold"/><path d="M36 74L84 34M36 34L84 74" class="a-sword"/>`,
+  pokal: `<path d="M34 22H18q0 30 24 32M86 22h16q0 30-24 32" class="a-handle"/><path d="M32 14H88Q88 62 60 66Q32 62 32 14Z" class="a-gold"/><path d="M54 64h12v20H54z" class="a-gold"/><path d="M40 84h40v16H40z" class="a-gold"/>${star(60, 38, 12).replace("a-gold", "a-paper")}`,
+  weisseweste: `<path d="M36 18l16-6q8 10 16 0l16 6 24 22-16 18-10-8v50H38V50l-10 8-16-18z" class="a-paper"/><path d="M52 12q8 10 16 0" class="a-inkline"/><path d="M48 62l9 10 17-20" class="a-tick"/>`,
+  ausverkauft: `<path d="M14 36H106V50a9 9 0 0 0 0 18V82H14V68a9 9 0 0 0 0-18Z" class="a-red" transform="rotate(-10 60 59)"/><g transform="rotate(-10 60 59)"><path d="M80 38v42" class="a-perf"/>${star(46, 59, 14)}</g>`,
+  tabelle: `<path d="M28 16Q2 56 40 96M92 16Q118 56 80 96" class="a-laurel"/><circle cx="60" cy="54" r="27" class="a-gold"/><path d="M50 46l12-9v34M51 72h22" class="a-tick"/>`,
+  training: `<path d="M12 40h12v36H12zM96 40h12v36H96z" class="a-plum"/><path d="M24 30h16v56H24zM80 30h16v56H80z" class="a-gold"/><path d="M40 52h40v12H40z" class="a-paper"/>`,
+  eigen: `<path d="M60 92V46" class="a-stem"/><path d="M60 58Q26 58 24 24Q58 24 60 58Z" class="a-grass"/><path d="M60 48Q62 14 96 16Q96 48 60 48Z" class="a-mint"/><path d="M34 78H86L80 102H40Z" class="a-red"/>`,
+};
+
+export const trophySvg = (key: TrophyKey) => `<svg viewBox="0 0 120 112" aria-hidden="true">${TROPHY[key]}</svg>`;

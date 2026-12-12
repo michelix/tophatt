@@ -38,11 +38,20 @@ remembers your choice. The start page then is your club grounds:
 - **Seven buildings** lead to all pages and show what is going on there. A red “!” means there is still something to do
   this week. The arena grows with your number of seats, and the weather is the forecast for the next match.
 - **Weekly goals** are the steps from “This week”. Once all are completed you get a stamp and, once a week, confetti.
+- **Player cards** on the squad page: gold, silver or bronze compared with your own squad. Players who are new or have
+  improved since you last looked lie face down and turn over.
+- **Go to matchday** shows both clubs, your chosen eleven walking out and the duels from the opponent check.
+- **Trophy cabinet** with ten achievements, from a hat-trick to a sold-out arena. Only what is in your data counts;
+  friendlies do not.
 - **Light and dark** still work: afternoon or evening under floodlights. Animations can be switched off.
 
 Calculations and suggestions are the same in both views.
 
 ![Club grounds in game mode](docs/img/en/spielmodus.png)
+
+![Player cards of the squad](docs/img/en/sammelkarten.png)
+
+![Matchday with the eleven and the duels](docs/img/en/spielmodus-spieltag.png)
 </details>
 
 <details open>

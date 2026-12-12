@@ -51,7 +51,7 @@ export interface MatchLogSummary {
   best: number;
 }
 
-const isGoal = (id: number) => id >= 100 && id < 200 && id !== 125;
+export const isGoal = (id: number) => id >= 100 && id < 200 && id !== 125;
 const isMiss = (id: number) => id >= 200 && id < 300;
 /** Wechsel (auch nach Verletzung, 424): playerId geht, objectId kommt */
 const isSub = (id: number) => (id >= 350 && id <= 352) || id === 424;

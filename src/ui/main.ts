@@ -54,7 +54,8 @@ import { shirtNo, initEditor } from "./lineup-inspect";
 import { onStorageError, readJson, readText, writeJson, writeText } from "./storage";
 import { type StepState, type WeekStep, weekSteps } from "../core/weekplan";
 import { initSkin } from "./skin";
-import { initGame, renderGrounds, renderRoomBar } from "./game-view";
+import { renderCards } from "./game-cards";
+import { initGame, renderGame, renderGrounds, renderRoomBar } from "./game-view";
 
 
 // --- Daten laden ---------------------------------------------------------------
@@ -1072,6 +1073,7 @@ function route() {
   currentView = v;
   renderRoomBar(v);
   if (v === "spieltag") renderGrounds();
+  if (v === "kader") renderCards();
   closeMenu();
 }
 
@@ -1347,10 +1349,7 @@ function init() {
   });
   initTheme();
   initGame();
-  initSkin(() => {
-    renderGrounds();
-    renderRoomBar(currentView);
-  });
+  initSkin(() => renderGame(currentView));
   initLang();
   renderBuildTag();
   $("#refresh").addEventListener("click", refresh);
@@ -1502,7 +1501,9 @@ function initEditorHint() {
 
 /** Funktionen aus main.ts, die herausgelöste Seiten über app.… aufrufen */
 const forgottenCount = () => forgottenNames?.length ?? null;
-const hooks = { closedWeek, compute, countdown, forgottenCount, ourSide, weekStepsNow, refreshFriendly, render, renderAdvice, renderFriendly, renderHero, renderMatchup, renderOpponent, renderPlan, renderTiles, renderWeekPlan, traineeAlert };
+/** Einschätzung wie im Banner der Übersicht; null ohne Gegnerdaten */
+const opponentVerdict = () => (state.opponent && state.league ? verdict(duels(ourSide().ratings, state.opponent.average), attackCentral()).text : null);
+const hooks = { closedWeek, compute, countdown, forgottenCount, opponentVerdict, ourSide, weekStepsNow, refreshFriendly, render, renderAdvice, renderFriendly, renderHero, renderMatchup, renderOpponent, renderPlan, renderTiles, renderWeekPlan, traineeAlert };
 export type Hooks = typeof hooks;
 Object.assign(app, hooks);
 

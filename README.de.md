@@ -38,11 +38,20 @@ Spielmodus um; TopHatt merkt sich die Wahl. Startseite ist dann das Vereinsgelä
 - **Sieben Gebäude** führen zu allen Seiten und zeigen, was dort los ist. Ein rotes „!“ heißt: Hier ist diese Woche noch
   etwas zu tun. Das Stadion wächst mit deiner Platzzahl, das Wetter ist die Prognose für das nächste Spiel.
 - **Wochenziele** sind die Schritte aus „Diese Woche“. Ist alles geschafft, gibt es einen Stempel und einmal je Woche Konfetti.
+- **Sammelkarten** auf der Kader-Seite: Gold, Silber oder Bronze im Vergleich zum eigenen Kader. Wer sich seit dem
+  letzten Ansehen verbessert hat oder neu ist, liegt verdeckt und dreht sich um.
+- **Zum Spieltag** zeigt beide Vereine, den Einlauf deiner eingestellten Elf und die Duelle aus dem Gegner-Check.
+- **Trophäenschrank** mit zehn Erfolgen, vom Hattrick bis zum ausverkauften Haus. Gezählt wird nur, was in deinen Daten
+  steht; Freundschaftsspiele zählen nicht.
 - **Hell und dunkel** bleiben wählbar: Nachmittag oder Abend mit Flutlicht. Animationen lassen sich abschalten.
 
 Berechnungen und Vorschläge sind in beiden Ansichten dieselben.
 
 ![Vereinsgelände im Spielmodus](docs/img/spielmodus.png)
+
+![Sammelkarten des Kaders](docs/img/sammelkarten.png)
+
+![Spieltag mit Einlauf und Duellen](docs/img/spielmodus-spieltag.png)
 </details>
 
 <details open>
