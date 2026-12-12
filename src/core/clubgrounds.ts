@@ -85,7 +85,7 @@ export function clubBuildings(f: GroundsFacts): Building[] {
     kabine: f.lineup === "open" ? ["Aufstellung offen", true] : [f.unavailable ? `${f.unavailable} nicht einsatzbereit` : "alle fit"],
     training: f.forgotten ? [`${f.forgotten} ohne Trainingsplatz`, true] : [f.training ?? "Woche planen"],
     jugend: [f.youth ? `${f.youth} Jugendspieler` : "Talente ansehen"],
-    transfers: [f.gaps ? `${f.gaps} ${f.gaps === 1 ? "Lücke" : "Lücken"} im Kader` : f.surplus ? `${f.surplus} überzählig` : f.gaps === 0 ? "gut besetzt" : "Suchprofile ansehen"],
+    transfers: [f.gaps === 1 ? "1 Lücke im Kader" : f.gaps ? `${f.gaps} Lücken im Kader` : f.surplus ? `${f.surplus} überzählig` : f.gaps === 0 ? "gut besetzt" : "Suchprofile ansehen"],
     buero: [f.cash ?? "Finanzen ansehen"],
     spaeher: f.opponent ? [f.opponent] : f.hasMatch ? ["Gegnercheck fehlt", true] : ["kein Gegner bekannt"],
   };

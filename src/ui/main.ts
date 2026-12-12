@@ -52,7 +52,9 @@ import { bestPerFormation, formationsHrf, scheduleFormations, formationPlans, fo
 import { updateAnalysis, refreshSquadPlan, renderWeakness } from "./analysis-view";
 import { shirtNo, initEditor } from "./lineup-inspect";
 import { onStorageError, readJson, readText, writeJson, writeText } from "./storage";
-import { type StepState, weekSteps } from "../core/weekplan";
+import { type StepState, type WeekStep, weekSteps } from "../core/weekplan";
+import { initSkin } from "./skin";
+import { initGame, renderGrounds, renderRoomBar } from "./game-view";
 
 
 // --- Daten laden ---------------------------------------------------------------
@@ -1068,6 +1070,8 @@ function route() {
     }
   }
   currentView = v;
+  renderRoomBar(v);
+  if (v === "spieltag") renderGrounds();
   closeMenu();
 }
 
@@ -1156,11 +1160,9 @@ function rememberSaved(matchId: number, kind: "liga" | "freundschaft" | "pokal")
 
 const STEP_ICON: Record<StepState, string> = { done: "✓", open: "!", info: "i" };
 
-/** Karte „Diese Woche“ auf der Übersicht: Schritte der Woche mit Zustand aus den Daten */
-function renderWeekPlan() {
-  const out = $("#weekPlan");
-  const hrf = state.hrf;
-  if (!hrf) return;
+/** Schritte der laufenden Woche mit Zustand aus den Daten */
+function weekStepsNow(): WeekStep[] {
+  const hrf = state.hrf!;
   const saved = readJson<SavedForHo>(SAVED_KEY, {});
   const teamId = hrf.team.teamId;
   const hrfDate = new Date(hrf.team.hrfDate.replace(" ", "T"));
@@ -1173,7 +1175,7 @@ function renderWeekPlan() {
   const m = state.match;
   const t = TRAININGS[hrf.team.trainingType];
   const weekStart = state.week?.window.start.getTime() ?? Infinity;
-  const steps = weekSteps({
+  return weekSteps({
     staleSince: played?.date ?? null,
     match: m ? { date: m.date, lineupSent: m.lineupSent, saved: !!saved[String(m.id)] } : null,
     opponentKnown: !!state.opponent,
@@ -1183,6 +1185,14 @@ function renderWeekPlan() {
     forgotten: forgottenNames,
     gaps: state.squadPlan ? state.squadPlan.groups.filter((g) => g.missing > 0).map((g) => g.name) : null,
   });
+}
+
+/** Karte „Diese Woche“ auf der Übersicht; im Spielmodus stehen die Schritte als Wochenziele auf dem Gelände */
+function renderWeekPlan() {
+  if (!state.hrf) return;
+  renderGrounds();
+  const out = $("#weekPlan");
+  const steps = weekStepsNow();
   const done = steps.filter((s) => s.state === "done").length;
   out.innerHTML = `<header><h3>Diese Woche</h3><span class="sub">${done} von ${steps.length} erledigt</span></header>
     <ol class="wk-steps">${steps
@@ -1336,6 +1346,11 @@ function init() {
     input.click();
   });
   initTheme();
+  initGame();
+  initSkin(() => {
+    renderGrounds();
+    renderRoomBar(currentView);
+  });
   initLang();
   renderBuildTag();
   $("#refresh").addEventListener("click", refresh);
@@ -1486,7 +1501,8 @@ function initEditorHint() {
 
 
 /** Funktionen aus main.ts, die herausgelöste Seiten über app.… aufrufen */
-const hooks = { closedWeek, compute, countdown, refreshFriendly, render, renderAdvice, renderFriendly, renderHero, renderMatchup, renderOpponent, renderPlan, renderTiles, renderWeekPlan, traineeAlert };
+const forgottenCount = () => forgottenNames?.length ?? null;
+const hooks = { closedWeek, compute, countdown, forgottenCount, ourSide, weekStepsNow, refreshFriendly, render, renderAdvice, renderFriendly, renderHero, renderMatchup, renderOpponent, renderPlan, renderTiles, renderWeekPlan, traineeAlert };
 export type Hooks = typeof hooks;
 Object.assign(app, hooks);
 

@@ -18,12 +18,12 @@
 - Konfetti nicht bei jedem Neuladen, sondern einmal je Trainingswoche.
 
 ## Aufgaben
-- [ ] **1. `src/core/clubgrounds.ts`** mit `test/clubgrounds.test.ts`:
+- [x] **1. `src/core/clubgrounds.ts`** mit `test/clubgrounds.test.ts`:
   `stadiumTier(seats: number | null): 1|2|3|4` (bis 15.000 / 30.000 / 50.000 / mehr; null = 1),
   `weekGoals(steps: WeekStep[]): { done: number; total: number; complete: boolean }` (info zählt nicht, leer ist nicht fertig),
   `ROOMS: Room[]` und `roomOf(view: string): Room | null`,
   `clubBuildings(f: GroundsFacts): Building[]` mit `{ key, title, href, status, alert }`.
-- [ ] **2. Umschalter**: `src/ui/skin.ts` (`isGame`, `initSkin(onChange)`, `motionOff`), Knopf `#skinBtn`, Early-Script, `game.css` über `build.mjs`; `test/game-css.test.ts` prüft den Geltungsbereich.
-- [ ] **3. Gelände**: `game-art.ts`, `game-view.ts` (`renderGrounds`, `renderRoomBar`, `initGame`), Anschluss in `main.ts`.
-- [ ] **4. Texte**: `translations.json`, README DE/EN.
-- [ ] **5. Prüfen**: `npm test`, `npm run typecheck`, Build; Browser hell/dunkel, 1440/390/320 px, EN, nur HRF, nüchterne Version gegen `main` verglichen.
+- [x] **2. Umschalter**: `src/ui/skin.ts` (`isGame`, `initSkin(onChange)`, `motionOff`), Knopf `#skinBtn`, Early-Script, `game.css` über `build.mjs`; `test/game-css.test.ts` prüft den Geltungsbereich.
+- [x] **3. Gelände**: `game-art.ts`, `game-view.ts` (`renderGrounds`, `renderRoomBar`, `initGame`), Anschluss in `main.ts`.
+- [x] **4. Texte**: `translations.json`, README DE/EN.
+- [x] **5. Prüfen**: `npm test`, `npm run typecheck`, Build; Browser hell/dunkel, 1440/390/320 px, EN, nur HRF, nüchterne Version gegen `main` verglichen.
