@@ -19,20 +19,30 @@ describe("Gegner-Analyse", () => {
     styleRange: [-3, 3],
     tacticalAssistants: 3,
   });
-  it("erkennt Formation, Taktik und Flügelspiel", () => {
-    expect(R.style).toContain("Formation 3-5-2 in 4 von 4 Spielen.");
-    expect(R.style.some((s) => s.startsWith("Taktik Angriff über die Flügel in 4 von 4 Spielen, Taktikstärke"))).toBe(true);
-    expect(R.style).toContain("Er greift vor allem über die Flügel an.");
-    expect(R.style).toContain("Schwächste Stelle: Abwehr Mitte.");
+  it("Kacheln: Formation, Taktik, Flügelspiel, schwächste Stelle", () => {
+    expect(R.facts[0]).toEqual({ label: "Formation", value: "3-5-2", note: "4 von 4 Spielen" });
+    expect(R.facts[1].value).toBe("Angriff über die Flügel");
+    expect(R.facts[1].note).toMatch(/^4 von 4 Spielen · Stärke 14/);
+    expect(R.facts[2].value).toBe("über die Flügel");
+    expect(R.facts[3].value).toBe("Abwehr Mitte");
   });
-  it("Gefahr auf der Seite seines stärkeren Flügels, Gegenmittel mit Manndeckung", () => {
-    expect(R.dangers[0]).toMatch(/^Ihr Angriff rechts gegen unsere Abwehr links/);
-    expect(R.measures.some((m) => m.includes("Vor allem links"))).toBe(true);
-    expect(R.measures.some((m) => m.includes("Flankenkönig (3×)"))).toBe(true);
-    expect(R.measures.some((m) => m.startsWith("Seine Taktik „Angriff über die Flügel“ schwächt"))).toBe(true);
+  it("Duelle aus unserer Sicht: links trifft sein rechter Angriff auf unsere linke Abwehr", () => {
+    const left = R.lanes[0];
+    expect(left.side).toBe("links");
+    expect(left.danger).toMatchObject({ ours: 6.5, theirs: 8.4 });
+    expect(left.chance).toMatchObject({ ours: 4.6, theirs: 7.2 });
+    expect(left.danger.share).toBeLessThan(0.45);
+    expect(R.possession.share).toBeLessThan(0.5);
   });
-  it("Taktik: nichts einspielen, Taktik-Assistent erklärt", () => {
-    expect(R.tactic.some((t) => t.startsWith("Taktiken musst du nicht einspielen"))).toBe(true);
-    expect(R.tactic.some((t) => t.includes("zwischen −30 % und +30 %"))).toBe(true);
+  it("Gegenmittel: Flügel dicht vor allem links, Manndeckung auf seinen Stamm-Flügelspieler, seine Mitte ist offen", () => {
+    const t = R.measures.map((m) => m.title);
+    expect(t).toEqual(expect.arrayContaining(["Flügel dichtmachen", "Manndeckung", "Seine Mitte ist offen"]));
+    expect(R.measures.find((m) => m.title === "Flügel dichtmachen")!.text).toContain("Vor allem links");
+    expect(R.measures.find((m) => m.title === "Manndeckung")!.text).toContain("Flankenkönig");
+  });
+  it("Hinweise: nichts einspielen, Taktik-Assistent", () => {
+    expect(R.notes[0]).toMatch(/^Taktiken musst du nicht einspielen/);
+    expect(R.notes[1]).toContain("zwischen −30 % und +30 %");
+    expect(R.tactics).toEqual([]);
   });
 });
