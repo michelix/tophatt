@@ -39,6 +39,7 @@ Spielmodus um; TopHatt merkt sich die Wahl. Startseite ist dann der Blick von de
 - **Sieben Werbebanden** führen zu allen Seiten und zeigen, was dort los ist. Rot heißt: Hier ist diese Woche noch etwas
   zu tun. Das Stadion wächst mit deiner Platzzahl, die Ränge füllen sich wie beim letzten Heimspiel, und bei Regen in der
   Prognose regnet es.
+- **Vereinsgelände** (Bande „Stadion“, Reiter „Vereinsgelände“): dein Club von schräg oben mit denselben sieben Zielen.
 - **Wochenziele** sind die Schritte aus „Diese Woche“, daneben stehen die Duelle aus dem Gegner-Check.
 - **Sammelkarten** auf der Kader-Seite: Gold, Silber oder Bronze im Vergleich zum eigenen Kader. Wer sich seit dem
   letzten Ansehen verbessert hat oder neu ist, liegt verdeckt und dreht sich um.
@@ -50,6 +51,8 @@ Spielmodus um; TopHatt merkt sich die Wahl. Startseite ist dann der Blick von de
 Berechnungen und Vorschläge sind in beiden Ansichten dieselben.
 
 ![Startseite im Spielmodus](docs/img/spielmodus.png)
+
+![Vereinsgelände unter Flutlicht](docs/img/spielmodus-gelaende.png)
 
 ![Sammelkarten des Kaders](docs/img/sammelkarten.png)
 

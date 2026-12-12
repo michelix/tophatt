@@ -2,7 +2,7 @@
 // Copyright © 2026 michelix
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { ROOMS, clubBuildings, roomOf, stadiumTier, weekGoals, type GroundsFacts } from "../src/core/clubgrounds";
+import { GROUNDS_VIEW, ROOMS, clubBuildings, roomOf, stadiumTier, weekGoals, type GroundsFacts } from "../src/core/clubgrounds";
 import type { StepState, WeekStep } from "../src/core/weekplan";
 
 const step = (state: StepState): WeekStep => ({ key: "daten", state, title: "", detail: "", href: null });
@@ -45,7 +45,7 @@ describe("Räume", () => {
   it("jede Seite der App gehört zu genau einem Gebäude", () => {
     const html = readFileSync(new URL("../src/ui/index.html", import.meta.url), "utf8");
     const menu = [...html.matchAll(/<a href="#([a-z]+)" data-view="/g)].map((m) => m[1]).filter((v) => v !== "spieltag");
-    const inRooms = ROOMS.flatMap((r) => r.views.map((v) => v.view));
+    const inRooms = ROOMS.flatMap((r) => r.views.map((v) => v.view)).filter((v) => v !== GROUNDS_VIEW); // steht nicht im Menü, nur im Spielmodus
     expect(menu.length).toBeGreaterThan(10);
     expect([...inRooms].sort()).toEqual([...menu].sort());
   });

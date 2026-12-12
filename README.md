@@ -39,6 +39,7 @@ remembers your choice. The start page then is the view from the stand into your 
 - **Seven advertising boards** lead to all pages and show what is going on there. Red means there is still something to
   do this week. The stadium grows with your number of seats, the stands fill up as at your last home match, and it rains
   when rain is forecast.
+- **Club grounds** (“Arena” board, “Club grounds” tab): your club from above, with the same seven destinations.
 - **Weekly goals** are the steps from “This week”, next to the duels from the opponent check.
 - **Player cards** on the squad page: gold, silver or bronze compared with your own squad. Players who are new or have
   improved since you last looked lie face down and turn over.
@@ -50,6 +51,8 @@ remembers your choice. The start page then is the view from the stand into your 
 Calculations and suggestions are the same in both views.
 
 ![Start page in game mode](docs/img/en/spielmodus.png)
+
+![Club grounds under floodlights](docs/img/en/spielmodus-gelaende.png)
 
 ![Player cards of the squad](docs/img/en/sammelkarten.png)
 

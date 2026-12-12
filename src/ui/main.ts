@@ -52,10 +52,11 @@ import { bestPerFormation, formationsHrf, scheduleFormations, formationPlans, fo
 import { updateAnalysis, refreshSquadPlan, renderWeakness } from "./analysis-view";
 import { shirtNo, initEditor } from "./lineup-inspect";
 import { onStorageError, readJson, readText, writeJson, writeText } from "./storage";
+import { GROUNDS_VIEW } from "../core/clubgrounds";
 import { type StepState, type WeekStep, weekSteps } from "../core/weekplan";
-import { initSkin } from "./skin";
+import { initSkin, isGame } from "./skin";
 import { renderCards } from "./game-cards";
-import { initGame, renderGame, renderRoomBar, renderStage } from "./game-view";
+import { initGame, renderGame, renderGrounds, renderRoomBar, renderStage } from "./game-view";
 
 
 // --- Daten laden ---------------------------------------------------------------
@@ -1048,14 +1049,14 @@ function renderSquad() {
 
 // --- Navigation ------------------------------------------------------------------------
 
-const VIEWS = ["spieltag", "aufstellung", "gegner", "kader", "schwachstellen", "entwicklung", "kaderplanung", "transfers", "training", "fortschritt", "jugend", "trainer", "spielplan", "finanzen", "stadion", "verlauf"];
+const VIEWS = ["spieltag", "aufstellung", "gegner", "kader", "schwachstellen", "entwicklung", "kaderplanung", "transfers", "training", "fortschritt", "jugend", "trainer", "spielplan", "finanzen", "stadion", "verlauf", GROUNDS_VIEW];
 const VIEW_ALIAS: Record<string, string> = { spiel: "spieltag", "": "spieltag", trainingswoche: "training", freundschaftsspiel: "training", historie: "verlauf", trainingsfortschritt: "fortschritt", anweisungen: "aufstellung", elfmeter: "aufstellung", auswechslungen: "aufstellung" };
 let currentView = "";
 
 function route() {
   let v = decodeURIComponent(location.hash.slice(1));
   v = VIEW_ALIAS[v] ?? v;
-  if (!VIEWS.includes(v)) v = "spieltag";
+  if (!VIEWS.includes(v) || (v === GROUNDS_VIEW && !isGame())) v = "spieltag";
   document.querySelectorAll<HTMLElement>("main [data-view]").forEach((el) => el.classList.toggle("show", el.dataset.view === v));
   document.querySelectorAll<HTMLElement>(".sidenav a").forEach((a) => a.classList.toggle("active", a.dataset.view === v));
   if (v !== currentView) {
@@ -1073,6 +1074,7 @@ function route() {
   currentView = v;
   renderRoomBar(v);
   if (v === "spieltag") renderStage();
+  if (v === GROUNDS_VIEW) renderGrounds();
   if (v === "kader") renderCards();
   closeMenu();
 }
@@ -1193,6 +1195,7 @@ function weekStepsNow(): WeekStep[] {
 function renderWeekPlan() {
   if (!state.hrf) return;
   renderStage();
+  renderGrounds();
   const out = $("#weekPlan");
   const steps = weekStepsNow();
   const done = steps.filter((s) => s.state === "done").length;
@@ -1349,7 +1352,10 @@ function init() {
   });
   initTheme();
   initGame();
-  initSkin(() => renderGame(currentView));
+  initSkin(() => {
+    if (currentView === GROUNDS_VIEW) route(); // gibt es nur im Spielmodus
+    renderGame(currentView);
+  });
   initLang();
   renderBuildTag();
   $("#refresh").addEventListener("click", refresh);
