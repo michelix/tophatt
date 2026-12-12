@@ -41,10 +41,14 @@ Spielfeld wie in HO (Torwart oben). Oben springt man über die nummerierten Knö
 - **Formationen als Kacheln** mit HatStats, Siegchance gegen den nächsten Gegner, Erfahrung und Trainingsplätzen:
   eingespielte Formationen (Erfahrung ab 6) zuerst, dann je eine **Trainingsformation** gegen Stärkere, Ausgeglichene
   und Schwächere, „Stärker, aber kaum eingespielt“ mit Hinweis auf Desorganisation, der Rest eingeklappt.
-- **Aufstellen per Knopf:** „Automatisch aufstellen“ (stärkste Elf nach HatStats), „Stärkste Elf + Training“
-  (Formation mit den meisten Trainingsplätzen, solange sie höchstens 2 % HatStats kostet), **„Gegen Gegner“**
-  (Formation, Spieler und Taktik mit der besten Siegchance gegen den nächsten Gegner, mit Vergleich zur stärksten Elf),
-  „B-Kader“, „Noch nicht gespielt“ und „Feld leeren“.
+- **Aufstellen per Knopf:** **„Automatisch aufstellen“** stellt mit Daten aus dem Gegnercheck gegen den nächsten
+  Gegner auf (Formation, Spieler, Verhalten und Taktik mit den meisten erwarteten Punkten, mit Vergleich zur stärksten
+  Elf), auch gleich nach neuen Daten; ohne Gegnerdaten die stärkste Elf nach HatStats. Dazu „Stärkste Elf“ (nur
+  HatStats), „Stärkste Elf + Training“ (Formation mit den meisten Trainingsplätzen, solange sie höchstens 2 % HatStats
+  kostet), „B-Kader“, „Noch nicht gespielt“ und „Feld leeren“.
+- **Gegner-Analyse** unter dem Spielfeld: wie der Gegner spielt (Formation, Taktik, Angriffsverteilung, schwächste
+  Stelle), wo er gegen deine Elf gefährlich ist und wo du Chancen hast, Gegenmittel (Verhalten, Manndeckung), was die
+  Automatik gewählt hat und die Taktik laut Spielvorhersage.
 - **Kapitän und Standards** als Auswahlzeile über dem Spielfeld, „Automatisch“ oder selbst gewählt.
 - Spielerliste mit „Schon trainierte ausblenden“ und „Schon gespielte ausblenden“. Nach dem zweiten Spiel der Woche
   plant TopHatt schon die nächste Trainingswoche.
@@ -129,7 +133,7 @@ wahlweise ausgewogen, nach bester Position oder wie aufgestellt.
 <br>
 
 Bewertung je Mannschaftsteil für die eigene Aufstellung, der stärkste Hebel und ein Vergleich aller Formationen.
-Weicht die Elf der Aufstellungsseite von der besten Elf ihrer Formation ab (etwa nach „Gegen Gegner“), steht sie als
+Weicht die Elf der Aufstellungsseite von der besten Elf ihrer Formation ab (etwa nach „Automatisch aufstellen“ gegen den Gegner), steht sie als
 eigene Zeile „Deine Aufstellung“ in der Tabelle. Jede Änderung der Aufstellung kommt sofort an.
 
 ![Schwachstellen](docs/img/schwachstellen.png)
@@ -286,7 +290,8 @@ sie wird bei Updates nicht überschrieben und gehört nicht ins Repository. Spie
 | `src/core/orders.ts` | Anweisungen, Elfmeterschützen und Reserve-Reihe im HRF-Format von HO |
 | `src/core/portfolio.ts` | Trainingsformationen gegen Stärkere, Ausgeglichene und Schwächere |
 | `src/core/opponent.ts` | Gegnerstärke aus den Spielbewertungen des Gegners, direkte Duelle |
-| `src/core/opponentfit.ts` | Aufstellung mit der besten Siegchance gegen den nächsten Gegner („Gegen Gegner“) |
+| `src/core/opponentfit.ts` | Aufstellung mit den meisten erwarteten Punkten gegen den nächsten Gegner („Automatisch aufstellen“) |
+| `src/core/opponentreport.ts` | Gegner-Analyse: Spielweise, Gefahren, Chancen, Gegenmittel, Taktik |
 | `src/core/weakness.ts` | Schwachstellen je Mannschaftsteil und stärkster Hebel |
 | `src/core/squad.ts`, `squadplan.ts` | Kader nach Mannschaftsteilen; Kaderplanung mit Rollen, Bedarf und Lücken |
 | `src/core/development.ts` | Trainingszuwachs und Altersabbau (Formeln aus HO) |
