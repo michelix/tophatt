@@ -578,8 +578,9 @@ export function editPitch(): string {
     const ratingTitle = p ? `${p.name}: Positionsstärke ${playerPositionRating(p, role, pos.behaviour).toFixed(2)}, Form ${p.form}, Kondition ${p.stamina}${fc === "fit-good" ? "" : fc === "fit-mid" ? " · nicht ganz seine Position" : " · falsche Position"}` : "";
     return `<div class="slot${picked}" draggable="${state.editMode}" data-role="${role}" data-pid="${pos.playerId}" style="${style}" title="${esc(ratingTitle)}">
       <div class="role">${ROLE_DE[role]}</div>
-      <div class="token av tk-${tierOf(pos.playerId) ?? "R"} ${fc}">${p ? tokenFace(p) : "?"}${p ? `<span class="stat">${de(playerPositionRating(p, role, pos.behaviour), 1)}</span>` : ""}${warn ? `<span class="warn" title="${esc(warnText(p!))}">!</span>` : ""}${trainingBadge(pos.playerId)}${pos.behaviour ? `<span class="bh" title="${BEHAVIOUR_DE[pos.behaviour]}">${BEHAVIOUR_SHORT[pos.behaviour]}</span>` : ""}</div>
+      <div class="token av tk-${tierOf(pos.playerId) ?? "R"} ${fc}">${p ? tokenFace(p) : "?"}${p ? `<span class="stat">${de(playerPositionRating(p, role, pos.behaviour), 1)}</span>` : ""}${warn ? `<span class="warn" title="${esc(warnText(p!))}">!</span>` : ""}${trainingBadge(pos.playerId)}</div>
       <div class="pname">${p ? starHtml(p.id) : ""}${esc((p?.name ?? "?").split(" ").slice(-1)[0])}</div>
+      ${pos.behaviour ? `<div class="bhp bh${pos.behaviour}" title="Verhalten: Spieler antippen zum Ändern"><i>${BEHAVIOUR_ICON[pos.behaviour]}</i> <span>${BEHAVIOUR_DE[pos.behaviour]}</span></div>` : ""}
       <div class="meta">Form ${p?.form ?? "-"} · Kond. ${p?.stamina ?? "-"} ${tags}</div>
       ${movePills(pos.playerId, moves, byId)}
     </div>`;
@@ -588,7 +589,7 @@ export function editPitch(): string {
   return `${app.traineeAlert()}${rolesBar(C, byId)}<div class="field">${FIELD_LINES}<div class="pitch edit">${slots.join("")}</div>
     <div class="stats-strip"><span>${formationLabel(formationCode(state.manual))}</span><span><b>${mine.hatStats.toFixed(0)}</b> HatStats${hsDiff(mine.hatStats - L.hatStats)}</span><span>${state.manual.length}/11</span></div></div>
     ${benchHtml(C)}
-    <div class="flow-legend"><span><i style="color:#3ddc6a"></i>passende Position</span><span><i style="color:#ffd23f"></i>geht</span><span><i style="color:#ff5a4a"></i>schwach</span><span><i style="color:#b4bcc4"></i>Notlösung</span><span>gilt für Ring und Linien · Zahl = Positionsstärke · ! = Warnung · OFF/DEF/MIT/AUS = Verhalten</span><span class="tk-legend"><i class="tk-A"></i>A-Kader <i class="tk-B"></i>B-Kader <i class="tk-R"></i>Rest · Kreisfarbe = Kader (änderbar unter Trainingswoche)</span><span><b class="lg-out">▼</b> raus · <b class="lg-in">▲</b> rein · <b class="lg-swap">⇄</b> Tausch, mit Minute (* = nur unter Bedingung) · <b class="lg-bad">!</b> passt nicht mehr zur Aufstellung · antippen öffnet die Anweisungen · Res. = Reserve (zweite Bankreihe)</span>${state.week ? `<span><b class="trb done">✓</b> diese Woche schon trainiert · <b class="trb half">½</b> halb · ohne Zeichen = noch nicht trainiert</span>` : ""}</div>
+    <div class="flow-legend"><span><i style="color:#3ddc6a"></i>passende Position</span><span><i style="color:#ffd23f"></i>geht</span><span><i style="color:#ff5a4a"></i>schwach</span><span><i style="color:#b4bcc4"></i>Notlösung</span><span>gilt für Ring und Linien · Zahl = Positionsstärke · ! = Warnung · ▲ offensiv, ▼ defensiv, ⇥ zur Mitte, ⇤ nach außen = Verhalten (Spieler antippen zum Ändern)</span><span class="tk-legend"><i class="tk-A"></i>A-Kader <i class="tk-B"></i>B-Kader <i class="tk-R"></i>Rest · Kreisfarbe = Kader (änderbar unter Trainingswoche)</span><span><b class="lg-out">▼</b> raus · <b class="lg-in">▲</b> rein · <b class="lg-swap">⇄</b> Tausch, mit Minute (* = nur unter Bedingung) · <b class="lg-bad">!</b> passt nicht mehr zur Aufstellung · antippen öffnet die Anweisungen · Res. = Reserve (zweite Bankreihe)</span>${state.week ? `<span><b class="trb done">✓</b> diese Woche schon trainiert · <b class="trb half">½</b> halb · ohne Zeichen = noch nicht trainiert</span>` : ""}</div>
 `;
 }
 
@@ -614,6 +615,8 @@ export function rolesBar(C: Lineup, byId: Map<number, Player>): string {
 }
 
 export const BEHAVIOUR_SHORT = ["", "OFF", "DEF", "MIT", "AUS"];
+/** Zeichen fürs Verhalten auf dem Feld: nach vorn, nach hinten, nach innen, nach außen */
+export const BEHAVIOUR_ICON = ["", "▲", "▼", "⇥", "⇤"];
 export const BENCH_SHORT: Record<BenchSlot, string> = { keeper: "TW", centralDefender: "IV", wingBack: "AV", innerMidfield: "ZM", forward: "ST", winger: "FL", extra: "Joker" };
 export const BENCH_ORDER: BenchSlot[] = ["keeper", "centralDefender", "wingBack", "innerMidfield", "winger", "forward", "extra"];
 export const BENCH_ROLE: Record<BenchSlot, number> = {
@@ -1206,8 +1209,9 @@ export function set_formationsHrf(v: typeof formationsHrf) {
 }
 
 /**
- * Gegner-Analyse unter dem Spielfeld: Spielweise des Gegners aus dem Gegnercheck, Gefahren und Chancen gegen die
- * aufgestellte Elf, Gegenmittel und die Taktik laut Spielvorhersage. Nur mit Daten zum Gegner.
+ * Gegner-Analyse unter dem Spielfeld: Kacheln zur Spielweise des Gegners, Duelle je Seite als Balken (oben deine
+ * Chancen, in der Mitte der Ballbesitz, unten die Gefahren), Gegenmittel als Karten, was die Automatik gewählt hat,
+ * und der Taktik-Vergleich laut Spielvorhersage. Nur mit Daten aus dem Gegnercheck.
  */
 export function renderOppReport() {
   const out = $("#oppReport");
@@ -1226,24 +1230,47 @@ export function renderOppReport() {
   const m = state.match;
   const name = m ? (m.homeId === hrf.team.teamId ? m.awayName : m.homeName) : "Gegner";
   const open = readText("tophatt.oppReportOpen") !== "0";
-  // was die Automatik gegen diesen Gegner gewählt hat: Verhalten auf dem Feld, und dass die Rechnung vorgeht
+  const pct = (x: number) => `${Math.round(x * 100)} %`;
+  const tone = (share: number) => (share >= 0.55 ? "good" : share >= 0.45 ? "even" : "bad");
+  const facts = R.facts.map((f) => `<div class="or-fact"><span class="l">${esc(f.label)}</span><b>${esc(f.value)}</b><span class="n">${esc(f.note)}</span></div>`).join("");
+  const word = (kind: "chance" | "danger", share: number) =>
+    kind === "chance" ? (share >= 0.55 ? "gute Chance" : share >= 0.45 ? "offen" : "schwer") : share >= 0.55 ? "sicher" : share >= 0.45 ? "offen" : "Gefahr";
+  const cell = (kind: "chance" | "danger", side: string, d: { ours: number; theirs: number; share: number }) =>
+    `<div class="or-cell ${tone(d.share)}"><span class="or-side">${esc(side)}</span><span class="or-meter"><i style="width:${(d.share * 100).toFixed(0)}%"></i></span><span class="or-nums"><span>du ${de(d.ours, 1)}</span><span>er ${de(d.theirs, 1)}</span></span><span class="or-word">${word(kind, d.share)}</span></div>`;
+  const P = R.possession;
+  const pitch = `<div class="or-pitch">
+      <div class="or-h"><i>⚽</i> <b>Deine Chancen</b> <span>dein Angriff gegen seine Abwehr</span></div>
+      <div class="or-lanes">${R.lanes.map((l) => cell("chance", l.side, l.chance)).join("")}</div>
+      <div class="or-mid ${tone(P.share)}"><span class="or-side">Mittelfeld</span><span class="or-meter"><i style="width:${(P.share * 100).toFixed(0)}%"></i></span><span class="or-nums"><span>du ${pct(P.share)} Ballbesitz</span><span>er ${pct(1 - P.share)}</span></span></div>
+      <div class="or-lanes">${R.lanes.map((l) => cell("danger", l.side, l.danger)).join("")}</div>
+      <div class="or-h"><i>🛡</i> <b>Gefahr</b> <span>sein Angriff gegen deine Abwehr</span></div>
+    </div>`;
+  const ICON = { defend: "🛡", attack: "⚡", info: "ℹ" } as const;
+  const measures = R.measures.map((x) => `<div class="or-card ${x.kind}"><b><i>${ICON[x.kind]}</i> <span>${esc(x.title)}</span></b><span>${esc(x.text)}</span></div>`).join("");
+  // was die Automatik gewählt hat: Verhalten auf dem Feld
   const moved = state.manual.filter((p) => p.behaviour).sort((a, b) => a.role - b.role);
-  const auto = oppActive()
-    ? `<div class="or-block auto"><h4>Was die Automatik gewählt hat</h4><ul>${
-        moved.length ? `<li>${moved.map((p) => `<b>${esc(ROLE_DE[p.role] ?? "")}</b> <span>${esc(BEHAVIOUR_DE[p.behaviour])}</span>`).join(" · ")}</li>` : `<li>Alle spielen mit normalem Verhalten.</li>`
-      }<li>Die Automatik nimmt die Variante mit den meisten erwarteten Punkten, auch wenn sie einem Gegenmittel oben widerspricht. Willst du lieber sicher spielen, stell das Verhalten auf dem Feld um: Die Taktik-Rechnung zeigt sofort, was es kostet.</li></ul></div>`
+  const byId = playersById();
+  const chips = moved
+    .map((p) => `<span class="or-chip bh${p.behaviour}"><b>${esc(ROLE_DE[p.role] ?? "")}</b> ${esc((byId.get(p.playerId)?.name ?? "").split(" ").slice(-1)[0])} <i>${BEHAVIOUR_ICON[p.behaviour]}</i> <span>${esc(BEHAVIOUR_DE[p.behaviour])}</span></span>`)
+    .join("");
+  const auto = `<div class="or-card auto"><b>${oppActive() ? "Was die Automatik gewählt hat" : "Verhalten auf dem Feld"}</b>${
+    moved.length ? `<span class="or-chips">${chips}</span>` : `<span>Alle spielen mit normalem Verhalten.</span>`
+  }<span class="sub">Ändern: Spieler auf dem Feld antippen, dann in seiner Karte das Verhalten wählen. Die Zahl daneben ist seine Positionsstärke.</span></div>`;
+  const maxWin = Math.max(0.01, ...R.tactics.map((t) => t.win));
+  const tactics = R.tactics.length
+    ? `<div class="or-tac"><div class="or-h"><b>Taktik-Vergleich</b> <span>mit dieser Elf gegen ${esc(name)}</span></div>${R.tactics
+        .map(
+          (t) =>
+            `<div class="or-trow${t.best ? " best" : ""}"><span class="or-tl">${t.best ? "<i>★</i> " : ""}<span>${esc(t.label)}</span></span><span class="or-tbar"><i style="width:${((t.win / maxWin) * 100).toFixed(0)}%"></i></span><span class="or-tv">Sieg ${pct(t.win)}</span><span class="or-tv">Tore ${de(t.goalsFor, 1)} : ${de(t.goalsAgainst, 1)}</span></div>`,
+        )
+        .join("")}</div>`
     : "";
-  const list = (title: string, cls: string, items: string[]) => (items.length ? `<div class="or-block ${cls}"><h4>${title}</h4><ul>${items.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></div>` : "");
   out.innerHTML = `<details class="opp-report"${open ? " open" : ""}>
     <summary><b>Gegner-Analyse: ${esc(name)}</b> <span class="sub">Gegnercheck, letzte ${O.matches.length} Pflichtspiele, gemessen an deiner Aufstellung</span></summary>
-    <div class="or-grid">
-      ${list("So spielt er", "style", R.style)}
-      ${list("Hier wird es gefährlich", "danger", R.dangers)}
-      ${list("Hier hast du Chancen", "chance", R.chances)}
-      ${list("Was dagegen hilft", "measure", R.measures)}
-      ${auto}
-      ${list("Taktik", "tactic", R.tactic)}
-    </div>
+    <div class="or-facts">${facts}</div>
+    <div class="or-main">${pitch}<div class="or-cards">${measures}${auto}</div></div>
+    ${tactics}
+    <p class="or-notes">${R.notes.map(esc).join("<br>")}</p>
   </details>`;
   out.querySelector("details")!.addEventListener("toggle", (e) => {
     try {

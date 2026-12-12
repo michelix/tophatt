@@ -1608,12 +1608,6 @@
    "Visualizza o modifica",
    "Podgląd lub edycja"
   ],
-  "Ansehen: einen anderen Spieler antippen zeigt seine Karte. Zum Setzen, Tauschen, Verhalten oder Kapitän auf „Ändern“ schalten.": [
-   "View: tapping another player shows his card. Switch to “Edit” to place, swap, set behaviour or captain.",
-   "Ver: tocar a otro jugador muestra su ficha. Para colocar, intercambiar, comportamiento o capitán, cambia a «Editar».",
-   "Visualizza: toccare un altro giocatore mostra la sua scheda. Per schierare, scambiare, comportamento o capitano passa a «Modifica».",
-   "Podgląd: dotknięcie innego zawodnika pokazuje jego kartę. Aby ustawiać, zamieniać, zmieniać zachowanie lub kapitana, przełącz na „Edytuj”."
-  ],
   "Ansehen: Maus auf einem Spieler zeigt seine Karte, Antippen hält sie fest. Nichts wird verändert.": [
    "View: hovering over a player shows his card, tapping pins it. Nothing is changed.",
    "Ver: pasar el ratón sobre un jugador muestra su ficha, tocar la fija. No se cambia nada.",
@@ -3677,12 +3671,6 @@
    "titánico",
    "titanico",
    "tytaniczny"
-  ],
-  "gilt für Ring und Linien · Zahl = Positionsstärke · ! = Warnung · OFF/DEF/MIT/AUS = Verhalten": [
-   "applies to ring and lines · number = position strength · ! = warning · OFF/DEF/MID/WING = behaviour",
-   "vale para anillo y líneas · número = fuerza en el puesto · ! = aviso · OF/DEF/MED/BAN = comportamiento",
-   "vale per anello e linee · numero = forza nel ruolo · ! = avviso · OFF/DIF/CEN/EST = comportamento",
-   "dotyczy pierścienia i linii · liczba = siła na pozycji · ! = ostrzeżenie · OFE/DEF/ŚR/SKR = zachowanie"
   ],
   "göttlich": [
    "divine",
@@ -11940,228 +11928,6 @@
    "analisi dell'avversario, ultime {0} partite ufficiali, rispetto alla tua formazione",
    "analiza przeciwnika, ostatnie {0} mecze o punkty, w porównaniu z twoim składem"
   ],
-  "So spielt er": [
-   "How they play",
-   "Cómo juega",
-   "Come gioca",
-   "Jak gra"
-  ],
-  "Hier wird es gefährlich": [
-   "Where it gets dangerous",
-   "Dónde es peligroso",
-   "Dove diventa pericoloso",
-   "Gdzie robi się groźnie"
-  ],
-  "Hier hast du Chancen": [
-   "Where you have chances",
-   "Dónde tienes ocasiones",
-   "Dove hai occasioni",
-   "Gdzie masz szanse"
-  ],
-  "Was dagegen hilft": [
-   "What helps against it",
-   "Qué ayuda contra ello",
-   "Cosa aiuta",
-   "Co pomaga"
-  ],
-  "Formation {0} in {1} von {2} Spielen.": [
-   "Formation {0} in {1} of {2} matches.",
-   "Formación {0} en {1} de {2} partidos.",
-   "Modulo {0} in {1} di {2} partite.",
-   "Formacja {0} w {1} z {2} meczów."
-  ],
-  "Sonst: {0}.": [
-   "Otherwise: {0}.",
-   "Si no: {0}.",
-   "Altrimenti: {0}.",
-   "Poza tym: {0}."
-  ],
-  "Taktik {0} in {1} von {2} Spielen.": [
-   "Tactic {0} in {1} of {2} matches.",
-   "Táctica {0} en {1} de {2} partidos.",
-   "Tattica {0} in {1} di {2} partite.",
-   "Taktyka {0} w {1} z {2} meczów."
-  ],
-  "Taktik {0} in {1} von {2} Spielen, Taktikstärke Ø {3}.": [
-   "Tactic {0} in {1} of {2} matches, average tactic level {3}.",
-   "Táctica {0} en {1} de {2} partidos, nivel táctico medio {3}.",
-   "Tattica {0} in {1} di {2} partite, livello tattico medio {3}.",
-   "Taktyka {0} w {1} z {2} meczów, średni poziom taktyki {3}."
-  ],
-  "Angriff links {0}, Mitte {1}, rechts {2}.": [
-   "Attack left {0}, centre {1}, right {2}.",
-   "Ataque izquierda {0}, centro {1}, derecha {2}.",
-   "Attacco sinistra {0}, centro {1}, destra {2}.",
-   "Atak lewy {0}, środek {1}, prawy {2}."
-  ],
-  "Er greift vor allem über die Flügel an.": [
-   "They attack mainly down the wings.",
-   "Ataca sobre todo por las bandas.",
-   "Attacca soprattutto sulle fasce.",
-   "Atakuje głównie skrzydłami."
-  ],
-  "Er greift vor allem durch die Mitte an.": [
-   "They attack mainly through the middle.",
-   "Ataca sobre todo por el centro.",
-   "Attacca soprattutto al centro.",
-   "Atakuje głównie środkiem."
-  ],
-  "Abwehr links {0}, Mitte {1}, rechts {2}, Mittelfeld {3}.": [
-   "Defence left {0}, centre {1}, right {2}, midfield {3}.",
-   "Defensa izquierda {0}, centro {1}, derecha {2}, medio campo {3}.",
-   "Difesa sinistra {0}, centro {1}, destra {2}, centrocampo {3}.",
-   "Obrona lewa {0}, środek {1}, prawa {2}, pomoc {3}."
-  ],
-  "Schwächste Stelle: Abwehr Mitte.": [
-   "Weakest spot: central defence.",
-   "Punto más débil: defensa central.",
-   "Punto più debole: difesa centrale.",
-   "Najsłabsze miejsce: środek obrony."
-  ],
-  "Schwächste Stelle: Abwehr links.": [
-   "Weakest spot: left defence.",
-   "Punto más débil: defensa izquierda.",
-   "Punto più debole: difesa sinistra.",
-   "Najsłabsze miejsce: lewa obrona."
-  ],
-  "Schwächste Stelle: Abwehr rechts.": [
-   "Weakest spot: right defence.",
-   "Punto más débil: defensa derecha.",
-   "Punto più debole: difesa destra.",
-   "Najsłabsze miejsce: prawa obrona."
-  ],
-  "Ballbesitz: du {0}, er {1} (Mittelfeld {2} gegen {3}).": [
-   "Possession: you {0}, them {1} (midfield {2} against {3}).",
-   "Posesión: tú {0}, él {1} (medio campo {2} contra {3}).",
-   "Possesso: tu {0}, loro {1} (centrocampo {2} contro {3}).",
-   "Posiadanie: ty {0}, rywal {1} (pomoc {2} przeciw {3})."
-  ],
-  "{0}: {1} gegen {2}.": [
-   "{0}: {1} against {2}.",
-   "{0}: {1} contra {2}.",
-   "{0}: {1} contro {2}.",
-   "{0}: {1} przeciw {2}."
-  ],
-  "Keine Seite, auf der er deiner Abwehr klar überlegen ist.": [
-   "No side where they clearly outclass your defence.",
-   "Ningún lado en el que supere claramente a tu defensa.",
-   "Nessun lato in cui superi chiaramente la tua difesa.",
-   "Żadna strona, na której wyraźnie przewyższa twoją obronę."
-  ],
-  "Am ehesten {0}: {1} gegen {2}.": [
-   "Most likely {0}: {1} against {2}.",
-   "Lo más probable {0}: {1} contra {2}.",
-   "Più probabile {0}: {1} contro {2}.",
-   "Najprędzej {0}: {1} przeciw {2}."
-  ],
-  "Flügel dichtmachen: Außenverteidiger „defensiv“ und Innenverteidiger „nach außen“ geben mehr Verteidigung auf die Seite. Vor allem links, dort greift sein stärkerer Flügel ({0}) an.": [
-   "Close the wings: wing backs “defensive” and central defenders “towards wing” put more defending on the flanks. Above all on the left, where their stronger wing ({0}) attacks.",
-   "Cerrar las bandas: laterales «defensivo» y centrales «hacia la banda» dan más defensa en los costados. Sobre todo por la izquierda, donde ataca su banda más fuerte ({0}).",
-   "Chiudere le fasce: terzini «difensivo» e difensori centrali «verso la fascia» danno più difesa sui lati. Soprattutto a sinistra, dove attacca la sua fascia più forte ({0}).",
-   "Zamknij skrzydła: boczni obrońcy „defensywnie” i środkowi „do boku” dają więcej obrony na skrzydłach. Przede wszystkim po lewej, gdzie atakuje jego mocniejsze skrzydło ({0})."
-  ],
-  "Flügel dichtmachen: Außenverteidiger „defensiv“ und Innenverteidiger „nach außen“ geben mehr Verteidigung auf die Seite. Vor allem rechts, dort greift sein stärkerer Flügel ({0}) an.": [
-   "Close the wings: wing backs “defensive” and central defenders “towards wing” put more defending on the flanks. Above all on the right, where their stronger wing ({0}) attacks.",
-   "Cerrar las bandas: laterales «defensivo» y centrales «hacia la banda» dan más defensa en los costados. Sobre todo por la derecha, donde ataca su banda más fuerte ({0}).",
-   "Chiudere le fasce: terzini «difensivo» e difensori centrali «verso la fascia» danno più difesa sui lati. Soprattutto a destra, dove attacca la sua fascia più forte ({0}).",
-   "Zamknij skrzydła: boczni obrońcy „defensywnie” i środkowi „do boku” dają więcej obrony na skrzydłach. Przede wszystkim po prawej, gdzie atakuje jego mocniejsze skrzydło ({0})."
-  ],
-  "Manndeckung (unter Anweisungen) auf seinen Spieler auf diesem Flügel: zuletzt meist {0} ({1}×). Der Manndecker selbst trägt dann viel weniger bei.": [
-   "Man marking (under orders) on their player on this wing: recently mostly {0} ({1}×). The marker himself then contributes much less.",
-   "Marcaje individual (en órdenes) a su jugador de esa banda: últimamente sobre todo {0} ({1}×). El marcador aporta entonces mucho menos.",
-   "Marcatura a uomo (negli ordini) sul suo giocatore di quella fascia: di recente soprattutto {0} ({1}×). Il marcatore contribuisce poi molto meno.",
-   "Krycie indywidualne (w poleceniach) jego zawodnika na tym skrzydle: ostatnio najczęściej {0} ({1}×). Kryjący sam wnosi wtedy znacznie mniej."
-  ],
-  "„Angriff über die Mitte“ schwächt deine Abwehr auf den Flügeln, also genau dort, wo er angreift. Das lohnt nur, wenn die Rechnung unter „Taktik“ trotzdem mehr Punkte zeigt.": [
-   "“Attack in the middle” weakens your defence on the wings, exactly where they attack. It only pays off if the calculation under “Tactic” still shows more points.",
-   "«Atacar por el centro» debilita tu defensa en las bandas, justo donde ataca él. Solo compensa si el cálculo en «Táctica» aun así da más puntos.",
-   "«Attacco al centro» indebolisce la tua difesa sulle fasce, proprio dove attacca lui. Conviene solo se il calcolo sotto «Tattica» mostra comunque più punti.",
-   "„Atak środkiem” osłabia twoją obronę na skrzydłach, dokładnie tam, gdzie on atakuje. Opłaca się tylko, jeśli wyliczenie w „Taktyka” mimo to daje więcej punktów."
-  ],
-  "Mitte dichtmachen: Außenverteidiger „zur Mitte“ geben mehr Verteidigung in die Mitte (dafür weniger auf den Flügeln).": [
-   "Close the middle: wing backs “towards middle” put more defending in the centre (and less on the wings).",
-   "Cerrar el centro: laterales «hacia el centro» dan más defensa en el centro (y menos en las bandas).",
-   "Chiudere il centro: terzini «verso il centro» danno più difesa al centro (e meno sulle fasce).",
-   "Zamknij środek: boczni obrońcy „do środka” dają więcej obrony w środku (a mniej na skrzydłach)."
-  ],
-  "Manndeckung (unter Anweisungen) auf seinen Stürmer: zuletzt meist {0} ({1}×).": [
-   "Man marking (under orders) on their forward: recently mostly {0} ({1}×).",
-   "Marcaje individual (en órdenes) a su delantero: últimamente sobre todo {0} ({1}×).",
-   "Marcatura a uomo (negli ordini) sul suo attaccante: di recente soprattutto {0} ({1}×).",
-   "Krycie indywidualne (w poleceniach) jego napastnika: ostatnio najczęściej {0} ({1}×)."
-  ],
-  "Seine Taktik „Angriff über die Flügel“ schwächt seine eigene zentrale Abwehr ({0}): Angriffe durch die Mitte haben bessere Chancen.": [
-   "Their tactic “Attack on wings” weakens their own central defence ({0}): attacks through the middle have better chances.",
-   "Su táctica «Atacar por las bandas» debilita su propia defensa central ({0}): los ataques por el centro tienen más opciones.",
-   "La sua tattica «Attacco sulle fasce» indebolisce la sua difesa centrale ({0}): gli attacchi al centro hanno più possibilità.",
-   "Jego taktyka „Atak skrzydłami” osłabia jego własny środek obrony ({0}): ataki środkiem mają większe szanse."
-  ],
-  "Seine Taktik „Angriff über die Mitte“ schwächt seine Abwehr auf den Flügeln: Angriffe über außen haben bessere Chancen.": [
-   "Their tactic “Attack in the middle” weakens their defence on the wings: attacks down the flanks have better chances.",
-   "Su táctica «Atacar por el centro» debilita su defensa en las bandas: los ataques por fuera tienen más opciones.",
-   "La sua tattica «Attacco al centro» indebolisce la sua difesa sulle fasce: gli attacchi esterni hanno più possibilità.",
-   "Jego taktyka „Atak środkiem” osłabia jego obronę na skrzydłach: ataki bokami mają większe szanse."
-  ],
-  "Er kontert: Er überlässt dir den Ball und kommt nach jedem gescheiterten Angriff schnell. Mehr Mittelfeld bringt dir dann weniger als eine sichere Abwehr.": [
-   "They counter: they leave you the ball and break quickly after every failed attack. More midfield then helps you less than a solid defence.",
-   "Contraataca: te deja el balón y sale rápido tras cada ataque fallido. Más medio campo te sirve entonces menos que una defensa sólida.",
-   "Gioca di contropiede: ti lascia la palla e riparte veloce dopo ogni attacco fallito. Più centrocampo ti serve allora meno di una difesa solida.",
-   "Kontratakuje: oddaje ci piłkę i szybko wyprowadza akcję po każdym nieudanym ataku. Więcej pomocy daje ci wtedy mniej niż pewna obrona."
-  ],
-  "Er presst: Es gibt für beide weniger Chancen, dein Ballbesitz zählt weniger. Seine Spieler verlieren dabei mehr Kondition.": [
-   "They press: fewer chances for both sides, your possession counts for less. Their players lose more stamina doing it.",
-   "Presiona: menos ocasiones para ambos, tu posesión cuenta menos. Sus jugadores pierden más resistencia.",
-   "Fa pressing: meno occasioni per entrambi, il tuo possesso conta meno. I suoi giocatori perdono più resistenza.",
-   "Stosuje pressing: mniej szans dla obu stron, twoje posiadanie liczy się mniej. Jego zawodnicy tracą przy tym więcej kondycji."
-  ],
-  "Er schießt aus der Distanz: Pressing verhindert einen Teil dieser Chancen.": [
-   "They shoot from distance: pressing prevents some of these chances.",
-   "Tira de lejos: presionar evita parte de esas ocasiones.",
-   "Tira da lontano: il pressing impedisce parte di queste occasioni.",
-   "Strzela z dystansu: pressing zapobiega części tych szans."
-  ],
-  "Er spielt kreativ: mehr Sonderereignisse auf beiden Seiten, seine Abwehr ist dafür etwas schwächer.": [
-   "They play creatively: more special events on both sides, their defence is a bit weaker for it.",
-   "Juega creativo: más eventos especiales en ambos lados, a cambio su defensa es algo más débil.",
-   "Gioca in modo creativo: più eventi speciali da entrambe le parti, in cambio la sua difesa è un po' più debole.",
-   "Gra kreatywnie: więcej zdarzeń specjalnych po obu stronach, za to jego obrona jest nieco słabsza."
-  ],
-  "Er hat mehr Ballbesitz: Kontern kann sich für dich lohnen, wenn deine Abwehr gut passt (Passspiel zählt doppelt, Verteidigung einfach).": [
-   "They have more possession: counter-attacks can pay off for you if your defenders pass well (passing counts double, defending once).",
-   "Tiene más posesión: contraatacar puede compensarte si tu defensa pasa bien (el pase cuenta doble, la defensa una vez).",
-   "Ha più possesso: il contropiede può convenirti se la tua difesa passa bene (il passaggio conta doppio, la difesa una volta).",
-   "Ma więcej posiadania: kontrataki mogą ci się opłacić, jeśli twoja obrona dobrze podaje (podania liczą się podwójnie, obrona pojedynczo)."
-  ],
-  "Mit dieser Elf am besten: {0}. Sieg {1}, Remis {2}, Tore {3} : {4}.": [
-   "Best with this XI: {0}. Win {1}, draw {2}, goals {3} : {4}.",
-   "Lo mejor con este once: {0}. Victoria {1}, empate {2}, goles {3} : {4}.",
-   "Il meglio con questo undici: {0}. Vittoria {1}, pareggio {2}, gol {3} : {4}.",
-   "Najlepiej z tą jedenastką: {0}. Wygrana {1}, remis {2}, gole {3} : {4}."
-  ],
-  "Zum Vergleich {0}: Sieg {1}, Tore {2} : {3}.": [
-   "For comparison {0}: win {1}, goals {2} : {3}.",
-   "En comparación {0}: victoria {1}, goles {2} : {3}.",
-   "A confronto {0}: vittoria {1}, gol {2} : {3}.",
-   "Dla porównania {0}: wygrana {1}, gole {2} : {3}."
-  ],
-  "Pressing: Sieg {0}, Tore {1} : {2}. Weniger Chancen auf beiden Seiten.": [
-   "Pressing: win {0}, goals {1} : {2}. Fewer chances on both sides.",
-   "Presionar: victoria {0}, goles {1} : {2}. Menos ocasiones en ambos lados.",
-   "Pressing: vittoria {0}, gol {1} : {2}. Meno occasioni da entrambe le parti.",
-   "Pressing: wygrana {0}, gole {1} : {2}. Mniej szans po obu stronach."
-  ],
-  "Taktiken musst du nicht einspielen, nur Formationen. Wie gut eine Taktik wirkt, hängt von den Spielern ab: Passspiel bei Angriff über Mitte oder Flügel, Passspiel und Verteidigung der Abwehr beim Kontern, Verteidigung beim Pressing.": [
-   "Tactics need no practice, only formations do. How well a tactic works depends on the players: passing for attack in the middle or on wings, defenders' passing and defending for counter-attacks, defending for pressing.",
-   "Las tácticas no hay que entrenarlas, solo las formaciones. Lo bien que funciona una táctica depende de los jugadores: pase para atacar por el centro o las bandas, pase y defensa de los defensas para contraatacar, defensa para presionar.",
-   "Le tattiche non vanno allenate, solo i moduli. Quanto funziona una tattica dipende dai giocatori: passaggio per attacco al centro o sulle fasce, passaggio e difesa dei difensori per il contropiede, difesa per il pressing.",
-   "Taktyk nie trzeba zgrywać, tylko formacje. To, jak dobrze działa taktyka, zależy od zawodników: podania przy ataku środkiem lub skrzydłami, podania i obrona obrońców przy kontratakach, obrona przy pressingu."
-  ],
-  "Taktik-Assistent Stufe {0}: Spielstil zwischen {1} und {2} (−100 % ganz defensiv, +100 % ganz offensiv), {3} zusätzliche Anweisungen. Neue Taktiken schaltet er nicht frei.": [
-   "Tactical assistant level {0}: style of play between {1} and {2} (−100 % fully defensive, +100 % fully offensive), {3} extra orders. He does not unlock new tactics.",
-   "Asistente táctico nivel {0}: estilo de juego entre {1} y {2} (−100 % totalmente defensivo, +100 % totalmente ofensivo), {3} órdenes adicionales. No desbloquea tácticas nuevas.",
-   "Assistente tattico livello {0}: stile di gioco tra {1} e {2} (−100 % del tutto difensivo, +100 % del tutto offensivo), {3} ordini in più. Non sblocca nuove tattiche.",
-   "Asystent taktyczny poziom {0}: styl gry między {1} a {2} (−100 % całkiem defensywnie, +100 % całkiem ofensywnie), {3} dodatkowe polecenia. Nie odblokowuje nowych taktyk."
-  ],
   "Was die Automatik gewählt hat": [
    "What the automatic lineup chose",
    "Lo que eligió la alineación automática",
@@ -12174,11 +11940,341 @@
    "Tutti giocano con comportamento normale.",
    "Wszyscy grają z normalnym zachowaniem."
   ],
-  "Die Automatik nimmt die Variante mit den meisten erwarteten Punkten, auch wenn sie einem Gegenmittel oben widerspricht. Willst du lieber sicher spielen, stell das Verhalten auf dem Feld um: Die Taktik-Rechnung zeigt sofort, was es kostet.": [
-   "The automatic lineup takes the option with the most expected points, even if it contradicts a remedy above. If you would rather play safe, change the behaviour on the pitch: the tactic calculation shows right away what it costs.",
-   "La alineación automática elige la opción con más puntos esperados, aunque contradiga un remedio de arriba. Si prefieres ir a lo seguro, cambia el comportamiento en el campo: el cálculo de táctica muestra al instante lo que cuesta.",
-   "La formazione automatica sceglie l'opzione con più punti attesi, anche se contraddice un rimedio qui sopra. Se preferisci giocare sul sicuro, cambia il comportamento in campo: il calcolo della tattica mostra subito quanto costa.",
-   "Automatyczne ustawienie wybiera wariant z największą liczbą oczekiwanych punktów, nawet jeśli przeczy któremuś środkowi powyżej. Jeśli wolisz grać bezpiecznie, zmień zachowanie na boisku: wyliczenie taktyki od razu pokaże, ile to kosztuje."
+  "{0} von {1} Spielen": [
+   "{0} of {1} matches",
+   "{0} de {1} partidos",
+   "{0} di {1} partite",
+   "{0} z {1} meczów"
+  ],
+  "Stärke {0}": [
+   "level {0}",
+   "nivel {0}",
+   "livello {0}",
+   "poziom {0}"
+  ],
+  "Er greift an": [
+   "They attack",
+   "Ataca",
+   "Attacca",
+   "Atakuje"
+  ],
+  "über die Flügel": [
+   "down the wings",
+   "por las bandas",
+   "sulle fasce",
+   "skrzydłami"
+  ],
+  "durch die Mitte": [
+   "through the middle",
+   "por el centro",
+   "al centro",
+   "środkiem"
+  ],
+  "überall gleich": [
+   "evenly everywhere",
+   "igual en todas partes",
+   "ovunque uguale",
+   "wszędzie równo"
+  ],
+  "links {0}": [
+   "left {0}",
+   "izquierda {0}",
+   "sinistra {0}",
+   "lewo {0}"
+  ],
+  "Mitte {0}": [
+   "centre {0}",
+   "centro {0}",
+   "centro {0}",
+   "środek {0}"
+  ],
+  "rechts {0}": [
+   "right {0}",
+   "derecha {0}",
+   "destra {0}",
+   "prawo {0}"
+  ],
+  "Seine schwächste Stelle": [
+   "Their weakest spot",
+   "Su punto más débil",
+   "Il suo punto più debole",
+   "Jego najsłabsze miejsce"
+  ],
+  "Abwehr Mitte": [
+   "Central defence",
+   "Defensa central",
+   "Difesa centrale",
+   "Środek obrony"
+  ],
+  "links": [
+   "left",
+   "izquierda",
+   "sinistra",
+   "lewo"
+  ],
+  "Mitte": [
+   "centre",
+   "centro",
+   "centro",
+   "środek"
+  ],
+  "rechts": [
+   "right",
+   "derecha",
+   "destra",
+   "prawo"
+  ],
+  "Flügel dichtmachen": [
+   "Close the wings",
+   "Cerrar las bandas",
+   "Chiudere le fasce",
+   "Zamknij skrzydła"
+  ],
+  "Außenverteidiger „defensiv“, Innenverteidiger „nach außen“. Vor allem links: Dort greift sein stärkerer Flügel an ({0}).": [
+   "Wing backs “defensive”, central defenders “towards wing”. Above all on the left: their stronger wing attacks there ({0}).",
+   "Laterales «defensivo», centrales «hacia la banda». Sobre todo por la izquierda: allí ataca su banda más fuerte ({0}).",
+   "Terzini «difensivo», difensori centrali «verso la fascia». Soprattutto a sinistra: lì attacca la sua fascia più forte ({0}).",
+   "Boczni obrońcy „defensywnie”, środkowi „do boku”. Przede wszystkim po lewej: tam atakuje jego mocniejsze skrzydło ({0})."
+  ],
+  "Außenverteidiger „defensiv“, Innenverteidiger „nach außen“. Vor allem rechts: Dort greift sein stärkerer Flügel an ({0}).": [
+   "Wing backs “defensive”, central defenders “towards wing”. Above all on the right: their stronger wing attacks there ({0}).",
+   "Laterales «defensivo», centrales «hacia la banda». Sobre todo por la derecha: allí ataca su banda más fuerte ({0}).",
+   "Terzini «difensivo», difensori centrali «verso la fascia». Soprattutto a destra: lì attacca la sua fascia più forte ({0}).",
+   "Boczni obrońcy „defensywnie”, środkowi „do boku”. Przede wszystkim po prawej: tam atakuje jego mocniejsze skrzydło ({0})."
+  ],
+  "Auf {0}, seinen Spieler auf diesem Flügel (zuletzt {1}×). Unter Anweisungen. Der Manndecker selbst trägt dann viel weniger bei.": [
+   "On {0}, their player on this wing (recently {1}×). Under orders. The marker himself then contributes much less.",
+   "A {0}, su jugador de esa banda (últimamente {1}×). En órdenes. El marcador aporta entonces mucho menos.",
+   "Su {0}, il suo giocatore di quella fascia (di recente {1}×). Negli ordini. Il marcatore contribuisce poi molto meno.",
+   "Na {0}, jego zawodnika na tym skrzydle (ostatnio {1}×). W poleceniach. Kryjący sam wnosi wtedy znacznie mniej."
+  ],
+  "Angriff über die Mitte?": [
+   "Attack in the middle?",
+   "¿Atacar por el centro?",
+   "Attacco al centro?",
+   "Atak środkiem?"
+  ],
+  "Schwächt deine Abwehr auf den Flügeln, also genau dort, wo er angreift. Nur wählen, wenn der Vergleich unten trotzdem mehr bringt.": [
+   "Weakens your defence on the wings, exactly where they attack. Only choose it if the comparison below still shows a gain.",
+   "Debilita tu defensa en las bandas, justo donde ataca él. Elígela solo si la comparación de abajo aun así da más.",
+   "Indebolisce la tua difesa sulle fasce, proprio dove attacca lui. Sceglila solo se il confronto qui sotto dà comunque di più.",
+   "Osłabia twoją obronę na skrzydłach, dokładnie tam, gdzie on atakuje. Wybieraj tylko, jeśli porównanie poniżej mimo to daje więcej."
+  ],
+  "Mitte dichtmachen": [
+   "Close the middle",
+   "Cerrar el centro",
+   "Chiudere il centro",
+   "Zamknij środek"
+  ],
+  "Außenverteidiger „zur Mitte“ geben mehr Verteidigung in die Mitte, dafür weniger auf den Flügeln.": [
+   "Wing backs “towards middle” put more defending in the centre, and less on the wings.",
+   "Laterales «hacia el centro» dan más defensa en el centro y menos en las bandas.",
+   "Terzini «verso il centro» danno più difesa al centro e meno sulle fasce.",
+   "Boczni obrońcy „do środka” dają więcej obrony w środku, a mniej na skrzydłach."
+  ],
+  "Auf {0}, seinen Stürmer (zuletzt {1}×). Unter Anweisungen.": [
+   "On {0}, their forward (recently {1}×). Under orders.",
+   "A {0}, su delantero (últimamente {1}×). En órdenes.",
+   "Su {0}, il suo attaccante (di recente {1}×). Negli ordini.",
+   "Na {0}, jego napastnika (ostatnio {1}×). W poleceniach."
+  ],
+  "Seine Mitte ist offen": [
+   "Their centre is open",
+   "Su centro está abierto",
+   "Il suo centro è aperto",
+   "Jego środek jest otwarty"
+  ],
+  "Sein Angriff über die Flügel schwächt seine zentrale Abwehr ({0}). Angriffe durch die Mitte haben bessere Chancen.": [
+   "Their attack on wings weakens their central defence ({0}). Attacks through the middle have better chances.",
+   "Su ataque por las bandas debilita su defensa central ({0}). Los ataques por el centro tienen más opciones.",
+   "Il suo attacco sulle fasce indebolisce la sua difesa centrale ({0}). Gli attacchi al centro hanno più possibilità.",
+   "Jego atak skrzydłami osłabia jego środek obrony ({0}). Ataki środkiem mają większe szanse."
+  ],
+  "Seine Flügel sind offen": [
+   "Their wings are open",
+   "Sus bandas están abiertas",
+   "Le sue fasce sono aperte",
+   "Jego skrzydła są otwarte"
+  ],
+  "Sein Angriff über die Mitte schwächt seine Abwehr auf den Flügeln. Angriffe über außen haben bessere Chancen.": [
+   "Their attack in the middle weakens their defence on the wings. Attacks down the flanks have better chances.",
+   "Su ataque por el centro debilita su defensa en las bandas. Los ataques por fuera tienen más opciones.",
+   "Il suo attacco al centro indebolisce la sua difesa sulle fasce. Gli attacchi esterni hanno più possibilità.",
+   "Jego atak środkiem osłabia jego obronę na skrzydłach. Ataki bokami mają większe szanse."
+  ],
+  "Er kontert": [
+   "They counter",
+   "Contraataca",
+   "Gioca di contropiede",
+   "Kontratakuje"
+  ],
+  "Er überlässt dir den Ball und kommt nach jedem gescheiterten Angriff schnell. Eine sichere Abwehr bringt mehr als noch mehr Mittelfeld.": [
+   "They leave you the ball and break quickly after every failed attack. A solid defence helps more than even more midfield.",
+   "Te deja el balón y sale rápido tras cada ataque fallido. Una defensa sólida sirve más que aún más medio campo.",
+   "Ti lascia la palla e riparte veloce dopo ogni attacco fallito. Una difesa solida serve più di ancora più centrocampo.",
+   "Oddaje ci piłkę i szybko kontruje po każdym nieudanym ataku. Pewna obrona daje więcej niż jeszcze więcej pomocy."
+  ],
+  "Er presst": [
+   "They press",
+   "Presiona",
+   "Fa pressing",
+   "Stosuje pressing"
+  ],
+  "Weniger Chancen auf beiden Seiten, dein Ballbesitz zählt weniger. Seine Spieler verlieren mehr Kondition.": [
+   "Fewer chances on both sides, your possession counts for less. Their players lose more stamina.",
+   "Menos ocasiones en ambos lados, tu posesión cuenta menos. Sus jugadores pierden más resistencia.",
+   "Meno occasioni da entrambe le parti, il tuo possesso conta meno. I suoi giocatori perdono più resistenza.",
+   "Mniej szans po obu stronach, twoje posiadanie liczy się mniej. Jego zawodnicy tracą więcej kondycji."
+  ],
+  "Er schießt aus der Distanz": [
+   "They shoot from distance",
+   "Tira de lejos",
+   "Tira da lontano",
+   "Strzela z dystansu"
+  ],
+  "Pressing verhindert einen Teil dieser Chancen.": [
+   "Pressing prevents some of these chances.",
+   "Presionar evita parte de esas ocasiones.",
+   "Il pressing impedisce parte di queste occasioni.",
+   "Pressing zapobiega części tych szans."
+  ],
+  "Er spielt kreativ": [
+   "They play creatively",
+   "Juega creativo",
+   "Gioca in modo creativo",
+   "Gra kreatywnie"
+  ],
+  "Mehr Sonderereignisse auf beiden Seiten, seine Abwehr ist dafür etwas schwächer.": [
+   "More special events on both sides, their defence is a bit weaker for it.",
+   "Más eventos especiales en ambos lados, a cambio su defensa es algo más débil.",
+   "Più eventi speciali da entrambe le parti, in cambio la sua difesa è un po' più debole.",
+   "Więcej zdarzeń specjalnych po obu stronach, za to jego obrona jest nieco słabsza."
+  ],
+  "Er hat mehr Ballbesitz. Kontern kann sich lohnen, wenn deine Abwehr gut passt (Passspiel zählt doppelt).": [
+   "They have more possession. Counter-attacks can pay off if your defenders pass well (passing counts double).",
+   "Tiene más posesión. Contraatacar puede compensar si tu defensa pasa bien (el pase cuenta doble).",
+   "Ha più possesso. Il contropiede può convenire se la tua difesa passa bene (il passaggio conta doppio).",
+   "Ma więcej posiadania. Kontrataki mogą się opłacić, jeśli twoja obrona dobrze podaje (podania liczą się podwójnie)."
+  ],
+  "Taktiken musst du nicht einspielen, nur Formationen. Wie gut eine Taktik wirkt, hängt vom Passspiel (Angriff über Mitte oder Flügel, Kontern) und der Verteidigung (Pressing, Kontern) deiner Spieler ab.": [
+   "Tactics need no practice, only formations do. How well a tactic works depends on your players' passing (attack in the middle or on wings, counter-attacks) and defending (pressing, counter-attacks).",
+   "Las tácticas no hay que entrenarlas, solo las formaciones. Lo bien que funciona una táctica depende del pase (atacar por el centro o las bandas, contraatacar) y la defensa (presionar, contraatacar) de tus jugadores.",
+   "Le tattiche non vanno allenate, solo i moduli. Quanto funziona una tattica dipende dal passaggio (attacco al centro o sulle fasce, contropiede) e dalla difesa (pressing, contropiede) dei tuoi giocatori.",
+   "Taktyk nie trzeba zgrywać, tylko formacje. To, jak dobrze działa taktyka, zależy od podań (atak środkiem lub skrzydłami, kontrataki) i obrony (pressing, kontrataki) twoich zawodników."
+  ],
+  "Taktik-Assistent Stufe {0}: Spielstil zwischen {1} und {2}, {3} zusätzliche Anweisungen. Neue Taktiken schaltet er nicht frei.": [
+   "Tactical assistant level {0}: style of play between {1} and {2}, {3} extra orders. He does not unlock new tactics.",
+   "Asistente táctico nivel {0}: estilo de juego entre {1} y {2}, {3} órdenes adicionales. No desbloquea tácticas nuevas.",
+   "Assistente tattico livello {0}: stile di gioco tra {1} e {2}, {3} ordini in più. Non sblocca nuove tattiche.",
+   "Asystent taktyczny poziom {0}: styl gry między {1} a {2}, {3} dodatkowe polecenia. Nie odblokowuje nowych taktyk."
+  ],
+  "Deine Chancen": [
+   "Your chances",
+   "Tus ocasiones",
+   "Le tue occasioni",
+   "Twoje szanse"
+  ],
+  "dein Angriff gegen seine Abwehr": [
+   "your attack against their defence",
+   "tu ataque contra su defensa",
+   "il tuo attacco contro la sua difesa",
+   "twój atak przeciw jego obronie"
+  ],
+  "sein Angriff gegen deine Abwehr": [
+   "their attack against your defence",
+   "su ataque contra tu defensa",
+   "il suo attacco contro la tua difesa",
+   "jego atak przeciw twojej obronie"
+  ],
+  "du {0}": [
+   "you {0}",
+   "tú {0}",
+   "tu {0}",
+   "ty {0}"
+  ],
+  "er {0}": [
+   "them {0}",
+   "él {0}",
+   "lui {0}",
+   "rywal {0}"
+  ],
+  "du {0} Ballbesitz": [
+   "you {0} possession",
+   "tú {0} de posesión",
+   "tu {0} di possesso",
+   "ty {0} posiadania"
+  ],
+  "gute Chance": [
+   "good chance",
+   "buena ocasión",
+   "buona occasione",
+   "dobra szansa"
+  ],
+  "schwer": [
+   "hard",
+   "difícil",
+   "difficile",
+   "trudno"
+  ],
+  "sicher": [
+   "safe",
+   "seguro",
+   "sicuro",
+   "bezpiecznie"
+  ],
+  "Verhalten auf dem Feld": [
+   "Behaviour on the pitch",
+   "Comportamiento en el campo",
+   "Comportamento in campo",
+   "Zachowanie na boisku"
+  ],
+  "Ändern: Spieler auf dem Feld antippen, dann in seiner Karte das Verhalten wählen. Die Zahl daneben ist seine Positionsstärke.": [
+   "To change: tap a player on the pitch, then choose the behaviour in his card. The number next to it is his position strength.",
+   "Para cambiar: toca un jugador en el campo y elige el comportamiento en su ficha. El número al lado es su fuerza en la posición.",
+   "Per cambiare: tocca un giocatore in campo, poi scegli il comportamento nella sua scheda. Il numero accanto è la sua forza nel ruolo.",
+   "Zmiana: dotknij zawodnika na boisku, potem wybierz zachowanie na jego karcie. Liczba obok to jego siła na pozycji."
+  ],
+  "Taktik-Vergleich": [
+   "Tactic comparison",
+   "Comparación de tácticas",
+   "Confronto tattiche",
+   "Porównanie taktyk"
+  ],
+  "mit dieser Elf gegen {0}": [
+   "with this XI against {0}",
+   "con este once contra {0}",
+   "con questo undici contro {0}",
+   "tą jedenastką przeciw {0}"
+  ],
+  "Sieg {0}": [
+   "win {0}",
+   "victoria {0}",
+   "vittoria {0}",
+   "wygrana {0}"
+  ],
+  "Tore {0} : {1}": [
+   "goals {0} : {1}",
+   "goles {0} : {1}",
+   "gol {0} : {1}",
+   "gole {0} : {1}"
+  ],
+  "Verhalten: Spieler antippen zum Ändern": [
+   "Behaviour: tap the player to change",
+   "Comportamiento: toca al jugador para cambiar",
+   "Comportamento: tocca il giocatore per cambiare",
+   "Zachowanie: dotknij zawodnika, aby zmienić"
+  ],
+  "Ansehen: einen anderen Spieler antippen zeigt seine Karte. Zum Setzen, Tauschen oder Kapitän auf „Ändern“ schalten.": [
+   "View: tap another player to see his card. To place, swap or pick the captain, switch to “Edit”.",
+   "Ver: toca otro jugador para ver su ficha. Para colocar, cambiar o elegir capitán, cambia a «Editar».",
+   "Visualizza: tocca un altro giocatore per vedere la sua scheda. Per schierare, scambiare o scegliere il capitano passa a «Modifica».",
+   "Podgląd: dotknij innego zawodnika, aby zobaczyć jego kartę. Aby ustawić, zamienić lub wybrać kapitana, przełącz na „Zmień”."
+  ],
+  "gilt für Ring und Linien · Zahl = Positionsstärke · ! = Warnung · ▲ offensiv, ▼ defensiv, ⇥ zur Mitte, ⇤ nach außen = Verhalten (Spieler antippen zum Ändern)": [
+   "applies to ring and lines · number = position strength · ! = warning · ▲ offensive, ▼ defensive, ⇥ towards middle, ⇤ towards wing = behaviour (tap the player to change)",
+   "vale para anillo y líneas · número = fuerza en la posición · ! = aviso · ▲ ofensivo, ▼ defensivo, ⇥ hacia el centro, ⇤ hacia la banda = comportamiento (toca al jugador para cambiar)",
+   "vale per anello e linee · numero = forza nel ruolo · ! = avviso · ▲ offensivo, ▼ difensivo, ⇥ verso il centro, ⇤ verso la fascia = comportamento (tocca il giocatore per cambiare)",
+   "dotyczy pierścienia i linii · liczba = siła na pozycji · ! = ostrzeżenie · ▲ ofensywnie, ▼ defensywnie, ⇥ do środka, ⇤ do boku = zachowanie (dotknij zawodnika, aby zmienić)"
   ]
  }
 }

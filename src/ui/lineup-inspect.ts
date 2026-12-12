@@ -131,13 +131,20 @@ export function inspectCardHtml(pid: number, pinned: boolean, pick: Pick): strin
       : `<span class="muted">kein Spiel bekannt</span>`;
 
   let actions = "";
+  // Verhalten (offensiv, defensiv, zur Mitte, nach außen) mit Positionsstärke, in beiden Modi umstellbar
+  const bhRow = (role: number, cur: number) => {
+    const opts = behavioursFor(role as never);
+    return opts.length > 1
+      ? `<div class="ic-bh"><span class="lbl">Verhalten</span>${opts
+          .map((b) => `<button data-bh="${b}" data-bhrole="${role}" aria-pressed="${b === cur}">${BEHAVIOUR_DE[b] || "normal"} <small>${deNum(playerPositionRating(p, role as never, b))}</small></button>`)
+          .join("")}</div>`
+      : "";
+  };
   if (pinned && !state.editMode) {
-    actions = `<div class="ic-act"><button data-detail="${p.id}">Ganze Entwicklung →</button><button data-setmode="edit">✎ Ändern einschalten</button></div>
-      <div class="ic-tip ic-more">Ansehen: einen anderen Spieler antippen zeigt seine Karte. Zum Setzen, Tauschen, Verhalten oder Kapitän auf „Ändern“ schalten.</div>`;
+    actions = `${onField ? bhRow(onField.role, onField.behaviour) : ""}<div class="ic-act"><button data-detail="${p.id}">Ganze Entwicklung →</button><button data-setmode="edit">✎ Ändern einschalten</button></div>
+      <div class="ic-tip ic-more">Ansehen: einen anderen Spieler antippen zeigt seine Karte. Zum Setzen, Tauschen oder Kapitän auf „Ändern“ schalten.</div>`;
   } else if (pinned && pick?.kind === "slot" && onField) {
-    const opts = behavioursFor(pick.role);
-    actions = `<div class="ic-act">
-      ${opts.length > 1 ? `<span class="lbl">Verhalten</span>${opts.map((b) => `<button data-bh="${b}" aria-pressed="${b === onField.behaviour}">${BEHAVIOUR_DE[b] || "normal"}</button>`).join("")}<span class="lbl">Aktionen</span>` : ""}
+    actions = `${bhRow(pick.role, onField.behaviour)}<div class="ic-act">
       <button data-cap="${p.id}" aria-pressed="${C.captainId === p.id}">${C.captainId === p.id ? "✓ Kapitän" : "Zum Kapitän"}</button>
       <button data-sp="${p.id}" aria-pressed="${C.setPiecesId === p.id}">${C.setPiecesId === p.id ? "✓ Standards" : "Standards schießen"}</button>
       <button class="pm-out" data-remove="${pick.role}">Vom Feld nehmen</button>
@@ -273,9 +280,9 @@ export function menuClick(el: HTMLElement) {
   if (b.classList.contains("pm-close")) return clearFlow();
   if (b.classList.contains("pm-unpin")) return unpinInspect();
   if (d.remove) return removeRole(Number(d.remove));
-  if (d.bh !== undefined && state.pick?.kind === "slot") {
-    const role = state.pick.role;
-    const pos = state.manual.find((x) => x.role === role);
+  const bhRole = d.bhrole ? Number(d.bhrole) : state.pick?.kind === "slot" ? state.pick.role : undefined;
+  if (d.bh !== undefined && bhRole !== undefined) {
+    const pos = state.manual.find((x) => x.role === bhRole);
     if (pos) pos.behaviour = Number(d.bh) as never;
     state.manualEdited = true;
     renderLineup();
