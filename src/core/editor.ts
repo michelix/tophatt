@@ -5,7 +5,7 @@
 
 import { type BenchSlot, type FieldPosition, type Lineup, type MatchSettings, type Player, Role } from "./model";
 import { type LineupSector, RATING_SECTORS, type RatingSector, type SectorRatings, type TeamState, lineupSector, ratingLabel } from "./rating";
-import { Evaluator, formationLabel, hatStatsOf, isAvailable, pickBench, pickCaptain, pickSetPieces } from "./optimizer";
+import { Evaluator, formationLabel, hatStatsOf, canPlay, isAvailable, pickBench, pickCaptain, pickSetPieces } from "./optimizer";
 import { GROUPS, GROUP_DE, groupValue } from "./squad";
 import { SECTOR_DE } from "./weakness";
 
@@ -49,6 +49,11 @@ export function lineupProblems(positions: FieldPosition[], byId: Map<number, Pla
   return out;
 }
 
+/** Aufgestellte Spieler auf der Transferliste (nur von Hand möglich) */
+export function lineupWarnings(positions: FieldPosition[], byId: Map<number, Player>): string[] {
+  return positions.flatMap((pos) => (byId.get(pos.playerId)?.transferListed ? [`${byId.get(pos.playerId)!.name} steht auf der Transferliste.`] : []));
+}
+
 /** Vom Nutzer gesetzte Kapitän-, Standard- und Bankplätze; was fehlt, wählt TopHatt automatisch */
 export interface LineupChoices {
   captainId?: number;
@@ -62,9 +67,9 @@ export function completeLineup(positions: FieldPosition[], players: Player[], se
   const byId = new Map(players.map((p) => [p.id, p]));
   const field = positions.map((p) => byId.get(p.playerId)!).filter(Boolean);
   const ids = new Set(field.map((p) => p.id));
-  // Selbst gewählte Bankspieler dürfen auch angeschlagen sein, nur nicht verletzt oder gesperrt
+  // Selbst gewählte Bankspieler dürfen auch angeschlagen sein, auch auf der Transferliste, nur nicht verletzt oder gesperrt
   const chosen = new Set(Object.values(choices.bench ?? {}).filter(Boolean));
-  const rest = players.filter((p) => !ids.has(p.id) && (isAvailable(p, allowBruised) || (chosen.has(p.id) && isAvailable(p, true))));
+  const rest = players.filter((p) => !ids.has(p.id) && (isAvailable(p, allowBruised) || (chosen.has(p.id) && canPlay(p))));
   const onField = (id?: number) => (id && ids.has(id) ? id : 0);
   return {
     formation: formationCode(positions),
@@ -172,7 +177,7 @@ export function explain(
 
   const sectors = RATING_SECTORS.map((s) => ({ sector: s, name: SECTOR_DE[s], auto: auto.ratings[s], mine: mine.ratings[s], delta: mine.ratings[s] - auto.ratings[s] }));
 
-  const warnings: string[] = [...lineupProblems(mine.positions, byId)];
+  const warnings: string[] = [...lineupProblems(mine.positions, byId), ...lineupWarnings(mine.positions, byId)];
   const fit = relativeFit(players);
   for (const pos of mine.positions) {
     const p = byId.get(pos.playerId);

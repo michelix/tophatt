@@ -12899,6 +12899,30 @@
    "Quién juega",
    "Chi gioca",
    "Kto gra"
+  ],
+  "{0} steht auf der Transferliste.": [
+   "{0} is on the transfer list.",
+   "{0} está en la lista de transferibles.",
+   "{0} è sulla lista trasferimenti.",
+   "{0} jest na liście transferowej."
+  ],
+  "auf der Transferliste": [
+   "on the transfer list",
+   "en la lista de transferibles",
+   "sulla lista trasferimenti",
+   "na liście transferowej"
+  ],
+  "Transferliste": [
+   "Transfer list",
+   "Lista de transferibles",
+   "Lista trasferimenti",
+   "Lista transferowa"
+  ],
+  "Wird nicht automatisch aufgestellt oder eingewechselt": [
+   "Not lined up or substituted on automatically",
+   "No se alinea ni entra como cambio automáticamente",
+   "Non viene schierato né fatto entrare automaticamente",
+   "Nie jest automatycznie wystawiany ani wprowadzany"
   ]
  }
 }

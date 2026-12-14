@@ -4,10 +4,10 @@
 // bekommen nur Spieler, die diese Woche noch nicht voll trainiert haben (auch wer nur kurz auf einer anderen Position
 // gespielt hat), Trainees mit Sternen zuerst. Auf allen anderen Positionen spielt, wer gegen diesen Gegner am meisten bringt.
 
-import { type FieldPosition, type MatchSettings, type Player, isKeeperType } from "./model";
+import { type BenchSlot, type FieldPosition, type MatchSettings, type Player, isKeeperType } from "./model";
 import type { TeamState } from "./rating";
 import type { Side } from "./matchplan";
-import { type Placement, isAvailable } from "./optimizer";
+import { type Placement, isAvailable, pickBench, withKeeper } from "./optimizer";
 import { type FitCandidate, type FitOptions, fitLineup } from "./opponentfit";
 import { type TrainingDef, type WeekMinutes, DONE_FACTOR, maxTrainingSlots, trainingFor, trainingPriority, weekFactor } from "./training";
 import { CUP_MAX_WIN_DROP, type TrainingGain, trainingGain } from "./trainingweek";
@@ -32,6 +32,13 @@ export interface TraineeFit {
 /** Spieler auf vollen Trainingsplätzen, denen diese Woche noch Training fehlt: nicht auswechseln */
 export function trainingStarters(positions: FieldPosition[], t: TrainingDef, before: Map<number, WeekMinutes>, exclude: ReadonlySet<number> = new Set()): Set<number> {
   return new Set(positions.filter((p) => trainingFor(p.role, t) === "voll" && !exclude.has(p.playerId) && weekFactor(before.get(p.playerId)) < DONE_FACTOR).map((p) => p.playerId));
+}
+
+/** Bank aus den übrigen Spielern, die noch nicht gespielt haben (`fresh`); ohne Torwart darunter kommt ein anderer dazu */
+export function freshBench(positions: FieldPosition[], players: Player[], fresh: (id: number) => boolean, allowBruised: boolean): Partial<Record<BenchSlot, number>> {
+  const onField = new Set(positions.map((p) => p.playerId));
+  const rest = players.filter((p) => !onField.has(p.id) && isAvailable(p, allowBruised));
+  return pickBench(withKeeper(rest.filter((p) => fresh(p.id)), rest));
 }
 
 /**

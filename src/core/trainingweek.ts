@@ -41,9 +41,9 @@ export function suggestSquads(
   const rest = players.filter((p) => !a.has(p.id));
   const benefit = (p: Player) => (t ? trainingPriority(p, t) : 0);
   // ein Torwart für das zweite Spiel, der beste übrige
-  const keeper = rest.filter(isKeeperType).sort((x, y) => y.keeper - x.keeper)[0];
+  const keeper = rest.filter((p) => isKeeperType(p) && !p.transferListed).sort((x, y) => y.keeper - x.keeper)[0];
   // wer nicht mehr trainiert werden soll (Verkauf, Entlassung), gehört nicht in die Trainingsgruppe
-  const field = rest.filter((p) => p !== keeper && !isKeeperType(p) && !exclude.has(p.id)).sort((x, y) => (stars.get(y.id) ?? 0) - (stars.get(x.id) ?? 0) || benefit(y) - benefit(x) || x.age - y.age);
+  const field = rest.filter((p) => p !== keeper && !isKeeperType(p) && !p.transferListed && !exclude.has(p.id)).sort((x, y) => (stars.get(y.id) ?? 0) - (stars.get(x.id) ?? 0) || benefit(y) - benefit(x) || x.age - y.age);
   const b = [...(keeper ? [keeper] : []), ...field.slice(0, keeper ? 10 : 11)];
   for (const p of b) out.set(p.id, "B");
   for (const p of rest) if (!out.has(p.id)) out.set(p.id, "R");
@@ -339,7 +339,7 @@ export function weekSlots(rows: WeekRow[], t: TrainingDef): WeekSlots {
 
 /** Spieler mit spürbarem Trainingsnutzen, die diese Woche leer ausgehen (ohne Torhüter bei Feldtraining) */
 export function forgotten(rows: WeekRow[], t: TrainingDef, minBenefit = 3, exclude: ReadonlySet<number> = new Set()): WeekRow[] {
-  return rows.filter((r) => r.factor === 0 && r.benefit >= minBenefit && !exclude.has(r.player.id) && (t.skill === "keeper" || !isKeeperType(r.player)));
+  return rows.filter((r) => r.factor === 0 && r.benefit >= minBenefit && !r.player.transferListed && !exclude.has(r.player.id) && (t.skill === "keeper" || !isKeeperType(r.player)));
 }
 
 export { FORMATION_PREFERENCE };

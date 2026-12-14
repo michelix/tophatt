@@ -5,7 +5,7 @@
 // Vorgehen: gierige Startaufstellung, dann lokale Suche (Tauschen, Einwechseln, Verhalten ändern).
 
 import type { BehaviourId, BenchSlot, FieldPosition, Lineup, MatchSettings, Player, RoleId } from "./model";
-import { Behaviour, Role } from "./model";
+import { Behaviour, Role, isKeeperType } from "./model";
 import {
   RATING_SECTORS,
   type RatingSector,
@@ -237,11 +237,18 @@ export interface OptimizeResult {
   perFormation: { formation: string; hatStats: number; score: number; experience: number }[];
 }
 
+/** Darf laut Hattrick spielen (nicht verletzt, nicht gesperrt); so weit geht auch die Wahl von Hand */
+export const canPlay = (p: Player) => p.injury <= 0 && p.cards < 3;
+
+/** Kommt für automatische Aufstellungen, Bank und Wechsel in Frage: ohne Spieler auf der Transferliste */
 export function isAvailable(p: Player, allowBruised: boolean) {
-  if (p.injury > 0) return false;
-  if (p.injury === 0 && !allowBruised) return false;
-  if (p.cards >= 3) return false;
-  return true;
+  return canPlay(p) && !p.transferListed && (allowBruised || p.injury !== 0);
+}
+
+/** Eine Auswahl ohne einsatzfähigen Torwart bekommt die Torhüter des Kaders dazu, sonst bleibt sie, wie sie ist */
+export function withKeeper(pool: Player[], all: Player[]): Player[] {
+  const keeper = (p: Player) => isKeeperType(p) && isAvailable(p, true);
+  return pool.some(keeper) ? pool : [...pool, ...all.filter((p) => keeper(p) && !pool.includes(p))];
 }
 
 interface Slot {

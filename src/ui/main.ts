@@ -335,7 +335,7 @@ function untrainedTrainees(editor: boolean): { player: Player; sources: string[]
   const rows = weekRows(hrf.players, new Map(), t, state.week.played, games.league, games.second);
   const keeperType = (p: Player) => p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.scoring, p.passing);
   return rows
-    .filter((r) => r.factor === 0 && r.player.injury < 1 && !state.noTrain.has(r.player.id) && starsOf(r.player.id) >= 2 && (t.skill === "keeper" || !keeperType(r.player)))
+    .filter((r) => r.factor === 0 && r.player.injury < 1 && !r.player.transferListed && !state.noTrain.has(r.player.id) && starsOf(r.player.id) >= 2 && (t.skill === "keeper" || !keeperType(r.player)))
     .map((r) => ({ player: r.player, sources: r.sources }))
     .sort((a, b) => starsOf(b.player.id) - starsOf(a.player.id) || a.player.age - b.player.age);
 }

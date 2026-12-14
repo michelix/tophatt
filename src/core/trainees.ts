@@ -48,7 +48,7 @@ export function suggestStars(players: Player[], setup: TrainingSetup, start: (p:
   const places = 2 * maxTrainingSlots(t).full;
   const d1 = (x: number) => fixed(x, 1);
   const cands = players
-    .filter((p) => p.age <= STAR_MAX_AGE && (skill === "keeper" || !isKeeperType(p)))
+    .filter((p) => p.age <= STAR_MAX_AGE && !p.transferListed && (skill === "keeper" || !isKeeperType(p)))
     .map((p) => {
       const s = start(p);
       const proj = project(s, p.age, p.ageDays, setup, 1, STAR_WEEKS);

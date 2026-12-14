@@ -367,7 +367,7 @@ export function renderTrainingWeek() {
     const full = hrf.players.filter((p) => f(p) >= DONE_FACTOR);
     const half = hrf.players.filter((p) => f(p) > 0 && f(p) < DONE_FACTOR);
     const missed = hrf.players
-      .filter((p) => f(p) === 0 && trainingPriority(p, t) >= 3 && !state.noTrain.has(p.id) && (t.skill === "keeper" || !isKeeper(p)))
+      .filter((p) => f(p) === 0 && trainingPriority(p, t) >= 3 && !p.transferListed && !state.noTrain.has(p.id) && (t.skill === "keeper" || !isKeeper(p)))
       .sort((a, b) => trainingPriority(b, t) - trainingPriority(a, t));
     closedCard = `<div class="card tw-card tw-closed"><header><h3>Woche bis ${fmtDate(cw.window.end)} abgeschlossen</h3><span class="tw-goal">Update ${fmtDateTime(cw.window.end)}</span></header>
       <p class="sub">Die Spiele dieser Trainingswoche sind gespielt. Das Training wird im Update am ${fmtDateTime(cw.window.end)} verrechnet, ändern lässt sich daran nichts mehr. Alles darunter plant schon die nächste Woche (${fmtDate(w.start)} bis ${fmtDate(w.end)}).</p>
