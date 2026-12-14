@@ -4,7 +4,7 @@ import { parseHrf } from "../src/core/hrf";
 import { Location, Tactic, defaultMatchSettings } from "../src/core/model";
 import { FORMATIONS, HATSTATS_OBJECTIVE, optimizeLineup } from "../src/core/optimizer";
 import { TRAININGS, addPlanned, planFriendly, trainingFor, trainingPriority, weekFactor } from "../src/core/training";
-import { chooseLeagueFormation, forgotten, planCup, suggestSquads, weekRows, weekSlots } from "../src/core/trainingweek";
+import { chooseLeagueFormation, forgotten, planCup, plannedGames, suggestSquads, weekRows, weekSlots } from "../src/core/trainingweek";
 
 const hrf = parseHrf(readFileSync(new URL("./fixtures/team.hrf", import.meta.url), "utf8"));
 const team = { teamSpirit: hrf.team.teamSpirit, confidence: hrf.team.confidence };
@@ -107,6 +107,17 @@ describe("Trainingswoche", () => {
     expect(rows.filter((r) => r.factor >= 1).length).toBe(9);
     for (const r of forgotten(rows, t)) expect(r.factor).toBe(0);
     expect(weekFactor(undefined)).toBe(0);
+  });
+
+  it("Editor zeigt das Pokalspiel: seine Elf zählt als zweites Spiel, nicht die Variante der Trainingswoche", () => {
+    const editor = perFormation.find((f) => f.code === "442")!.positions;
+    const variant = perFormation.find((f) => f.code === "352")!.positions;
+    // nächstes Spiel ist der Pokal (Liga schon gespielt)
+    expect(plannedGames(3, false, editor, variant)).toEqual({ league: [], second: editor });
+    // nächstes Spiel ist die Liga, der Pokal kommt danach
+    expect(plannedGames(1, true, editor, variant)).toEqual({ league: editor, second: variant });
+    // Spiel unbekannt: wie bisher die Planung der Trainingswoche
+    expect(plannedGames(undefined, false, editor, variant)).toEqual({ league: [], second: variant });
   });
 
   it("Trainingsplätze der Woche: Spielaufbau höchstens 6 voll (ZM) und 4 halb (Flügel), Liga zuerst", () => {

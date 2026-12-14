@@ -6,7 +6,7 @@
 
 import type { FieldPosition, MatchSettings, Player } from "./model";
 import { RATING_SECTORS, type RatingSector, type SectorRatings, type TeamState } from "./rating";
-import { Evaluator, FORMATIONS, HATSTATS_OBJECTIVE, type Objective, optimizeLineup } from "./optimizer";
+import { Evaluator, FORMATIONS, HATSTATS_OBJECTIVE, type Objective, type Placement, optimizeLineup } from "./optimizer";
 import { type MatchPlan, type Side, effectiveness, planMatch } from "./matchplan";
 import { type TrainingDef, trainingFor } from "./training";
 
@@ -82,6 +82,8 @@ export interface FitOptions {
   formations?: string[];
   /** Verhalten (offensiv, defensiv, zur Mitte, nach außen) für die Elfen mit Gegnergewichten mit ausprobieren */
   tryBehaviours?: boolean;
+  /** Vorgabe, wer auf welche Position darf (dann ohne `base`, die kennt die Vorgabe nicht) */
+  placement?: Placement;
 }
 
 /** So viele erwartete Punkte darf die Elf mit mehr Trainingsplätzen kosten */
@@ -109,6 +111,7 @@ export function fitLineup(players: Player[], settings: MatchSettings, team: Team
       allowBruised: opt.allowBruised,
       tryBehaviours: !!opt.tryBehaviours && objective !== HATSTATS_OBJECTIVE,
       formations: [f],
+      placement: opt.placement,
     });
   for (const f of codes) {
     let basePositions = opt.base?.get(f);

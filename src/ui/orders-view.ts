@@ -66,7 +66,7 @@ export interface OrdersContext {
   /** nach jeder Änderung (z. B. Speichern-Leiste aktualisieren) */
   changed: () => void;
   /** Für Auswechslungs-Vorschläge: Training, schon gespielte Minuten der Woche, Spielart (1 Liga, 3 Pokal, 4/5 Freundschaft) */
-  subContext: () => { training?: TrainingDef; week?: Map<number, WeekMinutes>; matchType: number; noTrain?: ReadonlySet<number> };
+  subContext: () => { training?: TrainingDef; week?: Map<number, WeekMinutes>; matchType: number; noTrain?: ReadonlySet<number>; protect?: ReadonlySet<number> };
 }
 
 interface Stored {
@@ -148,14 +148,14 @@ function freshSuggestions(l: Lineup, byId: Map<number, Player>): SubSuggestion[]
   const sc = ctx.subContext();
   const others = store.orders.filter((o) => o.kind !== "sub");
   const room = maxOrders(ctx.tacticalAssistants()) - others.filter((o) => o.kind !== "marking").length;
-  return suggestSubstitutions({ lineup: l, byId, mode: currentMode(), training: sc.training, week: sc.week, existing: others, noTrain: sc.noTrain }).slice(0, Math.max(0, room));
+  return suggestSubstitutions({ lineup: l, byId, mode: currentMode(), training: sc.training, week: sc.week, existing: others, noTrain: sc.noTrain, protect: sc.protect }).slice(0, Math.max(0, room));
 }
 
 /** Im Automatik-Modus folgen die Wechsel dem Vorschlag und damit jeder Änderung von Aufstellung und Ziel */
 function syncAuto(l: Lineup, byId: Map<number, Player>) {
   if (!ctx || store.subAuto === false) return;
   const others = store.orders.filter((o) => o.kind !== "sub");
-  const key = JSON.stringify([l.positions.map((p) => [p.role, p.playerId]), l.bench, l.tactic, currentMode(), others, ctx.subContext().matchType, [...(ctx.subContext().noTrain ?? [])]]);
+  const key = JSON.stringify([l.positions.map((p) => [p.role, p.playerId]), l.bench, l.tactic, currentMode(), others, ctx.subContext().matchType, [...(ctx.subContext().noTrain ?? [])], [...(ctx.subContext().protect ?? [])]]);
   if (key === autoKey) return;
   autoKey = key;
   store.orders = [...freshSuggestions(l, byId).map(suggestionToOrder), ...others];

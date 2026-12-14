@@ -41,9 +41,9 @@ export function suggestSquads(
   const rest = players.filter((p) => !a.has(p.id));
   const benefit = (p: Player) => (t ? trainingPriority(p, t) : 0);
   // ein Torwart für das zweite Spiel, der beste übrige
-  const keeper = rest.filter(isKeeperType).sort((x, y) => y.keeper - x.keeper)[0];
+  const keeper = rest.filter((p) => isKeeperType(p) && !p.transferListed).sort((x, y) => y.keeper - x.keeper)[0];
   // wer nicht mehr trainiert werden soll (Verkauf, Entlassung), gehört nicht in die Trainingsgruppe
-  const field = rest.filter((p) => p !== keeper && !isKeeperType(p) && !exclude.has(p.id)).sort((x, y) => (stars.get(y.id) ?? 0) - (stars.get(x.id) ?? 0) || benefit(y) - benefit(x) || x.age - y.age);
+  const field = rest.filter((p) => p !== keeper && !isKeeperType(p) && !p.transferListed && !exclude.has(p.id)).sort((x, y) => (stars.get(y.id) ?? 0) - (stars.get(x.id) ?? 0) || benefit(y) - benefit(x) || x.age - y.age);
   const b = [...(keeper ? [keeper] : []), ...field.slice(0, keeper ? 10 : 11)];
   for (const p of b) out.set(p.id, "B");
   for (const p of rest) if (!out.has(p.id)) out.set(p.id, "R");
@@ -134,6 +134,19 @@ function gainers(positions: FieldPosition[], before: Map<number, WeekMinutes>, t
     .filter((x) => !exclude.has(x.id) && x.delta > 0.05);
 }
 
+export interface TrainingGain {
+  /** Spieler, die durch dieses Spiel diese Woche Training dazubekommen */
+  newTrainees: number;
+  /** Trainee-Sterne dieser Spieler, gewichtet mit dem Trainingszuwachs: volle Position doppelt so viel wie halbe */
+  starGain: number;
+}
+
+/** Trainingsgewinn einer Aufstellung: neu Trainierte und ihre Sterne */
+export function trainingGain(positions: FieldPosition[], before: Map<number, WeekMinutes>, t: TrainingDef, exclude: ReadonlySet<number>, stars?: ReadonlyMap<number, number>): TrainingGain {
+  const g = gainers(positions, before, t, exclude);
+  return { newTrainees: g.length, starGain: Math.round(g.reduce((s, x) => s + (stars?.get(x.id) ?? 0) * x.delta, 0) * 10) / 10 };
+}
+
 /**
  * Pokal: drei Varianten. Stärkste Elf, „Sieg + Training“ (stärkste Elf ohne die schon voll trainierten Spieler,
  * in der Formation mit den meisten neuen Trainingsplätzen, solange die Siegchance höchstens `maxDrop` sinkt)
@@ -175,11 +188,7 @@ export function planCup(
 
   const exclude = opt.exclude ?? new Set<number>();
   const starOf = (id: number) => opt.stars?.get(id) ?? 0;
-  // Sterne zählen mit der Trainingswirkung: ein Trainee auf voller Position doppelt so viel wie auf halber
-  const gains = (positions: FieldPosition[]) => {
-    const g = gainers(positions, before, t, exclude);
-    return { newTrainees: g.length, starGain: Math.round(g.reduce((s, x) => s + starOf(x.id) * x.delta, 0) * 10) / 10 };
-  };
+  const gains = (positions: FieldPosition[]) => trainingGain(positions, before, t, exclude, opt.stars);
   const strongRes = optimizeLineup(players, settings, team, { ...base, formations: formations.length ? formations : ["442"] });
   const strong: CupVariant = { key: "strong", label: "Stärkste Elf", formation: strongRes.lineup.formation, positions: strongRes.lineup.positions, ...rate(strongRes.lineup.positions), ...gains(strongRes.lineup.positions) };
 
@@ -296,6 +305,16 @@ export function weekRows(
     .sort((a, b) => b.benefit - a.benefit);
 }
 
+/**
+ * Geplante Spiele der Woche aus Sicht des Editors. Ist das nächste Spiel schon das zweite der Woche (Pokal oder
+ * Freundschaft, Liga gespielt), zählt die Elf im Editor als zweites Spiel; sonst ist sie die Ligaelf (falls die Liga
+ * noch in diese Woche fällt) und das zweite Spiel kommt aus der Planung der Trainingswoche.
+ */
+export function plannedGames(nextType: number | undefined, leagueInWeek: boolean, editor: FieldPosition[], second: FieldPosition[]): { league: FieldPosition[]; second: FieldPosition[] } {
+  if (nextType !== undefined && nextType !== 1 && !leagueInWeek) return { league: [], second: editor };
+  return { league: leagueInWeek ? editor : [], second };
+}
+
 export interface WeekSlots {
   /** volles Training (mindestens DONE_FACTOR), halbes Training (Teilpositionen oder zu wenig Minuten) */
   full: WeekRow[];
@@ -320,7 +339,7 @@ export function weekSlots(rows: WeekRow[], t: TrainingDef): WeekSlots {
 
 /** Spieler mit spürbarem Trainingsnutzen, die diese Woche leer ausgehen (ohne Torhüter bei Feldtraining) */
 export function forgotten(rows: WeekRow[], t: TrainingDef, minBenefit = 3, exclude: ReadonlySet<number> = new Set()): WeekRow[] {
-  return rows.filter((r) => r.factor === 0 && r.benefit >= minBenefit && !exclude.has(r.player.id) && (t.skill === "keeper" || !isKeeperType(r.player)));
+  return rows.filter((r) => r.factor === 0 && r.benefit >= minBenefit && !r.player.transferListed && !exclude.has(r.player.id) && (t.skill === "keeper" || !isKeeperType(r.player)));
 }
 
 export { FORMATION_PREFERENCE };

@@ -208,7 +208,7 @@ sale candidates), with one shared budget: the maximum bid keeps your balance abo
 <summary><b>Training week</b>: who plays where so that as many as possible train?</summary>
 <br>
 
-A squad and B squad, and a plan for league, cup and friendly matches by training benefit. A “Do not train” list keeps players you will sell or release off the training places. On the lineup page, “Not played yet” lines up everyone without a match this week and brings up to 3 more on as substitutes.
+A squad and B squad, and a plan for league, cup and friendly matches by training benefit. A “Do not train” list keeps players you will sell or release off the training places. Players on the transfer list are never lined up or substituted on automatically; you can still place them by hand, with a warning. On the lineup page, “Not played yet” combines winning and training when the opponent check is available: the training places go to players who still lack training this week (even after a short appearance in another position), otherwise the best XI against the opponent plays; training may cost at most 8 points of win chance. Without opponent data, or with “Only players yet to play”, the button lines up everyone without a match this week and brings up to 3 more on as substitutes.
 
 Once both matches of the week are played, a card shows the completed week until the training update: who trained fully,
 half or not at all. Everything below it already plans the next week.

@@ -14,7 +14,7 @@ import { esc } from "./html";
 import { $, state, myLineup, playersById, toast, startSkills, deNum, skillName } from "./app-state";
 import { ROLE_DE, BEHAVIOUR_DE, BENCH_DE } from "./labels";
 import { leagueChoice, tierOf } from "./trainingweek-view";
-import { leaveTrainingMode, applyUnplayed, formationPanelCollapsed, applyTrainingFormation, fillAgainstOpponent, formationPositions, trainBestActive, renderFormationPick, setBench, benchToField, flowClass, clearFlow, flowCands, drawFlow, poolHtml, renderLineup, placePlayer, removeRole, editorChanged, setBenchEmpty } from "./lineup-editor";
+import { leaveTrainingMode, applyUnplayed, unplayedVsOpponent, formationPanelCollapsed, applyTrainingFormation, fillAgainstOpponent, formationPositions, trainBestActive, renderFormationPick, setBench, benchToField, flowClass, clearFlow, flowCands, drawFlow, poolHtml, renderLineup, placePlayer, removeRole, editorChanged, setBenchEmpty } from "./lineup-editor";
 import { renderWeakness } from "./analysis-view";
 import { readText, writeText } from "./storage";
 
@@ -515,7 +515,7 @@ export function initEditor() {
   $("#formationPick").addEventListener("change", () => {
     state.formation = $<HTMLSelectElement>("#formationPick").value;
     if (state.trainingMode && state.week) return applyTrainingFormation(state.formation);
-    if (state.unplayed) return applyUnplayed(state.formation);
+    if (state.unplayed) return applyUnplayed(state.formation || (unplayedVsOpponent() ? (state.league?.lineup.formation ?? "") : ""));
     if (state.oppMode) return fillAgainstOpponent(state.formation || state.league?.lineup.formation);
     state.manual = formationPositions();
     state.manualEdited = !!state.formation;
@@ -571,6 +571,12 @@ export function initEditor() {
       sel.value = fc.dataset.fc!;
       sel.dispatchEvent(new Event("change"));
       return;
+    }
+    const who = el.closest<HTMLElement>("[data-unplayed]");
+    if (who) {
+      state.unplayedOnly = who.dataset.unplayed === "only";
+      state.unplayedNote = "";
+      return applyUnplayed("");
     }
     if (el.closest("#trainingOff")) $<HTMLButtonElement>("#autoFill").click();
     if (el.closest("#fpToggle")) {

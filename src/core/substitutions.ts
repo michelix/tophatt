@@ -66,6 +66,8 @@ export interface SubInput {
   existing?: MatchOrder[];
   /** Spieler, die nicht mehr trainiert werden sollen (Verkauf, Entlassung) */
   noTrain?: ReadonlySet<number>;
+  /** Spieler, die durchspielen sollen (Trainees, die ihre 90 Trainingsminuten noch brauchen) */
+  protect?: ReadonlySet<number>;
 }
 
 const MINUTES = 90;
@@ -163,7 +165,7 @@ export function suggestSubstitutions(input: SubInput): SubSuggestion[] {
   const { lineup, byId, mode, training: def, week } = input;
   const tactic = lineup.tactic;
   const existing = (input.existing ?? []).filter((o) => o.kind === "sub");
-  const usedOut = new Set(existing.map((o) => o.playerOut));
+  const usedOut = new Set([...existing.map((o) => o.playerOut), ...(input.protect ?? [])]);
   const usedIn = new Set(existing.map((o) => o.playerIn));
   let slots = MAX_SUBSTITUTIONS - existing.length;
   if (slots <= 0) return [];

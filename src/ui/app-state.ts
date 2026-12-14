@@ -94,6 +94,10 @@ export interface State {
   trainingMode: boolean;
   /** Noch nicht gespielt: Elf und Bank aus Spielern ohne Einsatz in dieser Woche, Wechsel bringen die Bank */
   unplayed: boolean;
+  /** Noch nicht gespielt trotz Gegnercheck nur mit Spielern ohne Einsatz (sonst: gewinnen und trainieren) */
+  unplayedOnly: boolean;
+  /** Ergebnis von „Noch nicht gespielt“ gegen den Gegner, als Hinweis über dem Feld */
+  unplayedNote: string;
   /** Modus „Gegen Gegner“: Formationswechsel sucht weiter die beste Siegchance */
   oppMode: boolean;
   /** neue Daten oder neues Spiel: sobald die Formationen gerechnet sind, einmal gegen den Gegner aufstellen */
@@ -153,6 +157,8 @@ export const state: State = {
   hidePlayed: false,
   trainingMode: false,
   unplayed: false,
+  unplayedOnly: false,
+  unplayedNote: "",
   oppMode: false,
   autoOpp: false,
   fit: null,

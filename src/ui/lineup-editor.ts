@@ -3,7 +3,7 @@
 // Aufstellungs-Editor: Formationen, Spielfeld, Bank, Animation und Linien zu passenden Positionen (aus main.ts).
 
 import { Role, Tactic, styleRange, type Hrf, type Lineup, type MatchSettings, type Player, Behaviour, type BenchSlot, type FieldPosition } from "../core/model";
-import { HATSTATS_OBJECTIVE, formationLabel, optimizeLineup, FORMATIONS, behavioursFor, rankCaptains, rankSetPieces } from "../core/optimizer";
+import { HATSTATS_OBJECTIVE, canPlay, formationLabel, isAvailable, optimizeLineup, withKeeper, FORMATIONS, behavioursFor, rankCaptains, rankSetPieces } from "../core/optimizer";
 import { type LineupSector, RATING_SECTORS, type SectorRatings, lineupSector, playerPositionRating, ratingLabel } from "../core/rating";
 import { DONE_FACTOR, FORMATION_PREFERENCE, TRAININGS, formationSlots, planTrainingLineup, weekFactor } from "../core/training";
 import { slotText } from "../core/trainingweek";
@@ -11,6 +11,7 @@ import { standings } from "../core/hodata";
 import { DEV_SKILL_DE, type DevSkill } from "../core/development";
 import { MODELLED_TACTICS, evaluateSettings, planMatch, styleName, type MatchPlan } from "../core/matchplan";
 import { fitLineup } from "../core/opponentfit";
+import { fitTrainees, freshBench, trainingStarters } from "../core/traineefit";
 import { opponentReport } from "../core/opponentreport";
 import { SECTOR_DE } from "../core/weakness";
 import { GROUP_SHORT, GROUP_SKILLS, fitTable, squadGroups } from "../core/squad";
@@ -18,7 +19,7 @@ import { droppedChoices, evaluatePositions, explain, formationCode } from "../co
 import { ATTITUDE_NAME, TACTIC_NAME, loddarStats, settingsEffect, tacticLevel } from "../core/tactics";
 import { type PlannedMove, currentBackups, currentMarking, ordersSummary, plannedMoves, renderOrdersPage, setMarking, setSubMode, staleOrders } from "./orders-view";
 import { markingOptions } from "../core/marking";
-import { starHtml } from "./stars";
+import { starHtml, starMap } from "./stars";
 import { avatarHtml } from "./avatar";
 import { LEVEL_DE } from "../core/staff";
 import { type PortfolioEntry, ROLE_DE as PF_ROLE_DE, SETTLED_EXPERIENCE, attackOf, defenceOf, trainingPortfolio } from "../core/portfolio";
@@ -33,7 +34,7 @@ import { readText, writeText } from "./storage";
 
 // --- Aufstellungs-Editor -------------------------------------------------------------
 
-export const unavailable = (p: Player) => p.injury > 0 || p.cards >= 3;
+export const unavailable = (p: Player) => !canPlay(p);
 
 /** Beste Elf je Formation (für die Formationsauswahl) */
 export function bestPerFormation(codes: readonly string[]) {
@@ -99,9 +100,26 @@ export function trainingBadge(id: number): string {
 export function leaveTrainingMode() {
   state.trainingMode = false;
   state.oppMode = false;
-  if (state.unplayed) setSubMode(undefined, "einsatz");
+  if (state.unplayed) for (const mode of ["einsatz", "sieg"] as const) setSubMode(undefined, mode);
   state.unplayed = false;
+  state.unplayedOnly = false;
+  state.unplayedNote = "";
 }
+
+/** „Noch nicht gespielt“ läuft gegen den bekannten Gegner (gewinnen und trainieren) */
+export const unplayedVsOpponent = () => state.unplayed && !state.unplayedOnly && !!state.opponent && !!state.week;
+
+/** Trainees auf Trainingsplätzen spielen in diesem Modus durch, sonst fehlen ihnen Trainingsminuten */
+export function protectedStarters(): ReadonlySet<number> | undefined {
+  const t = state.hrf && TRAININGS[state.hrf.team.trainingType];
+  return t && unplayedVsOpponent() ? trainingStarters(state.manual, t, state.week!.played, state.noTrain) : undefined;
+}
+
+/** Name des nächsten Gegners */
+const opponentName = () => {
+  const m = state.match;
+  return m ? (m.homeId === state.hrf!.team.teamId ? m.awayName : m.homeName) : "den Gegner";
+};
 
 /** Hat diese Trainingswoche schon gespielt (Liga, Pokal oder Freundschaft, laut HO-Download) */
 export const playedWeek = (id: number) => (state.week?.played.get(id)?.sources.length ?? 0) > 0;
@@ -110,7 +128,7 @@ export const playedWeek = (id: number) => (state.week?.played.get(id)?.sources.l
 export function bSquadPlayers(): Player[] {
   const all = state.hrf!.players;
   const b = all.filter((p) => tierOf(p.id) === "B");
-  return b.filter((p) => !unavailable(p)).length >= 11 ? b : all.filter((p) => tierOf(p.id) !== "A");
+  return withKeeper(b.filter((p) => isAvailable(p, true)).length >= 11 ? b : all.filter((p) => tierOf(p.id) !== "A"), all);
 }
 
 /**
@@ -119,9 +137,9 @@ export function bSquadPlayers(): Player[] {
  */
 export function unplayedLineup(formation: string): { positions: FieldPosition[]; bench: Partial<Record<BenchSlot, number>>; fresh: number } {
   const hrf = state.hrf!;
-  const fresh = hrf.players.filter((p) => !playedWeek(p.id) && !state.noTrain.has(p.id) && !unavailable(p));
+  const fresh = hrf.players.filter((p) => !playedWeek(p.id) && !state.noTrain.has(p.id) && isAvailable(p, true));
   const pool = fresh.length >= 11 ? fresh : [...fresh, ...hrf.players.filter((p) => !fresh.includes(p) && tierOf(p.id) !== "A" && !state.noTrain.has(p.id))];
-  const res = optimizeLineup(pool, state.settings, teamState(), {
+  const res = optimizeLineup(withKeeper(pool, hrf.players), state.settings, teamState(), {
     formationExperience: hrf.team.formationExperience,
     objective: HATSTATS_OBJECTIVE,
     allowBruised: bruisedOk(),
@@ -134,7 +152,58 @@ export function unplayedLineup(formation: string): { positions: FieldPosition[];
   return { positions: res.lineup.positions.map((p) => ({ ...p })), bench, fresh: fresh.length };
 }
 
+/**
+ * Noch nicht gespielt gegen den bekannten Gegner: Trainingsplätze für alle, denen diese Woche noch Training fehlt (auch
+ * nach einem Kurzeinsatz auf anderer Position), sonst die beste Elf gegen ihn. Wer noch gar nicht gespielt hat und nicht
+ * beginnt, sitzt auf der Bank.
+ */
+function fillUnplayedAgainstOpponent(formation: string) {
+  const hrf = state.hrf!;
+  const opp = planOpponent()!;
+  const t = TRAININGS[hrf.team.trainingType];
+  toast("Rechne Aufstellungen gegen den Gegner durch …");
+  window.setTimeout(() => {
+    // inzwischen anderer Modus oder neue Daten
+    if (!unplayedVsOpponent() || state.hrf !== hrf) return;
+    const own = formation ? [formation] : undefined;
+    const fit = fitTrainees(hrf.players, state.settings, teamState(), { ratings: opp.ratings, tactic: opp.tactic, level: 8 }, {
+      formationExperience: hrf.team.formationExperience,
+      minExperience: own ? 0 : Number($<HTMLSelectElement>("#minExp").value),
+      allowBruised: bruisedOk(),
+      styleRange: styleRange(hrf.team),
+      cup: state.match?.type === 3,
+      training: t,
+      formations: own,
+      tryBehaviours: true,
+      before: state.week!.played,
+      stars: starMap(),
+      exclude: state.noTrain,
+    });
+    if (!fit) return toast("Keine Formation mit genug Erfahrung gefunden.");
+    const { pick, strongest } = fit;
+    const b = pick.plan.best;
+    const byId = playersById();
+    const pct = (x: number) => `${Math.round(x * 100)} %`;
+    const names = [...trainingStarters(pick.positions, t, state.week!.played, state.noTrain)].map((id) => esc(byId.get(id)?.name ?? "?")).join(", ");
+    state.unplayedNote = `<b>Gegen ${esc(opponentName())}: ${formationLabel(pick.formation)} mit ${esc(b.label)}.</b> <span>Siegchance ${pct(b.prediction.win)}, ohne Rücksicht auf Training wären es ${pct(strongest.plan.best.prediction.win)}.</span>${names ? ` <span>Volles „${esc(t.name)}“-Training: ${names}.</span>` : ""}`;
+    state.formation = pick.formation === state.league?.lineup.formation ? "" : pick.formation;
+    state.manual = pick.positions.map((p) => ({ ...p }));
+    state.manualEdited = true;
+    state.pick = null;
+    state.choices = { bench: freshBench(pick.positions, hrf.players, (id) => !playedWeek(id) && !state.noTrain.has(id), bruisedOk()) };
+    setSubMode("sieg");
+    const s = state.settings;
+    if (b.settings.tactic !== s.tactic || b.settings.styleOfPlay !== s.styleOfPlay) {
+      $<HTMLSelectElement>("#tactic").value = String(b.settings.tactic);
+      $<HTMLSelectElement>("#style").value = String(b.settings.styleOfPlay);
+      app.compute();
+    } else editorChanged();
+    toast(`Gegen ${opponentName()} aufgestellt: ${formationLabel(pick.formation)}, ${b.label}.`);
+  }, 30);
+}
+
 export function applyUnplayed(formation: string) {
+  if (unplayedVsOpponent()) return fillUnplayedAgainstOpponent(formation);
   state.formation = formation;
   let u;
   try {
@@ -491,8 +560,13 @@ export function renderFormationPick() {
   // Formation wählt man über die Karten darunter; das Auswahlfeld bleibt nur als Rückfall
   const training = !!(state.trainingMode && t && state.week);
   sel.closest("label")!.hidden = training || state.formations.length > 0;
-  const unplayedBar = state.unplayed
-    ? `<div class="trmode"><div class="trmode-top"><b>Noch nicht gespielt aktiv</b><span>Aufgestellt wird die beste Elf aus Spielern, die diese Trainingswoche noch nicht gespielt haben (Liga, Pokal oder Freundschaft, egal welcher Kader, ohne die Liste „Nicht trainieren“). Die übrigen kommen auf die Bank, bis zu 3 davon werden eingewechselt (Ziel „Alle einsetzen“ bei den Auswechslungen). Formation antippen, der Modus bleibt.</span><button class="btn" id="trainingOff">Zurück zur besten Elf</button></div></div>`
+  const unplayedSwitch = state.opponent
+    ? `<div class="seg" role="group" aria-label="Wer spielt"><button type="button" data-unplayed="opp" class="${state.unplayedOnly ? "" : "on"}" aria-pressed="${!state.unplayedOnly}">Gewinnen + Training</button><button type="button" data-unplayed="only" class="${state.unplayedOnly ? "on" : ""}" aria-pressed="${state.unplayedOnly}">Nur wer noch nicht gespielt hat</button></div>`
+    : "";
+  const unplayedBar = unplayedVsOpponent()
+    ? `<div class="trmode"><div class="trmode-top"><b>Noch nicht gespielt aktiv</b><span>Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt, Trainees mit Sternen zuerst, auch nach einem Kurzeinsatz auf einer anderen Position. Sonst spielt, wer gegen den Gegner am meisten bringt. Training darf höchstens 8 Punkte Siegchance kosten. Wer noch nicht gespielt hat, sitzt auf der Bank und kommt, wenn der Wechsel stärker macht oder bei mehr als 2 Toren Vorsprung.</span>${unplayedSwitch}<button class="btn" id="trainingOff">Zurück zur besten Elf</button></div>${state.unplayedNote ? `<p class="unplayed-note">${state.unplayedNote}</p>` : ""}</div>`
+    : state.unplayed
+    ? `<div class="trmode"><div class="trmode-top"><b>Noch nicht gespielt aktiv</b><span>Aufgestellt wird die beste Elf aus Spielern, die diese Trainingswoche noch nicht gespielt haben (Liga, Pokal oder Freundschaft, egal welcher Kader, ohne die Liste „Nicht trainieren“). Die übrigen kommen auf die Bank, bis zu 3 davon werden eingewechselt (Ziel „Alle einsetzen“ bei den Auswechslungen). Formation antippen, der Modus bleibt.</span>${unplayedSwitch}<button class="btn" id="trainingOff">Zurück zur besten Elf</button></div></div>`
     : "";
   $("#trainingModeBar").innerHTML = training ? trainingPickHtml() : unplayedBar + formationCardsHtml();
   sel.innerHTML =
@@ -525,6 +599,7 @@ export const FIELD_LINES = `<svg class="lines" viewBox="0 0 100 100" preserveAsp
 export const hsDiff = (d: number) => (Math.abs(d) < 0.5 ? "" : ` <span class="${d > 0 ? "up" : "down"}">(${d > 0 ? "+" : ""}${d.toFixed(0)} zum Vorschlag)</span>`);
 export function warnText(p: Player): string {
   const w: string[] = [];
+  if (p.transferListed) w.push("auf der Transferliste");
   if (p.injury === 0) w.push("angeschlagen");
   if (p.cards === 2) w.push("2 Gelbe Karten");
   if (p.stamina <= 5) w.push(`Kondition ${p.stamina}, baut in der 2. Halbzeit ab`);
@@ -568,7 +643,7 @@ export function editPitch(): string {
     const auto = L.lineup.positions.find((x) => x.role === role);
     const changed = !auto || auto.playerId !== pos.playerId || auto.behaviour !== pos.behaviour;
     const tags = [pos.playerId === C.captainId ? `<span class="tag">C</span>` : "", pos.playerId === C.setPiecesId ? `<span class="tag">St</span>` : "", changed ? `<span class="tag train">neu</span>` : ""].join("");
-    const warn = p && (p.injury === 0 || p.cards === 2 || p.stamina <= 5);
+    const warn = p && (p.transferListed || p.injury === 0 || p.cards === 2 || p.stamina <= 5);
     const g = lineupSector(role);
     let fc = "fit-good";
     if (p) {
@@ -587,7 +662,7 @@ export function editPitch(): string {
     </div>`;
   });
   const mine = manualEval();
-  return `${app.traineeAlert()}${rolesBar(C, byId)}<div class="field">${FIELD_LINES}<div class="pitch edit">${slots.join("")}</div>
+  return `${app.traineeAlert(true)}${rolesBar(C, byId)}<div class="field">${FIELD_LINES}<div class="pitch edit">${slots.join("")}</div>
     <div class="stats-strip"><span>${formationLabel(formationCode(state.manual))}</span><span><b>${mine.hatStats.toFixed(0)}</b> HatStats${hsDiff(mine.hatStats - L.hatStats)}</span><span>${state.manual.length}/11</span></div></div>
     ${benchHtml(C)}
     <div class="flow-legend"><span><i style="color:#3ddc6a"></i>passende Position</span><span><i style="color:#ffd23f"></i>geht</span><span><i style="color:#ff5a4a"></i>schwach</span><span><i style="color:#b4bcc4"></i>Notlösung</span><span>gilt für Ring und Linien · Zahl = Positionsstärke · ! = Warnung · ▲ offensiv, ▼ defensiv, ⇥ zur Mitte, ⇤ nach außen = Verhalten (Spieler antippen zum Ändern)</span><span class="tk-legend"><i class="tk-A"></i>A-Kader <i class="tk-B"></i>B-Kader <i class="tk-R"></i>Rest · Kreisfarbe = Kader (änderbar unter Trainingswoche)</span><span><b class="lg-out">▼</b> raus · <b class="lg-in">▲</b> rein · <b class="lg-swap">⇄</b> Tausch, mit Minute (* = nur unter Bedingung) · <b class="lg-bad">!</b> passt nicht mehr zur Aufstellung · antippen öffnet die Anweisungen · Res. = Reserve (zweite Bankreihe)</span>${state.week ? `<span><b class="trb done">✓</b> diese Woche schon trainiert · <b class="trb half">½</b> halb · ohne Zeichen = noch nicht trainiert</span>` : ""}</div>
@@ -881,7 +956,7 @@ export function poolHtml(): string {
           ? ` · <span class="status warning" title="Diese Trainingswoche schon ${esc(src)}"><i>½</i>${Math.round(tf * 100)} % trainiert</span>`
           : src
             ? ` · <span class="status" title="Diese Trainingswoche schon ${esc(src)}, aber nicht auf einer Trainingsposition">gespielt, ohne Training</span>`
-            : "") + (state.noTrain.has(p.id) ? ` · <span class="status nt">nicht trainieren</span>` : "");
+            : "") + (state.noTrain.has(p.id) ? ` · <span class="status nt">nicht trainieren</span>` : "") + (p.transferListed ? ` · <span class="status nt" title="Wird nicht automatisch aufgestellt oder eingewechselt">Transferliste</span>` : "");
     const st = (m.availability.status !== "fit" ? ` · <span class="status ${off ? "critical" : "warning"}"><i>${off ? "+" : "!"}</i>${esc(m.availability.label)}</span>` : "") + tr;
     // wie die Spielerliste auf Hattrick: Bild auf Fläche in Kaderfarbe, daneben die wichtigsten Fähigkeiten als Balken
     const sk = startSkills(p);
