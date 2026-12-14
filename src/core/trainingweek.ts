@@ -134,6 +134,19 @@ function gainers(positions: FieldPosition[], before: Map<number, WeekMinutes>, t
     .filter((x) => !exclude.has(x.id) && x.delta > 0.05);
 }
 
+export interface TrainingGain {
+  /** Spieler, die durch dieses Spiel diese Woche Training dazubekommen */
+  newTrainees: number;
+  /** Trainee-Sterne dieser Spieler, gewichtet mit dem Trainingszuwachs: volle Position doppelt so viel wie halbe */
+  starGain: number;
+}
+
+/** Trainingsgewinn einer Aufstellung: neu Trainierte und ihre Sterne */
+export function trainingGain(positions: FieldPosition[], before: Map<number, WeekMinutes>, t: TrainingDef, exclude: ReadonlySet<number>, stars?: ReadonlyMap<number, number>): TrainingGain {
+  const g = gainers(positions, before, t, exclude);
+  return { newTrainees: g.length, starGain: Math.round(g.reduce((s, x) => s + (stars?.get(x.id) ?? 0) * x.delta, 0) * 10) / 10 };
+}
+
 /**
  * Pokal: drei Varianten. Stärkste Elf, „Sieg + Training“ (stärkste Elf ohne die schon voll trainierten Spieler,
  * in der Formation mit den meisten neuen Trainingsplätzen, solange die Siegchance höchstens `maxDrop` sinkt)
@@ -175,11 +188,7 @@ export function planCup(
 
   const exclude = opt.exclude ?? new Set<number>();
   const starOf = (id: number) => opt.stars?.get(id) ?? 0;
-  // Sterne zählen mit der Trainingswirkung: ein Trainee auf voller Position doppelt so viel wie auf halber
-  const gains = (positions: FieldPosition[]) => {
-    const g = gainers(positions, before, t, exclude);
-    return { newTrainees: g.length, starGain: Math.round(g.reduce((s, x) => s + starOf(x.id) * x.delta, 0) * 10) / 10 };
-  };
+  const gains = (positions: FieldPosition[]) => trainingGain(positions, before, t, exclude, opt.stars);
   const strongRes = optimizeLineup(players, settings, team, { ...base, formations: formations.length ? formations : ["442"] });
   const strong: CupVariant = { key: "strong", label: "Stärkste Elf", formation: strongRes.lineup.formation, positions: strongRes.lineup.positions, ...rate(strongRes.lineup.positions), ...gains(strongRes.lineup.positions) };
 
@@ -294,6 +303,16 @@ export function weekRows(
       sources: after.get(p.id)?.sources ?? [],
     }))
     .sort((a, b) => b.benefit - a.benefit);
+}
+
+/**
+ * Geplante Spiele der Woche aus Sicht des Editors. Ist das nächste Spiel schon das zweite der Woche (Pokal oder
+ * Freundschaft, Liga gespielt), zählt die Elf im Editor als zweites Spiel; sonst ist sie die Ligaelf (falls die Liga
+ * noch in diese Woche fällt) und das zweite Spiel kommt aus der Planung der Trainingswoche.
+ */
+export function plannedGames(nextType: number | undefined, leagueInWeek: boolean, editor: FieldPosition[], second: FieldPosition[]): { league: FieldPosition[]; second: FieldPosition[] } {
+  if (nextType !== undefined && nextType !== 1 && !leagueInWeek) return { league: [], second: editor };
+  return { league: leagueInWeek ? editor : [], second };
 }
 
 export interface WeekSlots {

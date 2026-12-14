@@ -218,6 +218,14 @@ export interface OptimizeOptions {
   formations?: string[];
   /** Verhaltensänderungen ausprobieren */
   tryBehaviours: boolean;
+  /** Vorgabe, welcher Spieler auf welche Position darf (z. B. Trainingsplätze nur für Trainees) */
+  placement?: Placement;
+}
+
+/** Vorgaben für einzelne Plätze: `must` spielt sicher, und zwar auf einer der Positionen; `allowed` grenzt je Position ein */
+export interface Placement {
+  must: ReadonlyMap<number, (role: RoleId) => boolean>;
+  allowed: (p: Player, role: RoleId) => boolean;
 }
 
 export interface OptimizeResult {
@@ -242,23 +250,37 @@ interface Slot {
   behaviour: BehaviourId;
 }
 
-function optimizeVariant(roles: RoleId[], pool: Player[], ev: Evaluator, opt: OptimizeOptions): { slots: Slot[]; score: number; ratings: SectorRatings } {
+function optimizeVariant(roles: RoleId[], pool: Player[], ev: Evaluator, opt: OptimizeOptions): { slots: Slot[]; score: number; ratings: SectorRatings } | null {
   // 1) Gierig: Positionen nach "Seltenheit" füllen (Torwart zuerst, dann Mittelfeld)
-  const order = [...roles].sort((a, b) => prio(a) - prio(b));
   const used = new Set<number>();
   const slots: Slot[] = [];
+  const must = opt.placement?.must;
+  const fits = (p: Player, role: RoleId) => !opt.placement || ((must!.get(p.id)?.(role) ?? true) && opt.placement.allowed(p, role));
+  // Gesetzte Spieler zuerst, jeder auf seine beste erlaubte Position; passt einer nicht hinein, geht die Variante nicht
+  for (const id of must?.keys() ?? []) {
+    const player = pool.find((p) => p.id === id);
+    const open = player ? roles.filter((role) => fits(player, role) && !slots.some((s) => s.role === role)) : [];
+    if (!player || !open.length) return null;
+    const role = open.reduce((a, b) => (playerPositionRating(player, b) > playerPositionRating(player, a) ? b : a));
+    used.add(id);
+    slots.push({ role, player, behaviour: Behaviour.normal });
+  }
+  const order = roles.filter((role) => !slots.some((s) => s.role === role)).sort((a, b) => prio(a) - prio(b));
   for (const role of order) {
     let best: Player | null = null;
     let bestV = -1;
     for (const p of pool) {
-      if (used.has(p.id)) continue;
+      if (used.has(p.id) || !fits(p, role)) continue;
       const v = playerPositionRating(p, role);
       if (v > bestV) {
         bestV = v;
         best = p;
       }
     }
-    if (!best) break;
+    if (!best) {
+      if (opt.placement) return null;
+      break;
+    }
     used.add(best.id);
     slots.push({ role, player: best, behaviour: Behaviour.normal });
   }
@@ -279,6 +301,7 @@ function optimizeVariant(roles: RoleId[], pool: Player[], ev: Evaluator, opt: Op
     for (let i = 0; i < slots.length; i++) {
       for (let j = i + 1; j < slots.length; j++) {
         const a = slots[i].player;
+        if (!fits(a, slots[j].role) || !fits(slots[j].player, slots[i].role)) continue;
         slots[i].player = slots[j].player;
         slots[j].player = a;
         const n = evalSlots(slots);
@@ -294,7 +317,7 @@ function optimizeVariant(roles: RoleId[], pool: Player[], ev: Evaluator, opt: Op
     // b) Ersatzspieler einwechseln
     for (let i = 0; i < slots.length; i++) {
       for (const p of pool) {
-        if (used.has(p.id)) continue;
+        if (used.has(p.id) || must?.has(slots[i].player.id) || !fits(p, slots[i].role)) continue;
         const old = slots[i].player;
         slots[i].player = p;
         const n = evalSlots(slots);
@@ -358,7 +381,7 @@ export function optimizeLineup(players: Player[], settings: MatchSettings, team:
     for (const roles of formationVariants(f)) {
       if (pool.length < roles.length) continue;
       const res = optimizeVariant(roles, pool, ev, opt);
-      if (!bestF || res.score > bestF.score) bestF = res;
+      if (res && (!bestF || res.score > bestF.score)) bestF = res;
     }
     if (!bestF) continue;
     perFormation.push({ formation: f, hatStats: hatStatsOf(bestF.ratings), score: bestF.score, experience: opt.formationExperience[f] ?? 0 });

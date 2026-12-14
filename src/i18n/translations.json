@@ -8352,12 +8352,6 @@
    "Senza la lista «Non allenare».",
    "Bez listy „Nie trenować”."
   ],
-  "Stellt alle auf, die diese Trainingswoche noch nicht gespielt haben (Liga, Pokal oder Freundschaft), egal welcher Kader: die Besten ins Feld, der Rest auf die Bank, bis zu 3 werden eingewechselt.": [
-   "Lines up everyone who has not played yet this training week (league, cup or friendly), whatever the squad: the best on the pitch, the rest on the bench, up to 3 come on as substitutes.",
-   "Alinea a todos los que aún no han jugado esta semana (liga, copa o amistoso), sea cual sea el equipo: los mejores en el campo, el resto en el banquillo, hasta 3 entran como cambios.",
-   "Schiera tutti quelli che non hanno ancora giocato questa settimana (campionato, coppa o amichevole), qualunque squadra: i migliori in campo, gli altri in panchina, fino a 3 entrano come sostituti.",
-   "Wystawia wszystkich, którzy w tym tygodniu jeszcze nie grali (liga, puchar lub towarzyski), bez względu na kadrę: najlepsi na boisko, reszta na ławkę, do 3 wchodzi z ławki."
-  ],
   "Aufgestellt wird der B-Kader (Trainingsgruppe von der Seite Trainingswoche; reicht er nicht für 11, kommt der Rest dazu, nie der A-Kader).": [
    "The B squad is lined up (training group from the Training week page; if it has fewer than 11, the rest is added, never the A squad).",
    "Se alinea el equipo B (grupo de entrenamiento de la página Semana de entrenamiento; si no llega a 11, se añade el resto, nunca el equipo A).",
@@ -12857,6 +12851,54 @@
    "Inicio",
    "Pagina iniziale",
    "Strona główna"
+  ],
+  "Mit Gegnercheck: gewinnen und trainieren. Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt, sonst spielt die beste Elf gegen den nächsten Gegner. Ohne Daten zum Gegner, oder auf Wunsch: nur Spieler, die diese Trainingswoche noch nicht gespielt haben, die Besten ins Feld, der Rest auf die Bank.": [
+   "With opponent check: win and train. The training places go to players who still lack training this week, otherwise the best XI against the next opponent plays. Without opponent data, or if you prefer: only players without a match this training week, the best on the pitch, the rest on the bench.",
+   "Con análisis del rival: ganar y entrenar. Los puestos de entrenamiento son para jugadores a los que aún les falta entrenamiento esta semana; por lo demás juega el mejor once contra el próximo rival. Sin datos del rival, o si lo prefieres: solo jugadores que aún no han jugado esta semana de entrenamiento, los mejores al campo y el resto al banquillo.",
+   "Con analisi dell'avversario: vincere e allenare. I posti di allenamento vanno ai giocatori a cui questa settimana manca ancora allenamento; per il resto gioca l'undici migliore contro il prossimo avversario. Senza dati sull'avversario, o se preferisci: solo giocatori che non hanno ancora giocato in questa settimana di allenamento, i migliori in campo, gli altri in panchina.",
+   "Z analizą rywala: wygrać i trenować. Miejsca treningowe dostają zawodnicy, którym w tym tygodniu brakuje jeszcze treningu, poza tym gra najlepsza jedenastka na następnego rywala. Bez danych o rywalu albo na życzenie: tylko zawodnicy, którzy w tym tygodniu treningowym jeszcze nie grali, najlepsi na boisko, reszta na ławkę."
+  ],
+  "Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt, Trainees mit Sternen zuerst, auch nach einem Kurzeinsatz auf einer anderen Position. Sonst spielt, wer gegen den Gegner am meisten bringt. Training darf höchstens 8 Punkte Siegchance kosten. Wer noch nicht gespielt hat, sitzt auf der Bank und kommt, wenn der Wechsel stärker macht oder bei mehr als 2 Toren Vorsprung.": [
+   "The training places go to players who still lack training this week, trainees with stars first, even after a short appearance in another position. Otherwise whoever helps most against the opponent plays. Training may cost at most 8 points of win chance. Players without a match yet sit on the bench and come on when the change makes the team stronger or you lead by more than 2 goals.",
+   "Los puestos de entrenamiento son para jugadores a los que aún les falta entrenamiento esta semana, primero los aprendices con estrellas, también tras una breve aparición en otra posición. Por lo demás juega quien más aporta contra el rival. El entrenamiento puede costar como máximo 8 puntos de probabilidad de victoria. Quien aún no ha jugado está en el banquillo y entra si el cambio refuerza al equipo o con más de 2 goles de ventaja.",
+   "I posti di allenamento vanno ai giocatori a cui questa settimana manca ancora allenamento, prima gli allievi con stelle, anche dopo una breve presenza in un'altra posizione. Per il resto gioca chi rende di più contro l'avversario. L'allenamento può costare al massimo 8 punti di probabilità di vittoria. Chi non ha ancora giocato siede in panchina ed entra se il cambio rafforza la squadra o con più di 2 gol di vantaggio.",
+   "Miejsca treningowe dostają zawodnicy, którym w tym tygodniu brakuje jeszcze treningu, najpierw wychowankowie z gwiazdkami, także po krótkim występie na innej pozycji. Poza tym gra ten, kto daje najwięcej przeciw rywalowi. Trening może kosztować najwyżej 8 punktów szansy na wygraną. Kto jeszcze nie grał, siedzi na ławce i wchodzi, gdy zmiana wzmacnia drużynę albo przy prowadzeniu więcej niż 2 golami."
+  ],
+  "Siegchance {0}, ohne Rücksicht auf Training wären es {1}.": [
+   "Win chance {0}; without regard to training it would be {1}.",
+   "Probabilidad de victoria {0}; sin tener en cuenta el entrenamiento sería {1}.",
+   "Probabilità di vittoria {0}; senza tener conto dell'allenamento sarebbe {1}.",
+   "Szansa na wygraną {0}; bez względu na trening byłoby {1}."
+  ],
+  "Volles „{0}“-Training: {1}.": [
+   "Full “{0}” training: {1}.",
+   "Entrenamiento completo de «{0}»: {1}.",
+   "Allenamento completo «{0}»: {1}.",
+   "Pełny trening „{0}”: {1}."
+  ],
+  "Gewinnen + Training": [
+   "Win + training",
+   "Ganar + entrenamiento",
+   "Vincere + allenamento",
+   "Wygrana + trening"
+  ],
+  "Nur wer noch nicht gespielt hat": [
+   "Only players yet to play",
+   "Solo quien aún no ha jugado",
+   "Solo chi non ha ancora giocato",
+   "Tylko kto jeszcze nie grał"
+  ],
+  "gespielt {0}": [
+   "played {0}",
+   "jugado {0}",
+   "giocato {0}",
+   "grał {0}"
+  ],
+  "Wer spielt": [
+   "Who plays",
+   "Quién juega",
+   "Chi gioca",
+   "Kto gra"
   ]
  }
 }

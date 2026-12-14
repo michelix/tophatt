@@ -11,7 +11,7 @@ import { Location, Role, styleRange, type Hrf, type Lineup, type MatchSettings, 
 import { HATSTATS_OBJECTIVE, formationLabel, optimizeLineup } from "../core/optimizer";
 import { type SectorRatings, lineupSector, playerPositionRating, ratingLabel } from "../core/rating";
 import { TRAININGS, type TrainingWindow, type WeekMinutes, planningWindow, planFriendly, playedThisWeek, positionShort, trainingPriority, trainingWindow, weekFactor } from "../core/training";
-import { type SquadTier, type WeekRow, type WeekSlots, TIER_NAME, weekRows, weekSlots } from "../core/trainingweek";
+import { type SquadTier, type WeekRow, type WeekSlots, TIER_NAME, plannedGames, weekRows, weekSlots } from "../core/trainingweek";
 import { type HoData, type HoMatch, MATCH_TYPE_DE, WEATHER_DE, applyHoSubskills, parseHoData, roundOf, standings, upcomingMatches } from "../core/hodata";
 import { DEV_SKILL_DE, type DevSkill, type TrainingSetup, outlookFor, project } from "../core/development";
 import { TACTIC_DE, duels, opponentProfile, verdict } from "../core/opponent";
@@ -48,7 +48,7 @@ import { ROLE_DE, BENCH_DE, SPECIALTY_DE, SECTOR_NAME } from "./labels";
 import { renderDevelopment, renderDevChart } from "./development-view";
 import { initGroups, renderGroups } from "./groups-view";
 import { forgottenNames, saveOwnSquads, squadTiers, suggestedTiers, tierOf, tierBadge, weekMatches, secondLineup, renderTrainingWeek, initTrainingWeek, set_tierCache } from "./trainingweek-view";
-import { bestPerFormation, formationsHrf, scheduleFormations, formationPlans, formationPositions, manualEval, editPitch, kickoffAnimation, drawFlow, renderExplain, planOpponent, styleNoteFor, renderLineup, removeRole, initWeakness, set_formationsHrf } from "./lineup-editor";
+import { bestPerFormation, formationsHrf, scheduleFormations, formationPlans, formationPositions, manualEval, editPitch, kickoffAnimation, drawFlow, renderExplain, planOpponent, protectedStarters, styleNoteFor, renderLineup, removeRole, initWeakness, set_formationsHrf } from "./lineup-editor";
 import { updateAnalysis, refreshSquadPlan, renderWeakness } from "./analysis-view";
 import { shirtNo, initEditor } from "./lineup-inspect";
 import { onStorageError, readJson, readText, writeJson, writeText } from "./storage";
@@ -326,25 +326,27 @@ function refreshStars() {
  * Trainees mit mindestens zwei Sternen (oder eigener Markierung), die diese Woche in keinem Spiel auf einer
  * Trainingsposition stehen (gespielt oder geplant: Liga-Aufstellung und zweites Spiel)
  */
-function untrainedTrainees(): Player[] {
+function untrainedTrainees(editor: boolean): { player: Player; sources: string[] }[] {
   const hrf = state.hrf;
   const t = hrf && TRAININGS[hrf.team.trainingType];
   if (!hrf || !t || !state.week) return [];
-  const { league } = weekMatches();
-  const rows = weekRows(hrf.players, new Map(), t, state.week.played, league ? state.manual : [], secondLineup()?.lineup.positions ?? []);
+  // auf der Aufstellungsseite zählt für das Pokal- oder Freundschaftsspiel die Elf, die dort steht
+  const games = plannedGames(editor ? state.match?.type : undefined, !!weekMatches().league, state.manual, secondLineup()?.lineup.positions ?? []);
+  const rows = weekRows(hrf.players, new Map(), t, state.week.played, games.league, games.second);
   const keeperType = (p: Player) => p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.scoring, p.passing);
   return rows
     .filter((r) => r.factor === 0 && r.player.injury < 1 && !state.noTrain.has(r.player.id) && starsOf(r.player.id) >= 2 && (t.skill === "keeper" || !keeperType(r.player)))
-    .map((r) => r.player)
-    .sort((a, b) => starsOf(b.id) - starsOf(a.id) || a.age - b.age);
+    .map((r) => ({ player: r.player, sources: r.sources }))
+    .sort((a, b) => starsOf(b.player.id) - starsOf(a.player.id) || a.player.age - b.player.age);
 }
 
-function traineeAlert(): string {
-  const list = untrainedTrainees();
+/** `editor`: auf der Aufstellungsseite, dort gilt die Elf im Editor */
+function traineeAlert(editor = false): string {
+  const list = untrainedTrainees(editor);
   if (!list.length) return "";
   const t = TRAININGS[state.hrf!.team.trainingType]!;
   return `<div class="tw-alert trainee-alert"><b>Trainees ohne Training:</b> <span>Diese Woche in keinem Spiel auf einer „${esc(t.name)}“-Position.</span> ${list
-    .map((p) => `${starHtml(p.id)}<button type="button" class="linkbtn pname-link" data-detail="${p.id}">${esc(p.name)}</button> (${p.age})`)
+    .map(({ player: p, sources }) => `${starHtml(p.id)}<button type="button" class="linkbtn pname-link" data-detail="${p.id}">${esc(p.name)}</button> (${p.age})${sources.length ? ` <span class="sub">${sources.map(esc).join(", ")}</span>` : ""}`)
     .join(", ")}</div>`;
 }
 
@@ -1403,6 +1405,7 @@ function init() {
       week: state.week?.played,
       matchType: Number($<HTMLSelectElement>("#matchType").value) || 1,
       noTrain: state.noTrain,
+      protect: protectedStarters(),
     }),
     changed: () => {
       if (state.league) {

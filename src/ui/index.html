@@ -785,6 +785,7 @@ button.ic-pin{cursor:pointer}
 .trmode{border:1px solid var(--brand);border-left-width:4px;border-radius:8px;padding:10px 12px;margin:8px 0;background:var(--surface-2);font-size:13px}
 .trmode-top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
 .trmode-top span{flex:1 1 280px;color:var(--muted)}
+.unplayed-note{margin:8px 0 0}
 .tf-why{margin:6px 0 4px}
 .tf-group{margin-top:8px}
 .tf-head{font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px;display:flex;align-items:center;gap:8px}
@@ -1188,7 +1189,7 @@ select.training{border-color:var(--brand);font-weight:600}
         <button class="btn btn2" id="trainBestFill" title="Stärkste Elf in der Formation mit den meisten Trainingsplätzen, solange sie höchstens 2 % HatStats weniger hat als die stärkste Formation (nur Formationen ab der eingestellten Mindesterfahrung). Wie die Empfehlung fürs Ligaspiel auf der Seite Trainingswoche."><span>Stärkste Elf + Training</span><small>Trainingsformation</small></button>
         <button class="btn btn2" id="oppFill" title="Die Elf mit den höchsten HatStats, ohne Rücksicht auf den Gegner (Formationen ab der eingestellten Mindesterfahrung)."><span>Stärkste Elf</span><small>nur HatStats</small></button>
         <button class="btn btn2" id="trainingFill" title="Stellt den B-Kader auf (Trainingsgruppe von der Seite Trainingswoche). Auf die Trainingspositionen kommen die, die diese Woche noch nicht trainiert haben und am meisten davon haben. Ohne die Liste „Nicht trainieren“."><span>B-Kader</span><small>Trainingsgruppe</small></button>
-        <button class="btn btn2" id="unplayedFill" title="Stellt alle auf, die diese Trainingswoche noch nicht gespielt haben (Liga, Pokal oder Freundschaft), egal welcher Kader: die Besten ins Feld, der Rest auf die Bank, bis zu 3 werden eingewechselt."><span>Noch nicht gespielt</span><small>+ Einwechslungen</small></button>
+        <button class="btn btn2" id="unplayedFill" title="Mit Gegnercheck: gewinnen und trainieren. Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt, sonst spielt die beste Elf gegen den nächsten Gegner. Ohne Daten zum Gegner, oder auf Wunsch: nur Spieler, die diese Trainingswoche noch nicht gespielt haben, die Besten ins Feld, der Rest auf die Bank."><span>Noch nicht gespielt</span><small>+ Einwechslungen</small></button>
         <button class="btn" id="clearField">Feld leeren</button>
         <span class="sub" id="editorHint">Ziehen oder antippen, um Spieler zu setzen oder zu tauschen. Maus auf einem Spieler zeigt seine Karte, Antippen hält sie fest (Verhalten, Kapitän, Standards).</span>
       </div>

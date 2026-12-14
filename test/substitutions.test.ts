@@ -55,6 +55,15 @@ describe("Auswechslungs-Vorschläge", () => {
     });
   }
 
+  it("geschützte Spieler (Trainees mit offenen Trainingsminuten) werden in keinem Modus ausgewechselt", () => {
+    for (const mode of ["sieg", "ausgewogen", "training", "einsatz"] as const) {
+      const out = suggestSubstitutions({ lineup, byId, mode, training }).map((x) => x.playerOut);
+      expect(out.length).toBeGreaterThan(0);
+      const s = suggestSubstitutions({ lineup, byId, mode, training, protect: new Set(out) });
+      expect(s.filter((x) => out.includes(x.playerOut))).toEqual([]);
+    }
+  });
+
   it("Sieg: ohne Vorsprung-Bedingung nur Wechsel, die stärker machen", () => {
     for (const x of suggestSubstitutions({ lineup, byId, mode: "sieg", training })) {
       if (x.standing === SAFE_LEAD) expect(x.reason).toBe("einsatz");

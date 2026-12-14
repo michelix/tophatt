@@ -207,7 +207,7 @@ Verkaufskandidaten), mit einem gemeinsamen Budget: Das Höchstgebot hält den Ko
 <summary><b>Trainingswoche</b>: wer spielt wo, damit möglichst viele trainieren?</summary>
 <br>
 
-A-Kader und B-Kader, Plan für Liga-, Pokal- und Freundschaftsspiel nach Trainingsnutzen. Die Liste „Nicht trainieren“ hält Spieler, die verkauft oder entlassen werden, von den Trainingsplätzen fern. Auf der Aufstellungsseite stellt „Noch nicht gespielt“ alle auf, die diese Woche noch keinen Einsatz hatten, und wechselt bis zu 3 weitere von der Bank ein.
+A-Kader und B-Kader, Plan für Liga-, Pokal- und Freundschaftsspiel nach Trainingsnutzen. Die Liste „Nicht trainieren“ hält Spieler, die verkauft oder entlassen werden, von den Trainingsplätzen fern. Auf der Aufstellungsseite verbindet „Noch nicht gespielt“ mit Gegnercheck Sieg und Training: Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt (auch nach einem Kurzeinsatz auf anderer Position), sonst spielt die beste Elf gegen den Gegner; das Training darf höchstens 8 Punkte Siegchance kosten. Ohne Gegnerdaten oder mit „Nur wer noch nicht gespielt hat“ stellt der Knopf alle auf, die diese Woche noch keinen Einsatz hatten, und wechselt bis zu 3 weitere von der Bank ein.
 
 Sind beide Spiele der Woche gespielt, zeigt eine Karte bis zum Trainingsupdate die abgeschlossene Woche: wer voll, halb
 oder gar nicht trainiert hat. Alles darunter plant dann schon die nächste Woche.
