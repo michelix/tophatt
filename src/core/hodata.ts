@@ -452,7 +452,14 @@ export function applyHoSubskills(players: Player[], ho: HoData | null, hrfDate: 
       if (whole === p[k] && snap[k] > whole) subs[k] = snap[k] - whole;
     }
     p.subs = subs;
-    if (snap.form === p.form) p.formSub = snap.formSub;
+    // 0 heißt „nicht berechnet“: So speichert HO alle Spieler, wenn man die Aufstellung aus TopHatt importiert, um sie zu
+    // senden. Dann gilt der letzte Wert aus einem normalen Download, sonst bleibt die Schätzung.
+    if (snap.formSub > 0) {
+      if (snap.form === p.form) p.formSub = snap.formSub;
+    } else {
+      const known = list.filter((x) => x.formSub > 0 && x.date.getTime() <= snap.date.getTime());
+      if (known.length) p.formSub = known.reduce((a, b) => (b.date.getTime() >= a.date.getTime() ? b : a)).formSub;
+    }
     n++;
   }
   return n;
