@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright © 2026 michelix
 // Trophäenschrank für den Spielmodus. Jede Trophäe ist eine Zählung aus vorhandenen Daten;
-// fehlt die Quelle, ist die Zahl null (unbekannt) und nicht 0.
+// fehlt die Quelle, ist die Zahl null (unbekannt) und nicht 0. Es zählt nur, was seit der
+// Vereinsübernahme geschah: Spiele davor hat ein anderer Manager (oder der Computer) bestritten.
 
 import { SKILL_DE, type WeekSnapshot, skillChanges } from "./history";
 import type { HoData, HoMatch } from "./hodata";
@@ -32,6 +33,16 @@ export interface TrophyInput {
   weeks: WeekSnapshot[];
   /** Spieler aus der eigenen Jugend (youthPlayers), neueste zuerst; null = unbekannt */
   homegrown: string[] | null;
+  /** Vereinsübernahme (takeover); Spiele und Wochen davor zählen nicht. Fehlt sie, zählt alles. */
+  since?: Date | null;
+}
+
+/** Wann der Manager den Verein übernommen hat ([basics] activationDate), null wenn unbekannt */
+export function takeover(hrf: Hrf): Date | null {
+  const raw = parseSections(hrf.raw).find((s) => s.name.toLowerCase() === "basics")?.props.get("activationdate");
+  if (!raw) return null;
+  const d = new Date(raw.replace(" ", "T"));
+  return Number.isNaN(d.getTime()) ? null : d;
 }
 
 /**
@@ -55,8 +66,10 @@ const BIG_WIN = 4;
 
 export function trophies(i: TrophyInput): Trophy[] {
   const { ho } = i;
+  const since = i.since?.getTime() ?? -Infinity;
+  const weeks = i.weeks.filter((w) => !w.hrfDate || new Date(w.hrfDate.replace(" ", "T")).getTime() >= since);
   const games = (ho?.matches ?? [])
-    .filter((m) => m.finished && COMPETITIVE.includes(m.type) && (m.homeId === ho!.teamId || m.awayId === ho!.teamId) && m.homeGoals >= 0 && m.awayGoals >= 0)
+    .filter((m) => m.finished && m.date.getTime() >= since && COMPETITIVE.includes(m.type) && (m.homeId === ho!.teamId || m.awayId === ho!.teamId) && m.homeGoals >= 0 && m.awayGoals >= 0)
     .sort((a, z) => z.date.getTime() - a.date.getTime())
     .map((m) => {
       const home = m.homeId === ho!.teamId;
@@ -86,7 +99,7 @@ export function trophies(i: TrophyInput): Trophy[] {
   }
   const hat = hattricks?.[0];
 
-  const ups = i.weeks.slice(1).flatMap((w, k) => skillChanges(i.weeks[k], w).filter((u) => u.to > u.from && u.skill !== "stamina"));
+  const ups = weeks.slice(1).flatMap((w, k) => skillChanges(weeks[k], w).filter((u) => u.to > u.from && u.skill !== "stamina"));
   const lastUp = ups[ups.length - 1];
 
   return [
@@ -97,8 +110,8 @@ export function trophies(i: TrophyInput): Trophy[] {
     { key: "pokal", title: "Pokalabend", how: "Ein Pokalspiel gewinnen", ...fromGames(wins.filter((g) => g.m.type === 3)) },
     { key: "weisseweste", title: "Weiße Weste", how: "Pflichtspiel ohne Gegentor", ...fromGames(games.filter((g) => g.them === 0)) },
     { key: "ausverkauft", title: "Ausverkauft", how: "Heimspiel ohne freien Platz", count: i.soldOut ? i.soldOut.length : null, detail: i.soldOut?.[0] ? `gegen ${i.soldOut[0]}` : "" },
-    { key: "tabelle", title: "Tabellenführer", how: "Eine Woche auf Platz 1 stehen", count: i.weeks.length ? i.weeks.filter((w) => w.team.leaguePosition === 1).length : null, detail: "" },
-    { key: "training", title: "Trainingserfolg", how: "Ein Spieler steigt eine Stufe auf", count: i.weeks.length > 1 ? ups.length : null, detail: lastUp ? `${lastUp.name}: ${SKILL_DE[lastUp.skill]}` : "" },
+    { key: "tabelle", title: "Tabellenführer", how: "Eine Woche auf Platz 1 stehen", count: weeks.length ? weeks.filter((w) => w.team.leaguePosition === 1).length : null, detail: "" },
+    { key: "training", title: "Trainingserfolg", how: "Ein Spieler steigt eine Stufe auf", count: weeks.length > 1 ? ups.length : null, detail: lastUp ? `${lastUp.name}: ${SKILL_DE[lastUp.skill]}` : "" },
     { key: "eigen", title: "Eigengewächs", how: "Ein Spieler aus der eigenen Jugend im Kader", count: i.homegrown ? i.homegrown.length : null, detail: i.homegrown?.[0] ?? "" },
   ];
 }

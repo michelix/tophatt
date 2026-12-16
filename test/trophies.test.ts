@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseHoData } from "../src/core/hodata";
 import { parseHrf } from "../src/core/hrf";
-import { trophies, type TrophyInput, youthPlayers } from "../src/core/trophies";
+import { takeover, trophies, type TrophyInput, youthPlayers } from "../src/core/trophies";
 
 const OWN = 10;
 const OPP = 20;
@@ -62,6 +62,20 @@ describe("Trophäen", () => {
     expect(hrf.players.filter((p) => p.homegrown).length).toBe(20);
     expect(youthPlayers(hrf)).toHaveLength(2);
     expect(youthPlayers(parseHrf(text.replace(/^activationDate=.*$/m, "")))).toBeNull();
+  });
+  it("zählt nur Spiele und Wochen seit der Vereinsübernahme", () => {
+    const i = input([match(5, 0), match(4, 0), match(3, 0), match(1, 0)], {}, { since: new Date("2026-10-03T00:00:00") });
+    expect(get(i, "kantersieg").count).toBe(0);
+    expect(get(i, "weisseweste").count).toBe(2);
+    expect(get(i, "serie").count).toBe(0);
+    expect(get({ ...i, since: null }, "kantersieg").count).toBe(2);
+    const week = (date: string, pos: number) => ({ week: date, hrfDate: `${date} 10:00:00`, team: { leaguePosition: pos }, squad: [] }) as never;
+    expect(get(input([], {}, { weeks: [week("2026-09-25", 1), week("2026-10-09", 1)], since: new Date("2026-10-01T00:00:00") }), "tabelle").count).toBe(1);
+  });
+  it("Übernahmedatum aus dem HRF", () => {
+    const text = readFileSync(new URL("./fixtures/team.hrf", import.meta.url), "utf8");
+    expect(takeover(parseHrf(text))?.toISOString().slice(0, 10)).toBe("2026-10-07");
+    expect(takeover(parseHrf(text.replace(/^activationDate=.*$/m, "")))).toBeNull();
   });
   it("ausverkauftes Haus", () => {
     expect(get(input([], {}, { soldOut: ["Die", "Andere"] }), "ausverkauft")).toMatchObject({ count: 2, detail: "gegen Die" });
