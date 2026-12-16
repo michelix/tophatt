@@ -59,7 +59,7 @@ const GROUP_ROLE: Record<LineupSector, number> = {
 /** Wochen bis „in zwei Saisons“ */
 export const PLAN_WEEKS = 32;
 /** Ein Talent ist höchstens so alt … */
-export const TALENT_MAX_AGE = 21;
+export const TALENT_MAX_AGE = 22;
 /** … und erreicht in zwei Saisons mindestens diesen Anteil an den Stammspielern seines Mannschaftsteils */
 export const TALENT_SHARE = 0.85;
 /** Ersatz zählt ab diesem Anteil am schwächsten Stammspieler als brauchbar (gleichwertig ab 85 %) */
