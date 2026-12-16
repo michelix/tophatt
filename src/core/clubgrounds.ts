@@ -11,6 +11,8 @@ export type BuildingKey = "stadion" | "kabine" | "training" | "jugend" | "transf
 export interface Room {
   key: BuildingKey;
   title: string;
+  /** kurzer Name für die Leiste unten auf dem Handy */
+  short: string;
   /** Seiten in diesem Gebäude; die erste öffnet sich beim Klick */
   views: { view: string; name: string }[];
 }
@@ -19,11 +21,12 @@ export interface Room {
 export const GROUNDS_VIEW = "gelaende";
 
 export const ROOMS: Room[] = [
-  { key: "stadion", title: "Stadion", views: [{ view: "stadion", name: "Stadion" }, { view: "spielplan", name: "Spielplan & Tabelle" }, { view: GROUNDS_VIEW, name: "Vereinsgelände" }] },
-  { key: "kabine", title: "Kabine", views: [{ view: "aufstellung", name: "Aufstellung" }, { view: "kader", name: "Kader" }, { view: "schwachstellen", name: "Schwachstellen" }] },
+  { key: "stadion", title: "Stadion", short: "Stadion", views: [{ view: "stadion", name: "Stadion" }, { view: "spielplan", name: "Spielplan & Tabelle" }, { view: GROUNDS_VIEW, name: "Vereinsgelände" }] },
+  { key: "kabine", title: "Kabine", short: "Kabine", views: [{ view: "aufstellung", name: "Aufstellung" }, { view: "kader", name: "Kader" }, { view: "schwachstellen", name: "Schwachstellen" }] },
   {
     key: "training",
     title: "Trainingsplatz",
+    short: "Training",
     views: [
       { view: "training", name: "Trainingswoche" },
       { view: "fortschritt", name: "Trainingsfortschritt" },
@@ -31,10 +34,10 @@ export const ROOMS: Room[] = [
       { view: "trainer", name: "Trainer & Effizienz" },
     ],
   },
-  { key: "jugend", title: "Jugendakademie", views: [{ view: "jugend", name: "Jugend" }] },
-  { key: "transfers", title: "Transfermarkt", views: [{ view: "transfers", name: "Transfers" }, { view: "kaderplanung", name: "Kaderplanung" }] },
-  { key: "buero", title: "Büro", views: [{ view: "finanzen", name: "Finanzen" }, { view: "verlauf", name: "Verlauf" }] },
-  { key: "spaeher", title: "Späherturm", views: [{ view: "gegner", name: "Gegner-Check" }] },
+  { key: "jugend", title: "Jugendakademie", short: "Jugend", views: [{ view: "jugend", name: "Jugend" }] },
+  { key: "transfers", title: "Transfermarkt", short: "Transfers", views: [{ view: "transfers", name: "Transfers" }, { view: "kaderplanung", name: "Kaderplanung" }] },
+  { key: "buero", title: "Büro", short: "Büro", views: [{ view: "finanzen", name: "Finanzen" }, { view: "verlauf", name: "Verlauf" }] },
+  { key: "spaeher", title: "Späherturm", short: "Späher", views: [{ view: "gegner", name: "Gegner-Check" }] },
 ];
 
 export const roomOf = (view: string): Room | null => ROOMS.find((r) => r.views.some((v) => v.view === view)) ?? null;

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright © 2026 michelix
-// Spielmodus: der Stadionblick als Startseite, das Vereinsgelände, die Wochenziele und die Raumleiste auf den anderen Seiten.
+// Spielmodus: der Stadionblick als Startseite, das Vereinsgelände, die Wochenziele, die Gebäudeleiste und das Menü nach Gebäuden.
 
 import { parseArena, totalSeats } from "../core/arena";
-import { type GroundsFacts, clubBuildings, roomOf, stadiumTier, weekGoals } from "../core/clubgrounds";
+import { type Building, type BuildingKey, type GroundsFacts, ROOMS, clubBuildings, roomOf, stadiumTier, weekGoals } from "../core/clubgrounds";
 import { euro } from "../core/history";
 import { MATCH_TYPE_DE } from "../core/hodata";
 import { GROUNDS, signSpot } from "../core/grounds-map";
@@ -186,19 +186,75 @@ function celebrate() {
   setTimeout(() => stage.classList.remove("lit"), 2600);
 }
 
-/** Leiste über jeder Seite: zurück zur Startseite und die anderen Seiten desselben Gebäudes */
+const ICON: Record<BuildingKey | "start", string> = {
+  start: `<path d="M3 11l9-8 9 8M6 9v11h12V9"/>`,
+  stadion: `<ellipse cx="12" cy="12" rx="9" ry="6"/><ellipse cx="12" cy="12" rx="4.5" ry="2.5"/><path d="M3 12v3c0 3.3 4 6 9 6s9-2.7 9-6v-3"/>`,
+  kabine: `<path d="M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3q-4 3-8 0z"/>`,
+  training: `<path d="M6 4v16M18 4v16M6 12h12M3 8v8M21 8v8"/>`,
+  jugend: `<circle cx="12" cy="6" r="3"/><path d="M8 21v-6l-2-3 3-2h6l3 2-2 3v6"/>`,
+  transfers: `<path d="M4 8h14l-4-4M20 16H6l4 4"/>`,
+  buero: `<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 13h18"/>`,
+  spaeher: `<path d="M8 21l2-14h4l2 14M7 7h10l-1-4H8zM9 14h6"/>`,
+};
+const icon = (k: BuildingKey | "start") => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+
+/** zuletzt besuchte Seite je Gebäude: Ein Klick aufs Gebäude führt dorthin zurück */
+const lastView = new Map<BuildingKey, string>();
+/** Schilder (Status, offen) der Gebäude; neu berechnet, wenn sich die Daten ändern */
+let signs = new Map<BuildingKey, Building>();
+
+function refreshSigns() {
+  if (!state.hrf) return;
+  signs = new Map(clubBuildings(facts(app.weekStepsNow(), seatsNow())).map((b) => [b.key, b]));
+}
+
+/**
+ * Gebäudeleiste auf jeder Seite des Spielmodus: alle Gebäude mit einem Klick erreichbar, das aktuelle hervorgehoben,
+ * darunter die Seiten dieses Gebäudes. Sie bleibt beim Scrollen stehen; auf dem Handy stehen die Gebäude unten.
+ */
 export function renderRoomBar(view: string) {
   const bar = $("#roomBar");
-  const room = isGame() && state.hrf ? roomOf(view) : null;
-  bar.hidden = !room;
-  bar.innerHTML = room
-    ? `<a class="btn g-back-btn" href="#spieltag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9v11h12V9"/></svg>Startseite</a>
-      <b>${esc(room.title)}</b>${room.views.length > 1 ? room.views.map((v) => `<a class="g-tab" href="#${v.view}"${v.view === view ? ' aria-current="page"' : ""}>${esc(v.name)}</a>`).join("") : ""}`
+  const on = isGame() && !!state.hrf;
+  bar.hidden = !on;
+  document.documentElement.classList.toggle("g-barred", on);
+  if (!on) {
+    bar.innerHTML = "";
+    return;
+  }
+  if (!signs.size) refreshSigns();
+  const room = roomOf(view);
+  if (room) lastView.set(room.key, view);
+  const home = view === "spieltag";
+  const cur = (yes: boolean, how = "page") => (yes ? ` aria-current="${how}"` : "");
+  const buildings = ROOMS.map((r) => {
+    const sign = signs.get(r.key);
+    const here = room?.key === r.key;
+    const href = here ? r.views[0].view : (lastView.get(r.key) ?? r.views[0].view);
+    return `<a href="#${href}" class="g-b${sign?.alert ? " alert" : ""}"${cur(here, "true")} title="${esc(r.title)}${sign ? `: ${esc(sign.status)}` : ""}">${icon(r.key)}<span class="g-l">${esc(r.title)}</span><span class="g-s">${esc(r.short)}</span></a>`;
+  }).join("");
+  const tabs = room
+    ? `<div class="g-rooms"><b>${esc(room.title)}</b>${room.views.length > 1 ? room.views.map((v) => `<a class="g-tab" href="#${v.view}"${cur(v.view === view)}>${esc(v.name)}</a>`).join("") : ""}</div>`
     : "";
+  bar.innerHTML = `<div class="g-bld"><a href="#spieltag" class="g-b g-home"${cur(home)} title="Startseite">${icon("start")}<span class="g-l">Start</span><span class="g-s">Start</span></a>${buildings}</div>${tabs}`;
+  // auf schmalen Schirmen scrollen die Seiten-Reiter seitlich: den aktuellen sichtbar machen
+  const rooms = bar.querySelector<HTMLElement>(".g-rooms");
+  const tab = rooms?.querySelector<HTMLElement>(".g-tab[aria-current]");
+  if (rooms && tab) rooms.scrollLeft = Math.max(0, tab.offsetLeft - (rooms.clientWidth - tab.offsetWidth) / 2);
+}
+
+/** Menü (☰) im Spielmodus: dieselben Gebäude wie die Leiste, mit allen Seiten */
+function renderGameNav() {
+  const nav = $("#gameNav");
+  if (nav.firstChild) return;
+  const svgOf = (view: string) => document.querySelector(`.sidenav nav > a[data-view="${view}"] svg`)?.outerHTML ?? "";
+  nav.innerHTML = `<a href="#spieltag" data-view="spieltag">${icon("start")}Startseite</a>${ROOMS.map(
+    (r) => `<div class="navgroup">${esc(r.title)}</div>${r.views.map((v) => `<a href="#${v.view}" data-view="${v.view}">${svgOf(v.view) || icon(r.key)}${esc(v.name)}</a>`).join("")}`,
+  ).join("")}`;
 }
 
 /** alles, was nur der Spielmodus zeigt */
 export function renderGame(view: string) {
+  refreshSigns();
   renderStage();
   renderGrounds();
   renderRoomBar(view);
@@ -207,6 +263,10 @@ export function renderGame(view: string) {
 
 export function initGame() {
   initMatchday();
+  renderGameNav();
+  // die Leiste bleibt direkt unter der Kopfzeile stehen, deren Höhe je nach Breite schwankt
+  const top = document.querySelector<HTMLElement>(".top");
+  if (top && "ResizeObserver" in window) new ResizeObserver(() => document.documentElement.style.setProperty("--top-h", `${top.offsetHeight}px`)).observe(top);
   $("#stage").addEventListener("click", (e) => {
     if ((e.target as HTMLElement).closest("#matchdayBtn")) return openMatchday();
     if (!(e.target as HTMLElement).closest("#motionBtn")) return;
