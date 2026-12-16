@@ -4,7 +4,7 @@ import { parseHrf } from "../src/core/hrf";
 import { type Player, Role, defaultMatchSettings } from "../src/core/model";
 import { HATSTATS_OBJECTIVE, optimizeLineup } from "../src/core/optimizer";
 import { DEV_SKILLS, type ProjectionPoint } from "../src/core/development";
-import { B_SIZE, planWholeSquad, tiersFromPlan } from "../src/core/squadplan";
+import { B_SIZE, TALENT_MAX_AGE, planWholeSquad, tiersFromPlan } from "../src/core/squadplan";
 import { TRAININGS, trainingPriority } from "../src/core/training";
 
 const hrf = parseHrf(readFileSync(new URL("./fixtures/team.hrf", import.meta.url), "utf8"));
@@ -177,8 +177,15 @@ describe("Talente mit Training", () => {
     expect(q.players.find((y) => y.player.id === k.player.id)!.laterTrained).toBeDefined();
   });
 
-  it("über 21 zählt nur die normale Prognose", () => {
-    const old = base.players.find((x) => x.role === "surplus" && x.player.age > 21);
+  it("mit 22 kann ein Spieler noch Talent sein", () => {
+    const young = base.players.filter((x) => x.player.age <= 21 && x.group !== "goal" && (x.role === "surplus" || x.role === "bsquad")).sort((a, b) => a.player.age - b.player.age)[0].player;
+    const players = hrf.players.map((p) => (p.id === young.id ? { ...p, age: 22 } : p));
+    const p = planWholeSquad(players, positions, flat(), { training: t, own: { [young.id]: "R" }, trainedProjection: flat({ [young.id]: 4 }) });
+    expect(p.players.find((y) => y.player.id === young.id)!.role).toBe("talent");
+  });
+
+  it("über der Talent-Grenze zählt nur die normale Prognose", () => {
+    const old = base.players.find((x) => x.role === "surplus" && x.player.age > TALENT_MAX_AGE);
     if (!old) return;
     const p = planWholeSquad(hrf.players, positions, flat(), { training: t, trainedProjection: flat({ [old.player.id]: 4 }) });
     const x = p.players.find((y) => y.player.id === old.player.id)!;
