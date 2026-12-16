@@ -12684,6 +12684,12 @@
    "Bacheca dei trofei",
    "Gablota z trofeami"
   ],
+  "Seit der Vereinsübernahme am {0}": [
+   "Since you took over the club on {0}",
+   "Desde que tomaste el club el {0}",
+   "Da quando hai rilevato il club il {0}",
+   "Od przejęcia klubu {0}"
+  ],
   "{0} von {1} geholt": [
    "{0} of {1} won",
    "{0} de {1} conseguidos",
