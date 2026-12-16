@@ -52,6 +52,8 @@ describe("Räume", () => {
   it("findet das Gebäude einer Seite", () => {
     expect(roomOf("schwachstellen")?.key).toBe("kabine");
     expect(roomOf("spieltag")).toBeNull();
+    // kurze Namen passen in die Leiste unten auf dem Handy
+    for (const r of ROOMS) expect(r.short.length).toBeLessThanOrEqual(9);
   });
 });
 

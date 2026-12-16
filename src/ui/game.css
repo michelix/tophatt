@@ -53,15 +53,51 @@
   .sidenav.open{transform:none;visibility:visible}
 }
 
-/* Leiste auf den anderen Seiten */
+/* Gebäudeleiste: auf jeder Seite, bleibt beim Scrollen unter der Kopfzeile stehen */
 :root[data-skin="game"]{
-  #roomBar{display:flex;align-items:stretch;flex-wrap:wrap;margin:16px 0 0;background:var(--g-plum);color:#fff;border-left:6px solid var(--g-gold)}
+  #roomBar{position:sticky;top:var(--top-h,61px);z-index:4;margin:16px 0 0;background:var(--g-plum);color:#fff;border-left:6px solid var(--g-gold);box-shadow:0 6px 14px -10px rgba(0,0,0,.5)}
   #roomBar[hidden]{display:none}
-  #roomBar>b{font:700 19px/1.2 var(--g-display);padding:12px 18px;align-self:center}
-  .g-back-btn{background:none;border:0;border-right:1px solid rgba(255,255,255,.18);color:#fff;border-radius:0;padding:10px 16px}
-  .g-back-btn:hover,.g-tab:hover{background:rgba(255,255,255,.1)}
-  .g-tab{color:#e2d8ee;text-decoration:none;font-weight:600;font-size:14px;padding:12px 14px;display:flex;align-items:center;border-bottom:3px solid transparent;border-top:3px solid transparent}
-  .g-tab[aria-current]{color:#fff;border-bottom-color:var(--g-gold)}
+  .g-bld{display:flex;overflow-x:auto;scrollbar-width:none}
+  .g-b{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;padding:10px 8px;color:#e2d8ee;text-decoration:none;font-weight:600;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent}
+  .g-b svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  .g-b:hover{background:rgba(255,255,255,.1);color:#fff}
+  .g-b[aria-current]{background:rgba(255,255,255,.14);color:#fff;border-bottom-color:var(--g-gold)}
+  .g-b.alert::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:#e0603f;box-shadow:0 0 0 2px var(--g-plum)}
+  .g-s{display:none}
+  .g-home{flex:0 0 auto;border-right:1px solid rgba(255,255,255,.18)}
+  .g-rooms{display:flex;align-items:stretch;overflow-x:auto;scrollbar-width:none;background:var(--surface);color:var(--ink);border-top:1px solid rgba(255,255,255,.18);border-bottom:1px solid var(--line)}
+  .g-rooms>b{font:700 17px/1.2 var(--g-display);padding:10px 16px;align-self:center;white-space:nowrap}
+  .g-tab{color:var(--ink-2);text-decoration:none;font-weight:600;font-size:14px;padding:10px 14px;display:flex;align-items:center;white-space:nowrap;border-bottom:3px solid transparent}
+  .g-tab:hover{background:var(--surface-2);color:var(--ink)}
+  .g-tab[aria-current]{color:var(--ink);border-bottom-color:var(--g-gold)}
+  /* Menü (☰) nach Gebäuden: die klassische Einteilung ausblenden */
+  .sidenav nav>:is(.navgroup,a[data-view]){display:none}
+  .game-nav{display:flex;flex-direction:column;gap:2px}
+}
+/* mittelbreit: nur Symbole mit kurzem Namen */
+@media (max-width:1100px){
+  :root[data-skin="game"]{
+    .g-b{flex-direction:column;gap:2px;font-size:11px;padding:7px 2px 5px}
+    .g-l{display:none}
+    .g-s{display:inline}
+  }
+}
+/* Handy: Gebäude als feste Leiste unten, die Seiten des Gebäudes oben */
+@media (max-width:760px){
+  :root[data-skin="game"]{
+    #roomBar{margin:12px -12px 0;border-left:0;box-shadow:none;background:none}
+    .g-bld{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--g-plum);padding-bottom:env(safe-area-inset-bottom);border-top:2px solid var(--g-gold);overflow:visible}
+    .g-b{font-size:9.5px;padding:7px 1px 6px;border-bottom:0;border-top:3px solid transparent}
+    .g-s{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+    .g-b[aria-current]{border-top-color:var(--g-gold)}
+    .g-b.alert::after{top:5px;right:calc(50% - 16px)}
+    .g-home{border-right:0;flex:1 1 0}
+    .g-rooms{border-top:0;box-shadow:0 6px 14px -10px rgba(0,0,0,.5)}
+    .g-rooms>b{font-size:15px;padding:9px 12px}
+    .g-rooms>b:not(:only-child){display:none}
+    .g-tab{font-size:13px;padding:9px 10px}
+  }
+  :root[data-skin="game"].g-barred .content{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 }
 
 /* Startseite: Stadionblick */

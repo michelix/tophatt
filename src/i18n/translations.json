@@ -12822,6 +12822,24 @@
    "Un giocatore del proprio vivaio in rosa",
    "Zawodnik z własnej akademii w kadrze"
   ],
+  "Späher": [
+   "Scouts",
+   "Ojeadores",
+   "Osservatori",
+   "Zwiadowcy"
+  ],
+  "Vereinsgebäude": [
+   "Club buildings",
+   "Edificios del club",
+   "Edifici del club",
+   "Budynki klubu"
+  ],
+  "Start": [
+   "Home",
+   "Inicio",
+   "Home",
+   "Start"
+  ],
   "Trophäen": [
    "Trophies",
    "Trofeos",
