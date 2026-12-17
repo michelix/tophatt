@@ -3,11 +3,14 @@
 // Trainee-Sterne und künftige Trainer in der Oberfläche: Vorschlag, eigene Wahl (im Browser gespeichert), Anzeige am Namen.
 
 import { type StarRating, type Stars, effectiveStars, nextOwnStars } from "../core/trainees";
+import type { Hrf } from "../core/model";
+import { type TrainerCandidate, staffFromHrf, suggestCoach } from "../core/staff";
 import { esc } from "./html";
 import { readText, writeText } from "./storage";
 
 const STARS_KEY = "tophatt.stars";
 const COACH_KEY = "tophatt.futureCoach";
+const NO_COACH_KEY = "tophatt.noCoach";
 const TRAINER_PLAN_KEY = "tophatt.trainerPlan";
 
 
@@ -34,7 +37,10 @@ const own: Record<number, number> = (() => {
   if (o && typeof o === "object") for (const [k, v] of Object.entries(o)) if (v === 0 || v === 1 || v === 2 || v === 3) out[Number(k)] = v;
   return out;
 })();
-const ownCoaches = new Set<number>(((a) => (Array.isArray(a) ? a.filter((x): x is number => typeof x === "number") : []))(read<unknown>(COACH_KEY, [])));
+const readIds = (key: string) => new Set<number>(((a) => (Array.isArray(a) ? a.filter((x): x is number => typeof x === "number") : []))(read<unknown>(key, [])));
+const ownCoaches = readIds(COACH_KEY);
+/** abgelehnte Trainer-Vorschläge */
+const noCoaches = readIds(NO_COACH_KEY);
 
 export function setSuggestedStars(m: Map<number, StarRating>) {
   suggested = m;
@@ -118,4 +124,29 @@ export function toggleOwnCoach(id: number) {
   if (ownCoaches.has(id)) ownCoaches.delete(id);
   else ownCoaches.add(id);
   write(COACH_KEY, [...ownCoaches]);
+  if (noCoaches.delete(id)) write(NO_COACH_KEY, [...noCoaches]);
+}
+/** Vorschlag ablehnen: Dann kommt der nächste Kandidat dran, falls sich einer lohnt */
+export function dismissCoach(id: number) {
+  noCoaches.add(id);
+  write(NO_COACH_KEY, [...noCoaches]);
+}
+
+let staffOf: Hrf | null = null;
+let staff: { candidates: TrainerCandidate[]; level: number | null } = { candidates: [], level: null };
+/** Trainer-Kandidaten und Stufe des jetzigen Trainers, einmal je geladener Datei gelesen */
+export function coachStaff(hrf: Hrf) {
+  if (hrf !== staffOf) {
+    const s = staffFromHrf(hrf.raw);
+    staffOf = hrf;
+    staff = { candidates: s.candidates, level: s.trainer?.level || null };
+  }
+  return staff;
+}
+/** Vorschlag für den künftigen Trainer, nur solange der Nutzer selbst keinen gewählt hat */
+export function suggestedCoach(hrf: Hrf): TrainerCandidate | null {
+  const squad = new Set(hrf.players.map((p) => p.id));
+  if ([...futureCoaches()].some((id) => squad.has(id))) return null;
+  const { candidates, level } = coachStaff(hrf);
+  return suggestCoach(candidates.filter((c) => squad.has(c.id)), level, noCoaches);
 }

@@ -162,7 +162,7 @@ export function inspectCardHtml(pid: number, pinned: boolean, pick: Pick): strin
   return `${handle}<div class="ic-top"><div class="ic-av tk-${tier}">${avatarHtml(p.id, state.ho?.avatars, shirtNo(p))}</div>
       <div class="ic-id"><h4>${shirtNo(p) ? `<small>${shirtNo(p)}</small>` : ""}${esc(p.name)}</h4>
         <div class="ic-sub">${p.age} Jahre, ${p.ageDays} Tage · ${esc(where)} · ${TIER_NAME[tier]}</div>
-        <div class="ic-kv"><span>TSI <b>${p.tsi.toLocaleString(loc())}</b></span><span>Gehalt <b>${p.salary.toLocaleString(loc())} €</b></span><span>Erfahrung <b>${p.experience}</b> · Führung <b>${p.leadership}</b></span>${p.specialtyLabel ? `<span>✦ <b>${esc(p.specialtyLabel)}</b></span>` : ""}</div>
+        <div class="ic-kv"><span>TSI <b>${p.tsi.toLocaleString(loc())}</b></span><span>Gehalt <b>${p.salary.toLocaleString(loc())} €</b></span><span>Erfahrung <b>${skillName(p.experience)}</b> · Führung <b>${skillName(p.leadership)}</b></span>${p.specialtyLabel ? `<span>✦ <b>${esc(p.specialtyLabel)}</b></span>` : ""}</div>
       </div>${pin}</div>
     <div class="ic-fk"><span>Form</span>${bar(p.form, 8, lvl(p.form))}<b>${p.form} ${skillName(p.form)}</b><span>Kondition</span>${bar(p.stamina, 9, lvl(p.stamina))}<b>${p.stamina} ${skillName(p.stamina)}</b></div>
     ${chips.length ? `<div class="ic-chips">${chips.join("")}</div>` : ""}

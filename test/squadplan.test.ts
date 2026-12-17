@@ -118,6 +118,25 @@ describe("Kaderplanung für den ganzen Kader", () => {
     expect(table).toContain("sp-coach");
   });
 
+  it("vorgeschlagener Trainer: nie überzählig, begründet, als Schritt genannt und als Vorschlag gekennzeichnet", () => {
+    const t = TRAININGS[8];
+    const inB = planWholeSquad(hrf.players, positions, flat(), { training: t }).players.find((x) => x.role === "bsquad" && x.group !== "goal")!.player;
+    const p = planWholeSquad(hrf.players, positions, flat(), { training: t, exclude: new Set([inB.id]), suggestedCoach: { id: inB.id, maxLevel: 5, currentLevel: 3 } });
+    const x = p.players.find((y) => y.player.id === inB.id)!;
+    expect(x.role).toBe("coach");
+    expect(x.futureCoach).toBe(true);
+    expect(x.coachSuggested).toBe(true);
+    expect(x.reason).toContain("bis Stufe 5");
+    expect(p.actions.find((a) => a.kind === "coach")!.players).toEqual([inB.id]);
+    const html = planViewHtml(p, [], "deiner Aufstellung", "coach");
+    expect(html).toContain("Künftiger Trainer (1)");
+    expect(html).toContain("Trainer-Vorschlag");
+    // eigene Wahl: kein Vorschlag, kein Schritt
+    const own = planWholeSquad(hrf.players, positions, flat(), { training: t, exclude: new Set([inB.id]), futureCoaches: new Set([inB.id]) });
+    expect(own.players.every((y) => !y.coachSuggested)).toBe(true);
+    expect(own.actions.some((a) => a.kind === "coach")).toBe(false);
+  });
+
   it("Einteilung für die Trainingswoche: Stammspieler A, Ersatz und B-Kader B, sonst Rest", () => {
     const p = planWholeSquad(hrf.players, positions, flat(), { training: TRAININGS[8] });
     const tiers = tiersFromPlan(p);

@@ -25,9 +25,10 @@ import { renderFinance } from "./finance-view";
 import { renderArena } from "./arena-view";
 import { renderLeagueCheck } from "./league-view";
 import { parseArena } from "../core/arena";
-import { currentTrainerLevel, initTrainerPage, renderTrainerPage } from "./trainer";
+import { initTrainerPage, renderTrainerPage } from "./trainer";
 import { matchLogSection } from "./matchlog-view";
-import { levelName, maxTrainerLevelForExperience } from "../core/staff";
+import { levelName, maxTrainerLevelForExperience, weeksInClub } from "../core/staff";
+import { playerTraits } from "../core/traits";
 import { renderProgress } from "./progress-view";
 import { renderYouth } from "./youth-view";
 import { hoYouthTraining, parseYouth } from "../core/youth";
@@ -37,7 +38,7 @@ import { teamPlayers } from "../core/hodata";
 import { ROLE_DE as PLAN_ROLE_DE, TALENT_MAX_AGE, tiersFromPlan } from "../core/squadplan";
 import { type PlanFilter, coachHint, planViewHtml } from "./plan-view";
 import { suggestStars } from "../core/trainees";
-import { cycleStars, isOwnCoach, plannedCoach, resetOwnStars, restoreOwnStars, setSuggestedStars, starHtml, starMap, starsOf, toggleOwnCoach } from "./stars";
+import { coachStaff, cycleStars, dismissCoach, isOwnCoach, plannedCoach, resetOwnStars, restoreOwnStars, setSuggestedStars, starHtml, starMap, starsOf, suggestedCoach, toggleOwnCoach } from "./stars";
 import { avatarHtml, cutoutAvatars } from "./avatar";
 import { SETTLED_EXPERIENCE } from "../core/portfolio";
 import { loc } from "../core/locale";
@@ -800,10 +801,6 @@ function renderPlayerCard() {
   const wf = weekFactor(wk);
 
   const chips = [
-    `Form ${p.form}`,
-    `Kondition ${p.stamina}`,
-    `Erfahrung ${p.experience}`,
-    `Führung ${p.leadership}`,
     ...(p.specialtyLabel ? [`Spezialität: ${p.specialtyLabel}`] : []),
   ].map((x) => `<span class="pc-chip">${esc(x)}</span>`);
   if (p.injury > 0) chips.push(`<span class="pc-chip bad">verletzt, ${p.injury} ${p.injury === 1 ? "Woche" : "Wochen"}</span>`);
@@ -817,6 +814,12 @@ function renderPlayerCard() {
     .map((x) => `<button type="button" class="kd-btn kd-${x}${tier === x ? " on" : ""}" data-pctier="${x}" title="${TIER_NAME[x]}">${x === "R" ? "–" : x}</button>`)
     .join("");
 
+  const traits = playerTraits(p)
+    .map(
+      (x) => `<div class="pc-trait ${x.tone}"><div class="pc-sk"><span>${x.label}</span><span class="pc-bar"><i style="width:${Math.min(100, (x.value / x.max) * 100).toFixed(1)}%"></i></span><span class="v"><b>${x.word}</b> <small>${x.value}</small></span></div><div class="sub">${x.note}</div></div>`,
+    )
+    .join("");
+
   const hist = state.ho?.history.get(p.id);
   const start = startSkills(p);
   const skills: DevSkill[] = ["keeper", "defending", "playmaking", "winger", "passing", "scoring", "setPieces"];
@@ -826,14 +829,14 @@ function renderPlayerCard() {
     .map((s) => {
       const v = start[s];
       const tr = s === trainedSkill;
-      return `<div class="pc-sk${tr ? " tr" : ""}"><span>${tr ? "<b>" : ""}${DEV_SKILL_DE[s]}${tr ? "</b>" : ""}</span><span class="pc-bar"><i style="width:${Math.min(100, (v / 20) * 100).toFixed(1)}%"></i></span><span class="v" title="${hist ? "mit Unterstufe aus der HO-Historie" : ""}">${deNum(v, Number.isInteger(v) ? 0 : 1)} ${skillName(v)}</span></div>`;
+      return `<div class="pc-sk${tr ? " tr" : ""}"><span>${tr ? "<b>" : ""}${DEV_SKILL_DE[s]}${tr ? "</b>" : ""}</span><span class="pc-bar"><i style="width:${Math.min(100, (v / 20) * 100).toFixed(1)}%"></i></span><span class="v" title="${hist ? "mit Unterstufe aus der HO-Historie" : ""}"><b>${skillName(v)}</b> <small>${deNum(v, Number.isInteger(v) ? 0 : 1)}</small></span></div>`;
     })
     .join("");
 
-  const groups = GROUPS.map((g) => ({ g, v: groupValue(p, g) })).sort((a, b) => b.v - a.v).slice(0, 3);
+  const groups = GROUPS.map((g) => ({ g, v: groupValue(p, g), top: Math.max(1e-6, ...hrf.players.map((q) => groupValue(q, g))) })).sort((a, b) => b.v - a.v).slice(0, 3);
   const curSector = onField ? lineupSector(onField.role) : undefined;
   const posCards = groups
-    .map((x, i) => `<div class="pc-pos${i === 0 ? " best" : ""}"><span>${GROUP_DE[x.g]}</span><b>${deNum(x.v, 2)}</b><span class="muted">${curSector === x.g ? "spielt hier" : i === 0 ? "beste Position" : ""}</span></div>`)
+    .map((x, i) => `<div class="pc-pos${i === 0 ? " best" : ""}"><span>${GROUP_DE[x.g]}</span><b>${Math.round((x.v / x.top) * 100)} %</b><span class="muted">des Kaderbesten</span><span class="muted">${curSector === x.g ? "spielt hier" : i === 0 ? "beste Position" : ""}</span></div>`)
     .join("");
 
   // Training und Entwicklung
@@ -867,16 +870,17 @@ function renderPlayerCard() {
 
   $("#playerCard").innerHTML = `<div class="pc-head">
       <div class="ic-av pc-av tk-${tier}">${avatarHtml(p.id, state.ho?.avatars, shirtNo(p))}</div>
-      <div><h2>${esc(p.name)}</h2><div class="sub">${p.age} Jahre, ${p.ageDays} Tage${p.homegrown ? " · Eigengewächs" : ""} · TSI ${p.tsi.toLocaleString(loc())} · Gehalt ${p.salary.toLocaleString(loc())}</div>
+      <div><h2>${esc(p.name)}</h2><div class="sub">${p.age} Jahre, ${p.ageDays} Tage${p.homegrown ? " · Eigengewächs" : ""} · TSI ${p.tsi.toLocaleString(loc())} · Gehalt ${p.salary.toLocaleString(loc())} €</div>
       <div class="sub">${onField ? `auf dem Feld: ${ROLE_DE[onField.role]}` : bench ? `auf der Bank: ${BENCH_DE[bench]}` : "nicht aufgestellt"}</div></div>
       <button class="pc-close" aria-label="Schließen">×</button></div>
-    <div class="pc-chips">${chips.join("")}</div>
+    ${chips.length ? `<div class="pc-chips">${chips.join("")}</div>` : ""}
     <div class="pc-setup">
       <span class="pc-lbl">Kader</span><span class="kd-seg">${seg}</span><span class="sub">Vorschlag: ${TIER_NAME[suggested ?? "R"]}</span>
       <span class="pc-lbl">Trainee</span><span>${starHtml(p.id, true)}</span><span class="sub">${esc(starsOf(p.id) ? `${starsOf(p.id)} von 3` : "kein Trainee")}</span>
       ${coachRow(p)}
     </div>
     ${planBlock(p.id)}
+    <h3>Verfassung und Charakter</h3>${traits}
     <h3>Fertigkeiten</h3>${skillRows}
     <h3>Beste Positionen</h3><div class="pc-poss">${posCards}</div>
     ${trainHtml ? `<h3>Training und Entwicklung</h3>${trainHtml}` : ""}
@@ -890,17 +894,21 @@ function renderPlayerCard() {
  */
 function coachRow(p: Player): string {
   const label = `<span class="pc-lbl">Trainer</span>`;
-  if (plannedCoach() === p.id) return `${label}<span class="pc-toggle on static">✓ geplant</span><span class="sub">aus der Trainer-Planung</span>`;
+  const { level: cur, candidates } = coachStaff(state.hrf!);
   const max = maxTrainerLevelForExperience(p.experience);
   const marked = isOwnCoach(p.id);
-  if (max < 1 && !marked) return `${label}<span class="pc-toggle static">nicht möglich</span><span class="sub">Erfahrung ${levelName(p.experience)} reicht nicht, Trainer ab Erfahrung ${levelName(4)}</span>`;
-  const cur = currentTrainerLevel();
+  const cmp = !cur || max < 1 ? "" : max > cur ? ` · besser als dein Trainer (Stufe ${cur})` : max === cur ? ` · so gut wie dein Trainer` : ` · schwächer als dein Trainer (Stufe ${cur})`;
+  const weeks = weeksInClub(candidates.find((c) => c.id === p.id)?.arrival ?? "", new Date());
+  const wait = max >= 1 && weeks !== null && weeks < 16 ? ` <span>Erst ${weeks} von 16 nötigen Wochen im Verein.</span>` : "";
+  const hint = max < 1 ? `Erfahrung ${levelName(p.experience)} reicht nicht` : `<span>möglich bis Stufe ${max} · Führung ${levelName(p.leadership)}${cmp}</span>${wait}`;
+  if (plannedCoach() === p.id) return `${label}<span class="pc-toggle on static">✓ geplant</span><span class="sub"><span>aus der Trainer-Planung</span><br>${hint}</span>`;
+  if (suggestedCoach(state.hrf!)?.id === p.id)
+    return `${label}<span class="pc-toggles"><button type="button" class="pc-toggle sugg" data-pccoach aria-pressed="false">übernehmen</button><button type="button" class="pc-toggle" data-pccoachno>ablehnen</button></span><span class="sub"><b>Vorschlag: bester Trainer-Kandidat im Kader</b><br>${hint}</span>`;
+  if (max < 1 && !marked) return `${label}<span class="pc-toggle static">nicht geeignet</span><span class="sub">Erfahrung ${levelName(p.experience)} reicht nicht, Trainer ab Erfahrung ${levelName(4)}</span>`;
   // Kandidat nur, wer mindestens die Stufe des jetzigen Trainers erreicht (ohne bekannten Trainer: Stufe 3)
   const need = cur ?? 3;
   if (max >= 1 && max < need && !marked)
     return `${label}<span class="pc-toggle static">kein Kandidat</span><span class="sub">höchstens Stufe ${max}${cur ? `, dein Trainer hat Stufe ${cur}` : ""}; dafür braucht er Erfahrung ${levelName(need + 3)}</span>`;
-  const cmp = !cur || max < 1 ? "" : max > cur ? ` · besser als dein Trainer (Stufe ${cur})` : max === cur ? ` · so gut wie dein Trainer` : ` · schwächer als dein Trainer (Stufe ${cur})`;
-  const hint = max < 1 ? `Erfahrung ${levelName(p.experience)} reicht nicht` : `möglich bis Stufe ${max} · Führung ${levelName(p.leadership)}${cmp}`;
   const title = "Vorgemerkte Spieler gelten in der Kaderplanung nie als überzählig.";
   return `${label}<button type="button" class="pc-toggle${marked ? " on" : ""}" data-pccoach aria-pressed="${marked}" title="${title}">${marked ? "✓ vorgemerkt" : "vormerken"}</button><span class="sub">${hint}</span>`;
 }
@@ -915,7 +923,7 @@ function planBlock(id: number): string {
     <div class="pc-plan">
       <div><span class="sp-role ${x.role}">${esc(PLAN_ROLE_DE[x.role])}</span>${coachHint(x)} <span class="sub">${esc(GROUP_DE[x.group])}</span></div>
       <p class="sub">${esc(x.reason)}</p>
-      <div class="pc-plan-v"><span>Stärke heute <b>${deNum(x.now, 1)}</b></span><span>in zwei Saisons <b>${deNum(x.later, 1)}</b></span>${trained ? `<span>mit Training <b>${deNum(x.laterTrained!, 1)}</b></span>` : ""}</div>
+      <div class="pc-plan-v"><span>Stärke heute <b>${deNum(x.now, 1)}</b></span>${x.role === "starter" ? "" : `<span class="sub">${Math.round(x.share * 100)} % der Stammspieler</span>`}<span>in zwei Saisons <b>${deNum(x.later, 1)}</b></span>${trained ? `<span>mit Training <b>${deNum(x.laterTrained!, 1)}</b></span>` : ""}</div>
       <div class="sub">${stars ? `Trainee ${"★".repeat(stars)}${x.trainingSlot ? ", hat einen Trainingsplatz im B-Kader" : ""}` : "kein Trainee"}</div>
     </div>`;
 }
@@ -957,6 +965,11 @@ function initPlayerCard() {
   $("#playerCard").addEventListener("click", (e) => {
     const el = e.target as HTMLElement;
     if (el.closest(".pc-close")) return closePlayerCard();
+    if (el.closest("[data-pccoachno]")) {
+      dismissCoach(cardPlayer);
+      starsChanged();
+      return;
+    }
     if (el.closest("[data-pccoach]")) {
       toggleOwnCoach(cardPlayer);
       starsChanged();

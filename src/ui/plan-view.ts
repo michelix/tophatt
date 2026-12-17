@@ -21,7 +21,7 @@ const STATUS: Record<string, [string, string, string]> = {
   ok: ["good", "✓", "passt"],
   crowded: ["serious", "+", "zu viele"],
 };
-const ACTION_ICON: Record<string, string> = { fill: "!", successor: "↻", sell: "€", develop: "↑" };
+const ACTION_ICON: Record<string, string> = { fill: "!", successor: "↻", sell: "€", develop: "↑", coach: "T" };
 
 /** Name als Link: öffnet die Spielerkarte (globaler Klick auf `data-detail`) */
 const nameLink = (id: number, text: string) => `<button type="button" class="linkbtn pname-link" data-detail="${id}">${esc(text)}</button>`;
@@ -30,7 +30,10 @@ const lastName = (name: string) => name.split(" ").slice(-1)[0];
 const needsSlot = (x: PlannedPlayer) => x.role === "talent" && !x.trainingSlot && x.laterTrained !== undefined && x.laterTrained > x.later;
 const noSlotHint = (x: PlannedPlayer) => (needsSlot(x) ? ` <span class="sp-noslot" title="${esc("Talent nur mit Training: in den B-Kader nehmen oder ihm einen Stern geben")}">kein Trainingsplatz</span>` : "");
 /** Künftiger Trainer, der gerade eine andere Rolle hat: Kennzeichen am Namen */
-export const coachHint = (x: PlannedPlayer) => (x.futureCoach && x.role !== "coach" ? ` <span class="sp-coach" title="Vorgemerkte Spieler gelten in der Kaderplanung nie als überzählig.">${ROLE_DE.coach}</span>` : "");
+export const coachHint = (x: PlannedPlayer) => {
+  if (x.coachSuggested) return ` <span class="sp-coach sugg" title="Vorschlag von TopHatt: auf der Spielerkarte übernehmen oder ablehnen">Trainer-Vorschlag</span>`;
+  return x.futureCoach && x.role !== "coach" ? ` <span class="sp-coach" title="Vorgemerkte Spieler gelten in der Kaderplanung nie als überzählig.">${ROLE_DE.coach}</span>` : "";
+};
 const trainedNote = (x: PlannedPlayer) => (x.laterTrained !== undefined && x.laterTrained > x.later + 0.005 ? ` <span class="sub">mit Training ${de1(x.laterTrained)}</span>` : "");
 
 const roleChip = (r: SquadRole) => `<span class="sp-role ${r}">${ROLE_DE[r]}${r === "backup" ? ` <span class="sp-b" title="Spielt auch im B-Kader (Freundschaftsspiel)">· B</span>` : ""}</span>`;
@@ -153,5 +156,5 @@ export function planViewHtml(plan: SquadPlan, timelinePlans: GroupPlan[], basis:
     ${timeline(timelinePlans)}
     <p class="sub">Berechnet nach ${esc(basis)}. Soll je Mannschaftsteil: Plätze plus ein Ersatz, denn in Hattrick ermüdet niemand, Ersatz braucht es nur bei Verletzung oder Sperre. Ersatz ist, wer heute mindestens ${Math.round(USABLE_BACKUP * 100)} % des schwächsten Stammspielers erreicht, jeder nur einmal. B-Kader: ${B_SIZE} Spieler fürs Freundschaftsspiel (nur in Wochen ohne Pokalspiel), der Ersatz und ein Torwart gehören dazu, die übrigen Plätze bekommen die Spieler mit dem größten Nutzen aus dem aktuellen Training, wie in der Trainingswoche; eigene Zuordnungen und „Nicht trainieren“ von dort gelten auch hier. Talent: bis ${TALENT_MAX_AGE} Jahre und in zwei Saisons mindestens ${Math.round(TALENT_SHARE * 100)} % der Stammspieler. Überzählig: weder Stamm, Ersatz, B-Kader noch Talent. Stärke = HO-Positionsstärke, in zwei Saisons mit Training und Altersabbau wie in der Spielerentwicklung.</p>
     <p class="sub">Talente bis ${TALENT_MAX_AGE} Jahre werden mit vollem Training im aktuellen Vereinstraining gerechnet (außer „Nicht trainieren“). „kein Trainingsplatz“: Er wird nur mit Training so gut, bekommt aber noch keins; nimm ihn in den B-Kader oder gib ihm einen Stern. Zahl in Klammern bzw. „mit Training“: Stärke in zwei Saisons mit vollem Training.</p>
-    <p class="sub">Trainee-Sterne: ☆ = Vorschlag. So viele Spieler bis ${STAR_MAX_AGE} Jahre, wie es pro Woche volle Trainingsplätze gibt, gereiht danach, wo die trainierte Fertigkeit nach einer Saison vollem Training steht: das beste Drittel ★★★, dann ★★, dann ★. ★ = von dir gesetzt; ein Klick auf die Sterne schaltet weiter. Mehr Sterne bekommen im Freundschaftsspiel zuerst einen Trainingsplatz. Künftiger Trainer: in der Trainer-Planung als Trainer aus dem Kader gewählt oder auf der Spielerkarte markiert; er ist nie überzählig.</p>`;
+    <p class="sub">Trainee-Sterne: ☆ = Vorschlag. So viele Spieler bis ${STAR_MAX_AGE} Jahre, wie es pro Woche volle Trainingsplätze gibt, gereiht danach, wo die trainierte Fertigkeit nach einer Saison vollem Training steht: das beste Drittel ★★★, dann ★★, dann ★. ★ = von dir gesetzt; ein Klick auf die Sterne schaltet weiter. Mehr Sterne bekommen im Freundschaftsspiel zuerst einen Trainingsplatz. Künftiger Trainer: in der Trainer-Planung als Trainer aus dem Kader gewählt oder auf der Spielerkarte markiert; er ist nie überzählig. Trainer-Vorschlag: Hast du keinen gewählt, schlägt TopHatt den Spieler vor, der eine höhere Trainerstufe erreicht als dein jetziger Trainer; bei gleicher Stufe zählt die bessere Führung.</p>`;
 }

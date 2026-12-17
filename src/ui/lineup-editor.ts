@@ -25,7 +25,7 @@ import { LEVEL_DE } from "../core/staff";
 import { type PortfolioEntry, ROLE_DE as PF_ROLE_DE, SETTLED_EXPERIENCE, attackOf, defenceOf, trainingPortfolio } from "../core/portfolio";
 import { fixed, loc } from "../core/locale";
 import { esc } from "./html";
-import { $, fmtDate, type State, state, bruisedOk, myLineup, playersById, teamState, toast, startSkills, de, app } from "./app-state";
+import { $, fmtDate, type State, state, bruisedOk, myLineup, playersById, teamState, toast, startSkills, de, skillName, app } from "./app-state";
 import { ROLE_DE, BEHAVIOUR_DE, BENCH_DE, GRID } from "./labels";
 import { leagueChoice, tierOf, renderTrainingWeek, set_tierCache } from "./trainingweek-view";
 import { renderWeakness, updateAnalysis } from "./analysis-view";
@@ -657,7 +657,7 @@ export function editPitch(): string {
       <div class="token av tk-${tierOf(pos.playerId) ?? "R"} ${fc}">${p ? tokenFace(p) : "?"}${p ? `<span class="stat">${de(playerPositionRating(p, role, pos.behaviour), 1)}</span>` : ""}${warn ? `<span class="warn" title="${esc(warnText(p!))}">!</span>` : ""}${trainingBadge(pos.playerId)}</div>
       <div class="pname">${p ? starHtml(p.id) : ""}${esc((p?.name ?? "?").split(" ").slice(-1)[0])}</div>
       ${pos.behaviour ? `<div class="bhp bh${pos.behaviour}" title="Verhalten: Spieler antippen zum Ändern"><i>${BEHAVIOUR_ICON[pos.behaviour]}</i> <span>${BEHAVIOUR_DE[pos.behaviour]}</span></div>` : ""}
-      <div class="meta">Form ${p?.form ?? "-"} · Kond. ${p?.stamina ?? "-"} ${tags}</div>
+      <div class="meta">${p ? `<span class="ml"><span>Form</span> <span>${skillName(p.form)}</span></span><span class="ml"><span>Kond.</span> <span>${skillName(p.stamina)}</span></span>` : ""} ${tags}</div>
       ${movePills(pos.playerId, moves, byId)}
     </div>`;
   });
@@ -969,7 +969,7 @@ export function poolHtml(): string {
       <span class="pc-tile token av tk-${tier}">${tokenFace(p)}${shirtNo(p) ? `<span class="no">${shirtNo(p)}</span>` : ""}</span>
       <span class="pc-main"><span class="pc-line"><span class="n">${starHtml(p.id)}${esc(p.name)}</span><span class="muted">${p.age} J. <button type="button" class="pinfo" data-detail="${p.id}" title="Details zu ${esc(p.name)}" aria-label="Details zu ${esc(p.name)}">i</button></span></span>
       <span class="pc-bars">${bars}</span>
-      <span class="m">${g} ${m.value.toFixed(1)} · Form ${p.form} · Kond. ${p.stamina}${st}</span></span></div>`;
+      <span class="m">${g} ${m.value.toFixed(1)} · <span>Form</span> <b>${skillName(p.form)}</b> · <span>Kondition</span> <b>${skillName(p.stamina)}</b>${st}</span></span></div>`;
   };
   const out: string[] = [];
   const shown = new Set<number>();
