@@ -13,8 +13,8 @@ export type PlanFilter = SquadRole | "all";
 const euro = (v: number) => `${Math.round(v).toLocaleString(loc())} €`;
 const de1 = (x: number) => fixed(x, 1);
 const ROLE_ORDER: SquadRole[] = ["starter", "backup", "bsquad", "talent", "coach", "surplus"];
-/** Die Ersatzleute spielen im Freundschaftsspiel mit, gehören also auch zum B-Kader */
-const inFilter = (r: SquadRole, f: PlanFilter) => f === "all" || r === f || (f === "bsquad" && r === "backup");
+/** Die Ersatzleute spielen im Freundschaftsspiel mit, gehören also auch zum B-Kader; künftige Trainer zählen mit jeder Rolle */
+const inFilter = (x: PlannedPlayer, f: PlanFilter) => f === "all" || x.role === f || (f === "bsquad" && x.role === "backup") || (f === "coach" && x.futureCoach);
 const STATUS: Record<string, [string, string, string]> = {
   gap: ["critical", "!", "Lücke"],
   thin: ["warning", "–", "dünn"],
@@ -29,6 +29,8 @@ const lastName = (name: string) => name.split(" ").slice(-1)[0];
 /** Talent, das noch keinen Trainingsplatz hat (zählt nur mit vollem Training) */
 const needsSlot = (x: PlannedPlayer) => x.role === "talent" && !x.trainingSlot && x.laterTrained !== undefined && x.laterTrained > x.later;
 const noSlotHint = (x: PlannedPlayer) => (needsSlot(x) ? ` <span class="sp-noslot" title="${esc("Talent nur mit Training: in den B-Kader nehmen oder ihm einen Stern geben")}">kein Trainingsplatz</span>` : "");
+/** Künftiger Trainer, der gerade eine andere Rolle hat: Kennzeichen am Namen */
+export const coachHint = (x: PlannedPlayer) => (x.futureCoach && x.role !== "coach" ? ` <span class="sp-coach" title="Vorgemerkte Spieler gelten in der Kaderplanung nie als überzählig.">${ROLE_DE.coach}</span>` : "");
 const trainedNote = (x: PlannedPlayer) => (x.laterTrained !== undefined && x.laterTrained > x.later + 0.005 ? ` <span class="sub">mit Training ${de1(x.laterTrained)}</span>` : "");
 
 const roleChip = (r: SquadRole) => `<span class="sp-role ${r}">${ROLE_DE[r]}${r === "backup" ? ` <span class="sp-b" title="Spielt auch im B-Kader (Freundschaftsspiel)">· B</span>` : ""}</span>`;
@@ -68,7 +70,7 @@ function groupCard(g: SquadPlan["groups"][number]): string {
     .map(
       (m) => `<li class="${m.role}${m.player.injury > 0 ? " hurt" : ""}">
         ${roleChip(m.role)}
-        <span class="sp-name" title="${esc(m.player.name)}">${star(m.player.id)}${nameLink(m.player.id, lastName(m.player.name))} <span class="muted">${m.player.age} J.</span>${m.player.injury > 0 ? ` <span class="down" title="verletzt">✚${m.player.injury}</span>` : ""}${noSlotHint(m)}</span>
+        <span class="sp-name" title="${esc(m.player.name)}">${star(m.player.id)}${nameLink(m.player.id, lastName(m.player.name))} <span class="muted">${m.player.age} J.</span>${m.player.injury > 0 ? ` <span class="down" title="verletzt">✚${m.player.injury}</span>` : ""}${coachHint(m)}${noSlotHint(m)}</span>
         ${bar(m, max)}
         <span class="sp-val">${de1(m.now)} → ${de1(m.later)}${m.laterTrained !== undefined && m.laterTrained > m.later + 0.005 ? ` <span class="sub" title="mit vollem Training">(${de1(m.laterTrained)})</span>` : ""}</span>
       </li>`,
@@ -104,7 +106,7 @@ export function planViewHtml(plan: SquadPlan, timelinePlans: GroupPlan[], basis:
   const byId = new Map(plan.players.map((x) => [x.player.id, x.player.name]));
   const playerName = (id: number): [number, string] | null => (byId.has(id) ? [id, byId.get(id)!] : null);
   const count = (r: SquadRole) => plan.players.filter((x) => x.role === r).length;
-  const inTab = (f: PlanFilter) => plan.players.filter((x) => inFilter(x.role, f)).length;
+  const inTab = (f: PlanFilter) => plan.players.filter((x) => inFilter(x, f)).length;
   const surplus = count("surplus");
   const gaps = plan.groups.filter((g) => g.missing > 0);
   const tile = (k: string, v: string, sub: string, cls = "") => `<div class="tile fin-tile ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="sub">${sub}</div></div>`;
@@ -125,15 +127,15 @@ export function planViewHtml(plan: SquadPlan, timelinePlans: GroupPlan[], basis:
 
   const groups = `<div class="sp-groups">${plan.groups.map(groupCard).join("")}</div>`;
 
-  const tabs = (["all", ...ROLE_ORDER] as PlanFilter[]).filter((f) => f !== "coach" || count("coach") > 0);
+  const tabs = (["all", ...ROLE_ORDER] as PlanFilter[]).filter((f) => f !== "coach" || inTab("coach") > 0);
   const seg = `<div class="seg sp-filter" role="group" aria-label="Rolle">${tabs
     .map((f) => `<button type="button" data-planfilter="${f}" class="${f === filter ? "on" : ""}" aria-pressed="${f === filter}">${f === "all" ? "Alle" : ROLE_DE[f]} (${inTab(f)})</button>`)
     .join("")}</div>`;
   const rows = plan.players
-    .filter((x) => inFilter(x.role, filter))
+    .filter((x) => inFilter(x, filter))
     .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || b.later - a.later)
     .map(
-      (x) => `<tr class="${x.role}"><td><b>${nameLink(x.player.id, x.player.name)}</b> ${star(x.player.id, true)}${slot(x.player.id)}${noSlotHint(x)}</td><td class="num">${x.player.age}</td><td>${GROUP_SHORT[x.group]}</td><td>${roleChip(x.role)}</td>
+      (x) => `<tr class="${x.role}"><td><b>${nameLink(x.player.id, x.player.name)}</b> ${star(x.player.id, true)}${slot(x.player.id)}${coachHint(x)}${noSlotHint(x)}</td><td class="num">${x.player.age}</td><td>${GROUP_SHORT[x.group]}</td><td>${roleChip(x.role)}</td>
         <td class="num">${de1(x.now)}</td><td class="num">${de1(x.later)} ${trend(x.now, x.later)}${trainedNote(x)}</td><td class="num">${euro(x.player.salary)}</td><td class="sub">${esc(x.reason)}</td></tr>`,
     )
     .join("");
