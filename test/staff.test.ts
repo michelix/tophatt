@@ -9,11 +9,32 @@ import {
   planOptions,
   staffFromHrf,
   staffWeeklyCost,
+  suggestCoach,
   trainingEfficiency,
 } from "../src/core/staff";
 
 const eff = (trainerLevel: number, assistantLevels: number, staminaShare = 15, intensity = 100) =>
   Math.round(trainingEfficiency({ trainerLevel, assistantLevels, staminaShare, intensity }) * 100);
+
+describe("Vorschlag für den künftigen Trainer", () => {
+  const c = (id: number, experience: number, leadership: number) => ({ id, name: `S${id}`, age: 30, experience, leadership, maxLevel: maxTrainerLevelForExperience(experience), arrival: "" });
+  it("nimmt die höchste Stufe, bei Gleichstand die bessere Führung", () => {
+    expect(suggestCoach([c(1, 7, 4), c(2, 12, 4), c(3, 6, 6)], 3)?.id).toBe(2);
+    expect(suggestCoach([c(1, 8, 3), c(2, 9, 6)], 3)?.id).toBe(2);
+  });
+  it("schlägt nur vor, wer besser wird als der jetzige Trainer", () => {
+    expect(suggestCoach([c(1, 6, 7)], 3)).toBeNull();
+    expect(suggestCoach([c(1, 12, 7)], 5)).toBeNull();
+    expect(suggestCoach([], 3)).toBeNull();
+  });
+  it("ohne bekannten Trainer zählt mindestens Stufe 3", () => {
+    expect(suggestCoach([c(1, 5, 7)], null)).toBeNull();
+    expect(suggestCoach([c(1, 6, 7)], null)?.id).toBe(1);
+  });
+  it("Abgelehnte werden übersprungen", () => {
+    expect(suggestCoach([c(1, 7, 4), c(2, 12, 4)], 3, new Set([2]))?.id).toBe(1);
+  });
+});
 
 describe("Trainingseffizienz wie Hattrick-Sandbox", () => {
   it("trifft alle gemessenen Werte (Spielaufbau 85 %, Intensität 100 %)", () => {

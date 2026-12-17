@@ -12,7 +12,7 @@ import { planSquad } from "../core/squad";
 import { completeLineup, formationCode } from "../core/editor";
 import { searchProfiles } from "../core/scouting";
 import { planWholeSquad } from "../core/squadplan";
-import { futureCoaches, starMap } from "./stars";
+import { coachStaff, futureCoaches, starMap, suggestedCoach } from "./stars";
 import { esc, statusChip } from "./html";
 import { $, state, teamState, app } from "./app-state";
 import { sameLineup, manualEval } from "./lineup-editor";
@@ -50,8 +50,9 @@ export function refreshSquadPlan() {
   const hrf = state.hrf;
   const B = weakBasis();
   if (!hrf || !B) return;
+  const coach = suggestedCoach(hrf);
   state.squadPlan = state.projection
-    ? planWholeSquad(hrf.players, B.positions, state.projection, { training: TRAININGS[hrf.team.trainingType], own: state.squadOwn, exclude: state.noTrain, stars: starMap(), futureCoaches: futureCoaches(), trainedProjection: state.projectionTrained ?? undefined })
+    ? planWholeSquad(hrf.players, B.positions, state.projection, { training: TRAININGS[hrf.team.trainingType], own: state.squadOwn, exclude: state.noTrain, stars: starMap(), futureCoaches: futureCoaches(), suggestedCoach: coach ? { id: coach.id, maxLevel: coach.maxLevel, currentLevel: coachStaff(hrf).level } : undefined, trainedProjection: state.projectionTrained ?? undefined })
     : null;
   state.profiles = searchProfiles(hrf.players, state.weak, state.plans, state.squadPlan);
 }

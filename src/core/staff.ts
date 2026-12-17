@@ -226,7 +226,7 @@ export function staffFromHrf(raw: string): StaffSnapshot {
       arrival: s.get("arrivaldate") ?? "",
     });
   }
-  candidates.sort((a, b) => b.maxLevel - a.maxLevel || b.leadership - a.leadership || b.experience - a.experience);
+  candidates.sort(byCoachQuality);
   const club = sec.get("club");
   const team = sec.get("team");
   const economy = sec.get("economy");
@@ -244,6 +244,18 @@ export function staffFromHrf(raw: string): StaffSnapshot {
 }
 
 /** Spieler kann laut Regelwerk erst nach 16 Wochen im Verein Trainer werden */
+/** Beste Kandidaten zuerst: mögliche Stufe, dann Führung, dann Erfahrung */
+const byCoachQuality = (a: TrainerCandidate, b: TrainerCandidate) => b.maxLevel - a.maxLevel || b.leadership - a.leadership || b.experience - a.experience;
+
+/**
+ * Vorschlag für den künftigen Trainer: der beste Kandidat, der eine höhere Stufe erreicht als der jetzige Trainer
+ * (ohne bekannten Trainer: mindestens Stufe 3). `dismissed`: vom Nutzer abgelehnt. null = niemand lohnt sich.
+ */
+export function suggestCoach(candidates: TrainerCandidate[], currentLevel: number | null, dismissed: ReadonlySet<number> = new Set()): TrainerCandidate | null {
+  const need = currentLevel ? currentLevel + 1 : 3;
+  return candidates.filter((c) => c.maxLevel >= need && !dismissed.has(c.id)).sort(byCoachQuality)[0] ?? null;
+}
+
 export function weeksInClub(arrival: string, now: Date): number | null {
   const t = Date.parse(arrival.replace(" ", "T"));
   return Number.isFinite(t) ? Math.floor((now.getTime() - t) / (7 * 864e5)) : null;

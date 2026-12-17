@@ -10524,12 +10524,6 @@
    "nessun posto di allenamento libero ({0} a settimana)",
    "brak wolnego miejsca treningowego ({0} na tydzień)"
   ],
-  "Trainee-Sterne: ☆ = Vorschlag. So viele Spieler bis {0} Jahre, wie es pro Woche volle Trainingsplätze gibt, gereiht danach, wo die trainierte Fertigkeit nach einer Saison vollem Training steht: das beste Drittel ★★★, dann ★★, dann ★. ★ = von dir gesetzt; ein Klick auf die Sterne schaltet weiter. Mehr Sterne bekommen im Freundschaftsspiel zuerst einen Trainingsplatz. Künftiger Trainer: in der Trainer-Planung als Trainer aus dem Kader gewählt oder auf der Spielerkarte markiert; er ist nie überzählig.": [
-   "Trainee stars: ☆ = suggestion. As many players up to {0} years as there are full training places per week, ranked by where the trained skill stands after one season of full training: the best third ★★★, then ★★, then ★. ★ = set by you; clicking the stars cycles them. More stars get a training place in the friendly first. Future coach: chosen in the coach planning as a coach from the squad or marked on the player card; never surplus.",
-   "Estrellas de aprendiz: ☆ = sugerencia. Tantos jugadores de hasta {0} años como puestos de entrenamiento completo hay por semana, ordenados según dónde quede la habilidad entrenada tras una temporada de entrenamiento completo: el mejor tercio ★★★, luego ★★, luego ★. ★ = elegido por ti; un clic en las estrellas las cambia. Más estrellas reciben antes un puesto de entrenamiento en el amistoso. Futuro entrenador: elegido en la planificación del entrenador como entrenador de la plantilla o marcado en la ficha del jugador; nunca sobrante.",
-   "Stelle allievo: ☆ = proposta. Tanti giocatori fino a {0} anni quanti sono i posti di allenamento completo a settimana, ordinati in base a dove arriva l’abilità allenata dopo una stagione di allenamento completo: il terzo migliore ★★★, poi ★★, poi ★. ★ = scelto da te; un clic sulle stelle le cambia. Più stelle ricevono prima un posto di allenamento nell’amichevole. Futuro allenatore: scelto nella pianificazione dell’allenatore come allenatore dalla rosa o segnato nella scheda giocatore; mai in esubero.",
-   "Gwiazdki wychowanków: ☆ = propozycja. Tylu zawodników do {0} lat, ile jest pełnych miejsc treningowych w tygodniu, uszeregowanych według tego, gdzie trenowana umiejętność będzie po jednym sezonie pełnego treningu: najlepsza trzecia część ★★★, potem ★★, potem ★. ★ = twój wybór; kliknięcie gwiazdek je zmienia. Więcej gwiazdek dostaje pierwsze miejsce treningowe w meczu towarzyskim. Przyszły trener: wybrany w planowaniu trenera jako trener z kadry lub oznaczony na karcie zawodnika; nigdy zbędny."
-  ],
   "Trainee-Sterne mit Training: {0} statt {1} (halbes Training zählt halb).": [
    "Trainee stars with training: {0} instead of {1} (half training counts half).",
    "Estrellas de aprendiz con entrenamiento: {0} en vez de {1} (el entrenamiento a medias cuenta la mitad).",
@@ -13115,6 +13109,168 @@
    "Proyección de los {0} partidos restantes, unos {1} puntos al final. Vale si todos los equipos siguen tan fuertes como últimamente. En la división más baja no hay descenso.",
    "Proiezione delle restanti {0} partite, circa {1} punti alla fine. Vale se tutte le squadre restano forti come di recente. Nella serie più bassa non si retrocede.",
    "Prognoza pozostałych {0} meczów, około {1} pkt na koniec. Obowiązuje, jeśli drużyny pozostaną tak silne jak ostatnio. Z najniższej ligi się nie spada."
+  ],
+  "Ruft fast seine volle Stärke ab.": [
+   "Plays close to his full strength.",
+   "Rinde casi a su máximo nivel.",
+   "Rende quasi al massimo.",
+   "Gra prawie na pełni możliwości."
+  ],
+  "Spielt etwas unter seinen Möglichkeiten.": [
+   "Plays a little below his potential.",
+   "Rinde algo por debajo de sus posibilidades.",
+   "Rende un po' sotto le sue possibilità.",
+   "Gra nieco poniżej swoich możliwości."
+  ],
+  "Spielt deutlich unter seinen Möglichkeiten.": [
+   "Plays well below his potential.",
+   "Rinde muy por debajo de sus posibilidades.",
+   "Rende molto sotto le sue possibilità.",
+   "Gra wyraźnie poniżej swoich możliwości."
+  ],
+  "Hält 90 Minuten gut durch.": [
+   "Lasts the full 90 minutes well.",
+   "Aguanta bien los 90 minutos.",
+   "Regge bene per 90 minuti.",
+   "Dobrze wytrzymuje 90 minut."
+  ],
+  "Wird gegen Spielende müde.": [
+   "Tires towards the end of the match.",
+   "Se cansa hacia el final del partido.",
+   "Si stanca verso la fine della partita.",
+   "Męczy się pod koniec meczu."
+  ],
+  "Baut in der zweiten Halbzeit stark ab.": [
+   "Fades badly in the second half.",
+   "Baja mucho en la segunda parte.",
+   "Cala molto nel secondo tempo.",
+   "Mocno słabnie w drugiej połowie."
+  ],
+  "Sehr routiniert, hilft in engen Spielen.": [
+   "Very seasoned, helps in close matches.",
+   "Muy curtido, ayuda en partidos igualados.",
+   "Molto esperto, aiuta nelle partite equilibrate.",
+   "Bardzo doświadczony, pomaga w wyrównanych meczach."
+  ],
+  "Hat schon einige Spiele hinter sich.": [
+   "Already has some matches behind him.",
+   "Ya tiene varios partidos a sus espaldas.",
+   "Ha già diverse partite alle spalle.",
+   "Ma już za sobą trochę meczów."
+  ],
+  "Noch unerfahren, sammelt sie mit jedem Spiel.": [
+   "Still inexperienced, gains it with every match.",
+   "Aún inexperto, gana experiencia con cada partido.",
+   "Ancora inesperto, ne acquisisce a ogni partita.",
+   "Jeszcze niedoświadczony, zdobywa je z każdym meczem."
+  ],
+  "Guter Kapitän.": [
+   "Good captain.",
+   "Buen capitán.",
+   "Buon capitano.",
+   "Dobry kapitan."
+  ],
+  "Als Kapitän brauchbar.": [
+   "Usable as captain.",
+   "Aceptable como capitán.",
+   "Accettabile come capitano.",
+   "Może być kapitanem."
+  ],
+  "Nicht als Kapitän geeignet.": [
+   "Not suited as captain.",
+   "No apto como capitán.",
+   "Non adatto come capitano.",
+   "Nie nadaje się na kapitana."
+  ],
+  "Verfassung und Charakter": [
+   "Condition and character",
+   "Estado y carácter",
+   "Condizione e carattere",
+   "Dyspozycja i charakter"
+  ],
+  "des Kaderbesten": [
+   "of the squad's best",
+   "del mejor de la plantilla",
+   "del migliore della rosa",
+   "najlepszego w kadrze"
+  ],
+  "Trainer-Vorschlag": [
+   "Coach suggestion",
+   "Entrenador sugerido",
+   "Allenatore suggerito",
+   "Propozycja trenera"
+  ],
+  "Vorschlag von TopHatt: auf der Spielerkarte übernehmen oder ablehnen": [
+   "Suggested by TopHatt: accept or decline on the player card",
+   "Sugerencia de TopHatt: acéptala o recházala en la ficha del jugador",
+   "Suggerimento di TopHatt: accetta o rifiuta nella scheda del giocatore",
+   "Propozycja TopHatt: przyjmij lub odrzuć na karcie zawodnika"
+  ],
+  "Vorschlag: bester Trainer-Kandidat im Kader": [
+   "Suggestion: best coach candidate in the squad",
+   "Sugerencia: mejor candidato a entrenador de la plantilla",
+   "Suggerimento: miglior candidato allenatore della rosa",
+   "Propozycja: najlepszy kandydat na trenera w kadrze"
+  ],
+  "Als Trainer geeignet, möglich bis Stufe {0}. Besser nicht verkaufen.": [
+   "Suited as coach, possible up to level {0}. Better not sell.",
+   "Apto como entrenador, posible hasta el nivel {0}. Mejor no vender.",
+   "Adatto come allenatore, possibile fino al livello {0}. Meglio non vendere.",
+   "Nadaje się na trenera, możliwe do poziomu {0}. Lepiej nie sprzedawać."
+  ],
+  "{0} als nächsten Trainer behalten": [
+   "Keep {0} as the next coach",
+   "Conservar a {0} como próximo entrenador",
+   "Tenere {0} come prossimo allenatore",
+   "Zatrzymaj: {0} jako następny trener"
+  ],
+  "übernehmen": [
+   "accept",
+   "aceptar",
+   "accetta",
+   "przyjmij"
+  ],
+  "ablehnen": [
+   "decline",
+   "rechazar",
+   "rifiuta",
+   "odrzuć"
+  ],
+  "nicht geeignet": [
+   "not suited",
+   "no apto",
+   "non adatto",
+   "nie nadaje się"
+  ],
+  "Erst {0} von 16 nötigen Wochen im Verein.": [
+   "Only {0} of the required 16 weeks at the club.",
+   "Solo {0} de las 16 semanas necesarias en el club.",
+   "Solo {0} delle 16 settimane necessarie nel club.",
+   "Dopiero {0} z wymaganych 16 tygodni w klubie."
+  ],
+  "Bester Trainer-Kandidat im Kader: möglich bis Stufe {0}, dein Trainer hat Stufe {1}. Erfahrung {2}, Führung {3}. Als Trainer fällt er als Spieler weg. Übernehmen oder ablehnen kannst du auf der Spielerkarte.": [
+   "Best coach candidate in the squad: possible up to level {0}, your coach is level {1}. Experience {2}, leadership {3}. As coach he is no longer available as a player. You can accept or decline on the player card.",
+   "Mejor candidato a entrenador de la plantilla: posible hasta el nivel {0}, tu entrenador tiene nivel {1}. Experiencia {2}, liderazgo {3}. Como entrenador deja de ser jugador. Puedes aceptar o rechazar en la ficha del jugador.",
+   "Miglior candidato allenatore della rosa: possibile fino al livello {0}, il tuo allenatore è di livello {1}. Esperienza {2}, leadership {3}. Come allenatore non gioca più. Puoi accettare o rifiutare nella scheda del giocatore.",
+   "Najlepszy kandydat na trenera w kadrze: możliwe do poziomu {0}, twój trener ma poziom {1}. Doświadczenie {2}, przywództwo {3}. Jako trener przestaje być zawodnikiem. Przyjąć lub odrzucić możesz na karcie zawodnika."
+  ],
+  "Bester Trainer-Kandidat im Kader: möglich bis Stufe {0}. Erfahrung {1}, Führung {2}. Als Trainer fällt er als Spieler weg. Übernehmen oder ablehnen kannst du auf der Spielerkarte.": [
+   "Best coach candidate in the squad: possible up to level {0}. Experience {1}, leadership {2}. As coach he is no longer available as a player. You can accept or decline on the player card.",
+   "Mejor candidato a entrenador de la plantilla: posible hasta el nivel {0}. Experiencia {1}, liderazgo {2}. Como entrenador deja de ser jugador. Puedes aceptar o rechazar en la ficha del jugador.",
+   "Miglior candidato allenatore della rosa: possibile fino al livello {0}. Esperienza {1}, leadership {2}. Come allenatore non gioca più. Puoi accettare o rifiutare nella scheda del giocatore.",
+   "Najlepszy kandydat na trenera w kadrze: możliwe do poziomu {0}. Doświadczenie {1}, przywództwo {2}. Jako trener przestaje być zawodnikiem. Przyjąć lub odrzucić możesz na karcie zawodnika."
+  ],
+  "Trainee-Sterne: ☆ = Vorschlag. So viele Spieler bis {0} Jahre, wie es pro Woche volle Trainingsplätze gibt, gereiht danach, wo die trainierte Fertigkeit nach einer Saison vollem Training steht: das beste Drittel ★★★, dann ★★, dann ★. ★ = von dir gesetzt; ein Klick auf die Sterne schaltet weiter. Mehr Sterne bekommen im Freundschaftsspiel zuerst einen Trainingsplatz. Künftiger Trainer: in der Trainer-Planung als Trainer aus dem Kader gewählt oder auf der Spielerkarte markiert; er ist nie überzählig. Trainer-Vorschlag: Hast du keinen gewählt, schlägt TopHatt den Spieler vor, der eine höhere Trainerstufe erreicht als dein jetziger Trainer; bei gleicher Stufe zählt die bessere Führung.": [
+   "Trainee stars: ☆ = suggestion. As many players up to {0} years as there are full training places per week, ranked by where the trained skill stands after one season of full training: the best third ★★★, then ★★, then ★. ★ = set by you; clicking the stars cycles them. More stars get a training place in the friendly first. Future coach: chosen in the coach planning as a coach from the squad or marked on the player card; never surplus. Coach suggestion: if you haven't chosen one, TopHatt suggests the player who can reach a higher coach level than your current coach; at equal level, better leadership counts.",
+   "Estrellas de aprendiz: ☆ = sugerencia. Tantos jugadores de hasta {0} años como puestos de entrenamiento completo hay por semana, ordenados según dónde quede la habilidad entrenada tras una temporada de entrenamiento completo: el mejor tercio ★★★, luego ★★, luego ★. ★ = elegido por ti; un clic en las estrellas las cambia. Más estrellas reciben antes un puesto de entrenamiento en el amistoso. Futuro entrenador: elegido en la planificación del entrenador como entrenador de la plantilla o marcado en la ficha del jugador; nunca sobrante. Entrenador sugerido: si no has elegido ninguno, TopHatt sugiere al jugador que puede alcanzar un nivel de entrenador superior al actual; a igual nivel cuenta el mejor liderazgo.",
+   "Stelle allievo: ☆ = proposta. Tanti giocatori fino a {0} anni quanti sono i posti di allenamento completo a settimana, ordinati in base a dove arriva l’abilità allenata dopo una stagione di allenamento completo: il terzo migliore ★★★, poi ★★, poi ★. ★ = scelto da te; un clic sulle stelle le cambia. Più stelle ricevono prima un posto di allenamento nell’amichevole. Futuro allenatore: scelto nella pianificazione dell’allenatore come allenatore dalla rosa o segnato nella scheda giocatore; mai in esubero. Allenatore suggerito: se non ne hai scelto uno, TopHatt suggerisce il giocatore che può raggiungere un livello superiore al tuo allenatore attuale; a parità di livello conta la leadership migliore.",
+   "Gwiazdki wychowanków: ☆ = propozycja. Tylu zawodników do {0} lat, ile jest pełnych miejsc treningowych w tygodniu, uszeregowanych według tego, gdzie trenowana umiejętność będzie po jednym sezonie pełnego treningu: najlepsza trzecia część ★★★, potem ★★, potem ★. ★ = twój wybór; kliknięcie gwiazdek je zmienia. Więcej gwiazdek dostaje pierwsze miejsce treningowe w meczu towarzyskim. Przyszły trener: wybrany w planowaniu trenera jako trener z kadry lub oznaczony na karcie zawodnika; nigdy zbędny. Propozycja trenera: jeśli nikogo nie wybrano, TopHatt proponuje zawodnika, który może osiągnąć wyższy poziom trenera niż obecny; przy równym poziomie liczy się lepsze przywództwo."
+  ],
+  "{0} % der Stammspieler": [
+   "{0}% of the starters",
+   "{0} % de los titulares",
+   "{0}% dei titolari",
+   "{0}% zawodników podstawowych"
   ]
  }
 }

@@ -11,6 +11,7 @@ import { type LineupSector, lineupSector, playerPositionRating } from "./rating"
 import { DEV_SKILLS, type ProjectionPoint } from "./development";
 import { GROUPS, GROUP_DE } from "./squad";
 import { loc } from "./locale";
+import { levelName } from "./staff";
 import { type TrainingDef, maxTrainingSlots, trainingPriority } from "./training";
 import type { SquadTier } from "./trainingweek";
 
@@ -39,6 +40,8 @@ export interface SquadPlanOptions {
   stars?: ReadonlyMap<number, number>;
   /** künftige Trainer (Trainer-Planung oder eigene Markierung): nie überzählig */
   futureCoaches?: ReadonlySet<number>;
+  /** Vorschlag von TopHatt für den künftigen Trainer (nur ohne eigene Wahl): ebenfalls nie überzählig */
+  suggestedCoach?: { id: number; maxLevel: number; currentLevel: number | null };
   /**
    * Prognose mit vollem Training im aktuellen Vereinstraining. Gilt nur für Spieler bis TALENT_MAX_AGE, die nicht auf
    * „Nicht trainieren“ stehen: Sie entscheidet, ob einer Talent ist, auch wenn er diese Woche keinen Trainingsplatz hat.
@@ -82,6 +85,8 @@ export interface PlannedPlayer {
   trainingSlot: boolean;
   /** als künftiger Trainer vorgesehen, auch wenn er gerade eine andere Rolle hat (Stamm, Ersatz, B-Kader, Talent) */
   futureCoach: boolean;
+  /** nur vorgeschlagen, noch nicht vom Nutzer übernommen */
+  coachSuggested: boolean;
 }
 
 export interface GroupNeed {
@@ -108,7 +113,7 @@ export interface GroupNeed {
 }
 
 export interface SquadAction {
-  kind: "sell" | "fill" | "successor" | "develop";
+  kind: "sell" | "fill" | "successor" | "develop" | "coach";
   /** Mannschaftsteil (bei Lücken und Nachfolgern) */
   group?: LineupSector;
   title: string;
@@ -160,6 +165,9 @@ const avg = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.le
  */
 export function planWholeSquad(players: Player[], positions: FieldPosition[], projection: (p: Player) => ProjectionPoint[], opts: SquadPlanOptions = {}): SquadPlan {
   const byId = new Map(players.map((p) => [p.id, p]));
+  const proposal = opts.suggestedCoach;
+  const isCoach = (p: Player) => opts.futureCoaches?.has(p.id) || proposal?.id === p.id;
+  const isProposal = (p: Player) => proposal?.id === p.id && !opts.futureCoaches?.has(p.id);
   const places = new Map<LineupSector, number>(GROUPS.map((g) => [g, 0]));
   const starterGroup = new Map<number, LineupSector>();
   for (const pos of positions) {
@@ -258,7 +266,8 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
       reason,
       laterTrained: trainedV(p, g),
       trainingSlot: trainees.has(p.id),
-      futureCoach: opts.futureCoaches?.has(p.id) ?? false,
+      futureCoach: !!isCoach(p),
+      coachSuggested: isProposal(p),
     });
     const st = starters.map((p) => {
       const drop = (nowV(p, g) - laterV(p, g)) / nowV(p, g);
@@ -300,8 +309,16 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
               : `${p.age} Jahre, in zwei Saisons ${pct(laterV(p, g) / startersLater)} der Stammspieler.`,
           ),
         );
-      } else if (opts.futureCoaches?.has(p.id)) {
-        coaches.push(make(p, "coach", `Soll Trainer werden (Führung ${p.leadership}, Erfahrung ${p.experience}). Nicht verkaufen.`));
+      } else if (isCoach(p)) {
+        coaches.push(
+          make(
+            p,
+            "coach",
+            isProposal(p)
+              ? `Als Trainer geeignet, möglich bis Stufe ${proposal!.maxLevel}. Besser nicht verkaufen.`
+              : `Soll Trainer werden (Führung ${levelName(p.leadership)}, Erfahrung ${levelName(p.experience)}). Nicht verkaufen.`,
+          ),
+        );
       } else {
         const why = exclude.has(p.id)
           ? "steht auf „Nicht trainieren“"
@@ -383,6 +400,17 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
       text: `${talents.map((x) => `${x.player.name} (${x.player.age}, ${GROUP_DE[x.group]})`).join(", ")}. Sie sind heute noch keine Ersatzleute, wachsen aber in zwei Saisons fast auf Stammspieler-Niveau.`,
       players: talents.map((x) => x.player.id),
     });
+
+  const coach = planned.find((x) => x.coachSuggested);
+  if (coach && proposal) {
+    const c = coach.player;
+    actions.push({
+      kind: "coach",
+      title: `${c.name} als nächsten Trainer behalten`,
+      text: `Bester Trainer-Kandidat im Kader: möglich bis Stufe ${proposal.maxLevel}${proposal.currentLevel ? `, dein Trainer hat Stufe ${proposal.currentLevel}` : ""}. Erfahrung ${levelName(c.experience)}, Führung ${levelName(c.leadership)}. Als Trainer fällt er als Spieler weg. Übernehmen oder ablehnen kannst du auf der Spielerkarte.`,
+      players: [c.id],
+    });
+  }
 
   const salary = players.reduce((s, p) => s + p.salary, 0);
   const placesAll = groups.reduce((s, g) => s + g.places, 0);
