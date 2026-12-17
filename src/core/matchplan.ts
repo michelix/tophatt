@@ -40,7 +40,7 @@ export function effectiveness(value: number): number {
 }
 
 /** kleiner, reproduzierbarer Zufallsgenerator, damit gleiche Eingaben gleiche Ergebnisse liefern */
-function rng(seed: number) {
+export function rng(seed: number) {
   let s = seed >>> 0 || 1;
   return () => {
     s ^= s << 13;

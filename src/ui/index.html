@@ -481,6 +481,26 @@ main .tiles.show{display:grid}
 .wk-txt{display:flex;flex-direction:column;min-width:0}
 .wk-txt .sub{font-size:13px}
 .wk-done .wk-txt b{color:var(--ink-2)}
+#ligaCheck{margin:16px 0 0}
+#ligaCheck[hidden]{display:none}
+#ligaCheck header{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;margin-bottom:10px}
+#ligaCheck h3,#ligaCheck h4{margin:0}
+.lc-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px 28px;align-items:start}
+@media (max-width:900px){.lc-cols{grid-template-columns:minmax(0,1fr)}}
+.lc-teams{list-style:none;margin:8px 0 6px;padding:0;display:grid;gap:7px}
+.lc-teams li{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 34px;gap:10px;align-items:center;font-size:14px}
+.lc-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lc-bar{height:12px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.lc-bar i{display:block;height:100%;background:var(--muted);opacity:.55}
+.lc-teams .me{font-weight:700}.lc-teams .me .lc-bar i{background:var(--brand);opacity:1}
+.lc-teams b{text-align:right;font-variant-numeric:tabular-nums}
+.lc-odds{display:flex;height:12px;border-radius:4px;overflow:hidden;margin:10px 0 6px;gap:2px}
+.lc-odds i{display:block}.lc-odds .s,.lc-key .s::before{background:var(--good)}.lc-odds .q,.lc-key .q::before{background:var(--warning)}.lc-odds .d,.lc-key .d::before{background:var(--critical)}
+.lc-key b{margin-left:3px}
+.lc-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}
+.lc-key>span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px}
+.lc-advice{margin:10px 0;padding-left:18px;display:grid;gap:4px;font-size:14px}
+.lc-games{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
 .tile{display:block;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;color:var(--ink);text-decoration:none}
 .tile:hover{border-color:var(--brand)}
 .tile .k{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
@@ -1163,6 +1183,7 @@ select.training{border-color:var(--brand);font-weight:600}
     <section id="trophies" data-view="spieltag" aria-label="Trophäen"></section>
     <section class="card hero" id="spiel" data-view="spieltag"></section>
     <section class="card weekplan" id="weekPlan" data-view="spieltag" aria-label="Diese Woche"></section>
+    <section class="card" id="ligaCheck" data-view="spieltag" aria-label="Liga-Check"></section>
     <section class="tiles" id="tiles" data-view="spieltag"></section>
 
     <section class="card" id="gegner" data-view="gegner">
