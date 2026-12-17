@@ -24,6 +24,7 @@ import {
 import { TRAININGS } from "../core/training";
 import { loc } from "../core/locale";
 import { esc } from "./html";
+import { plannedCoach } from "./stars";
 import { readText, writeText } from "./storage";
 
 const STORE = "tophatt.trainerPlan";
@@ -41,6 +42,8 @@ interface Saved {
 let snap: StaffSnapshot | null = null;
 let saved: Saved | null = null;
 let root: HTMLElement | null = null;
+/** Anderer (oder kein) eigener Spieler als künftiger Trainer gewählt */
+let onCoachChange: () => void = () => {};
 
 function load(): Partial<Saved> {
   try {
@@ -50,11 +53,13 @@ function load(): Partial<Saved> {
   }
 }
 function store() {
+  const before = plannedCoach();
   try {
     if (saved) writeText(STORE, JSON.stringify(saved));
   } catch {
     /* privat: ohne Speichern weiter */
   }
+  if (plannedCoach() !== before) onCoachChange();
 }
 
 /** Neue HRF: Ist-Stand neu lesen; gespeicherte Sandbox bleibt, solange sie zum Verein passt */
@@ -275,7 +280,8 @@ function draw() {
   (root as HTMLElement & { _opts?: Record<string, PlanOption> })._opts = Object.fromEntries([...frontier.map((o, i) => [String(i), o]), ...blocked.slice(0, 8).map((o, i) => [`x${i}`, o])]);
 }
 
-export function initTrainerPage(el: HTMLElement) {
+export function initTrainerPage(el: HTMLElement, coachChanged: () => void = () => {}) {
+  onCoachChange = coachChanged;
   // Beim Ziehen nur die Zahl zeigen, beim Loslassen neu rechnen (Neuaufbau würde das Ziehen abbrechen)
   el.addEventListener("input", (e) => {
     const t = e.target as HTMLInputElement;

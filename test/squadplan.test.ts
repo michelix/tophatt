@@ -5,6 +5,7 @@ import { type Player, Role, defaultMatchSettings } from "../src/core/model";
 import { HATSTATS_OBJECTIVE, optimizeLineup } from "../src/core/optimizer";
 import { DEV_SKILLS, type ProjectionPoint } from "../src/core/development";
 import { B_SIZE, TALENT_MAX_AGE, planWholeSquad, tiersFromPlan } from "../src/core/squadplan";
+import { planViewHtml } from "../src/ui/plan-view";
 import { TRAININGS, trainingPriority } from "../src/core/training";
 
 const hrf = parseHrf(readFileSync(new URL("./fixtures/team.hrf", import.meta.url), "utf8"));
@@ -91,6 +92,30 @@ describe("Kaderplanung für den ganzen Kader", () => {
     const q = planWholeSquad(hrf.players, positions, flat(), { training: t, exclude, futureCoaches: new Set([inB.player.id]) });
     expect(q.players.find((x) => x.player.id === inB.player.id)!.role).toBe("coach");
     expect(q.surplusSalary).toBeCloseTo(ex.surplusSalary - inB.player.salary, 6);
+  });
+
+  it("künftige Trainer bleiben gekennzeichnet, egal welche Rolle sie haben", () => {
+    const t = TRAININGS[8];
+    const base = planWholeSquad(hrf.players, positions, flat(), { training: t });
+    expect(base.players.every((x) => !x.futureCoach)).toBe(true);
+    for (const role of ["starter", "backup", "bsquad"] as const) {
+      const id = base.players.find((x) => x.role === role)!.player.id;
+      const x = planWholeSquad(hrf.players, positions, flat(), { training: t, futureCoaches: new Set([id]) }).players.find((y) => y.player.id === id)!;
+      expect(x.role).toBe(role);
+      expect(x.futureCoach).toBe(true);
+    }
+  });
+
+  it("rückt der künftige Trainer als Auffüller in den B-Kader, steht er weiter unter „Künftiger Trainer“", () => {
+    const t = TRAININGS[8];
+    const base = planWholeSquad(hrf.players, positions, flat(), { training: t });
+    const coach = base.players.find((x) => x.role === "bsquad" && x.group !== "goal")!.player;
+    const html = planViewHtml(planWholeSquad(hrf.players, positions, flat(), { training: t, futureCoaches: new Set([coach.id]) }), [], "deiner Aufstellung", "coach");
+    expect(html).toContain("Künftiger Trainer (1)");
+    const table = html.slice(html.indexOf('class="sp-table"'), html.indexOf("</table>"));
+    expect(table).toContain(`data-detail="${coach.id}"`);
+    expect(table.match(/<tr class=/g)!.length).toBe(1);
+    expect(table).toContain("sp-coach");
   });
 
   it("Einteilung für die Trainingswoche: Stammspieler A, Ersatz und B-Kader B, sonst Rest", () => {

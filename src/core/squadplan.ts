@@ -80,6 +80,8 @@ export interface PlannedPlayer {
   laterTrained?: number;
   /** hat im B-Kader einen Trainingsplatz im Freundschaftsspiel */
   trainingSlot: boolean;
+  /** als künftiger Trainer vorgesehen, auch wenn er gerade eine andere Rolle hat (Stamm, Ersatz, B-Kader, Talent) */
+  futureCoach: boolean;
 }
 
 export interface GroupNeed {
@@ -256,6 +258,7 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
       reason,
       laterTrained: trainedV(p, g),
       trainingSlot: trainees.has(p.id),
+      futureCoach: opts.futureCoaches?.has(p.id) ?? false,
     });
     const st = starters.map((p) => {
       const drop = (nowV(p, g) - laterV(p, g)) / nowV(p, g);

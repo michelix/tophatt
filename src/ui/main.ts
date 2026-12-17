@@ -35,7 +35,7 @@ import { seasonProgress } from "../core/progress";
 import { initOrdersPage, loadOrders, ordersBlocking, ordersSummary, withOrders } from "./orders-view";
 import { teamPlayers } from "../core/hodata";
 import { ROLE_DE as PLAN_ROLE_DE, TALENT_MAX_AGE, tiersFromPlan } from "../core/squadplan";
-import { type PlanFilter, planViewHtml } from "./plan-view";
+import { type PlanFilter, coachHint, planViewHtml } from "./plan-view";
 import { suggestStars } from "../core/trainees";
 import { cycleStars, isOwnCoach, plannedCoach, resetOwnStars, restoreOwnStars, setSuggestedStars, starHtml, starMap, starsOf, toggleOwnCoach } from "./stars";
 import { avatarHtml, cutoutAvatars } from "./avatar";
@@ -913,7 +913,7 @@ function planBlock(id: number): string {
   const stars = starsOf(id);
   return `<h3>Kaderplanung</h3>
     <div class="pc-plan">
-      <div><span class="sp-role ${x.role}">${esc(PLAN_ROLE_DE[x.role])}</span> <span class="sub">${esc(GROUP_DE[x.group])}</span></div>
+      <div><span class="sp-role ${x.role}">${esc(PLAN_ROLE_DE[x.role])}</span>${coachHint(x)} <span class="sub">${esc(GROUP_DE[x.group])}</span></div>
       <p class="sub">${esc(x.reason)}</p>
       <div class="pc-plan-v"><span>Stärke heute <b>${deNum(x.now, 1)}</b></span><span>in zwei Saisons <b>${deNum(x.later, 1)}</b></span>${trained ? `<span>mit Training <b>${deNum(x.laterTrained!, 1)}</b></span>` : ""}</div>
       <div class="sub">${stars ? `Trainee ${"★".repeat(stars)}${x.trainingSlot ? ", hat einen Trainingsplatz im B-Kader" : ""}` : "kein Trainee"}</div>
@@ -1390,7 +1390,7 @@ function init() {
   initNav();
   initTrainingWeek();
   initPlayerCard();
-  initTrainerPage($("#trainerOut"));
+  initTrainerPage($("#trainerOut"), starsChanged);
   initOrdersPage($("#ordersOut"), {
     lineup: () => myLineup(),
     byId: playersById,
