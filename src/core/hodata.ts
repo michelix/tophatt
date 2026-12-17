@@ -23,6 +23,8 @@ export interface HoMatch {
   derby: boolean;
   neutral: boolean;
   weatherForecast: number;
+  /** Pokalstufe laut HO: 1 = Landespokal, 2 = Herausforderer-Pokal, 3 = Goldene Ananas; 0 = kein Pokal oder unbekannt */
+  cupLevel?: number;
 }
 
 export interface Fixture {
@@ -205,6 +207,7 @@ export function parseHoData(json: string): HoData {
     derby: b(r.isderby),
     neutral: b(r.isneutral),
     weatherForecast: n(r.weatherforecast, -1),
+    cupLevel: n(r.cuplevel),
   }));
 
   const fixtures: Fixture[] = rows("fixtures").map((r) => ({

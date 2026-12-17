@@ -12947,6 +12947,174 @@
    "No se alinea ni entra como cambio automáticamente",
    "Non viene schierato né fatto entrare automaticamente",
    "Nie jest automatycznie wystawiany ani wprowadzany"
+  ],
+  "Liga-Check": [
+   "League check",
+   "Análisis de la liga",
+   "Analisi del campionato",
+   "Analiza ligi"
+  ],
+  "Nach Stärke Platz {0} von {1}": [
+   "Ranked {0} of {1} by strength",
+   "Puesto {0} de {1} por fuerza",
+   "Posizione {0} di {1} per forza",
+   "Miejsce {0} z {1} pod względem siły"
+  ],
+  "Tabellenplatz, Team und HatStats aus den letzten Ligaspielen": [
+   "League position, team and HatStats from the latest league matches",
+   "Posición, equipo y HatStats de los últimos partidos de liga",
+   "Posizione, squadra e HatStats delle ultime partite di campionato",
+   "Miejsce w tabeli, drużyna i HatStats z ostatnich meczów ligowych"
+  ],
+  "Platz 1–4": [
+   "Place 1–4",
+   "Puesto 1–4",
+   "Posto 1–4",
+   "Miejsce 1–4"
+  ],
+  "Relegation (5–6)": [
+   "Qualifier (5–6)",
+   "Promoción (5–6)",
+   "Spareggio (5–6)",
+   "Baraż (5–6)"
+  ],
+  "Abstieg (7–8)": [
+   "Relegation (7–8)",
+   "Descenso (7–8)",
+   "Retrocessione (7–8)",
+   "Spadek (7–8)"
+  ],
+  "Aufstieg angreifen": [
+   "Go for promotion",
+   "A por el ascenso",
+   "Punta alla promozione",
+   "Walcz o awans"
+  ],
+  "Die Klasse ist so gut wie sicher": [
+   "Staying up is as good as certain",
+   "La permanencia está casi asegurada",
+   "La salvezza è quasi certa",
+   "Utrzymanie jest prawie pewne"
+  ],
+  "Um den Klassenerhalt kämpfen": [
+   "Fight to stay up",
+   "Luchar por la permanencia",
+   "Lotta per la salvezza",
+   "Walcz o utrzymanie"
+  ],
+  "Abstieg einplanen, Training und Finanzen gehen vor": [
+   "Plan for relegation, training and finances come first",
+   "Contar con el descenso, primero entrenamiento y finanzas",
+   "Metti in conto la retrocessione, prima allenamento e finanze",
+   "Licz się ze spadkiem, najpierw trening i finanse"
+  ],
+  "Stelle in den engen Spielen die stärkste Elf auf. Der Meister steigt direkt oder über die Relegation auf.": [
+   "Field your strongest eleven in the close matches. The champion goes up directly or through a qualifier.",
+   "Alinea tu once más fuerte en los partidos igualados. El campeón asciende directamente o en la promoción.",
+   "Schiera la formazione più forte nelle partite equilibrate. Il campione sale direttamente o con lo spareggio.",
+   "W wyrównanych meczach wystaw najsilniejszą jedenastkę. Mistrz awansuje bezpośrednio lub przez baraż."
+  ],
+  "Du kannst das Training vorziehen und junge Spieler einsetzen. Die stärkste Elf brauchst du nur in engen Spielen.": [
+   "You can put training first and play young players. You only need the strongest eleven in close matches.",
+   "Puedes dar prioridad al entrenamiento y usar jugadores jóvenes. Solo necesitas el once más fuerte en partidos igualados.",
+   "Puoi dare priorità all'allenamento e schierare giovani. La formazione più forte serve solo nelle partite equilibrate.",
+   "Możesz postawić na trening i młodych zawodników. Najsilniejszej jedenastki potrzebujesz tylko w wyrównanych meczach."
+  ],
+  "Stelle in den Spielen mit guter Siegchance die stärkste Elf auf. Platz 6 reicht schon für die Relegation.": [
+   "Field your strongest eleven in the matches you have a good chance of winning. Place 6 is enough for the qualifier.",
+   "Alinea tu once más fuerte en los partidos con buenas opciones de ganar. El puesto 6 ya basta para la promoción.",
+   "Schiera la formazione più forte nelle partite con buone possibilità di vittoria. Il 6º posto basta per lo spareggio.",
+   "Wystaw najsilniejszą jedenastkę w meczach z dużą szansą na wygraną. Miejsce 6 wystarczy do barażu."
+  ],
+  "Ist ein Gegner klar stärker, zählt das Training mehr als das Ergebnis.": [
+   "When an opponent is clearly stronger, training matters more than the result.",
+   "Si un rival es claramente más fuerte, el entrenamiento cuenta más que el resultado.",
+   "Se un avversario è nettamente più forte, l'allenamento conta più del risultato.",
+   "Gdy rywal jest wyraźnie silniejszy, trening liczy się bardziej niż wynik."
+  ],
+  "Trainiere junge Spieler und kaufe niemanden nur für den Klassenerhalt.": [
+   "Train young players and do not buy anyone just to stay up.",
+   "Entrena a jugadores jóvenes y no compres a nadie solo para salvar la categoría.",
+   "Allena i giovani e non comprare nessuno solo per la salvezza.",
+   "Trenuj młodych i nie kupuj nikogo tylko po to, by się utrzymać."
+  ],
+  "Verliere trotzdem nicht absichtlich: Ein Abstieg kostet Fans und Einnahmen, und die neue Liga kann auch stark sein.": [
+   "Still, do not lose on purpose: relegation costs fans and income, and the new league may be strong too.",
+   "Aun así, no pierdas a propósito: el descenso cuesta aficionados e ingresos, y la nueva liga también puede ser fuerte.",
+   "Non perdere però apposta: la retrocessione costa tifosi e incassi, e anche il nuovo campionato può essere forte.",
+   "Nie przegrywaj jednak celowo: spadek kosztuje kibiców i przychody, a nowa liga też może być silna."
+  ],
+  "Der Pokal ist jetzt dein bestes Ziel: Spiele dort auf Sieg und nimm das Training mit.": [
+   "The cup is now your best target: play to win there and take the training along.",
+   "La copa es ahora tu mejor objetivo: juega a ganar y aprovecha el entrenamiento.",
+   "La coppa è ora il tuo obiettivo migliore: gioca per vincere e sfrutta l'allenamento.",
+   "Puchar to teraz twój najlepszy cel: graj o zwycięstwo i korzystaj z treningu."
+  ],
+  "Im Pokal auf Sieg und Training aufstellen, aber ohne „Spiel des Jahres“: Das drückt die Stimmung für die Liga.": [
+   "In the cup, line up for a win and training, but without “Match of the season”: it lowers team spirit for the league.",
+   "En la copa, alinea para ganar y entrenar, pero sin «Partido de la temporada»: baja el espíritu para la liga.",
+   "In coppa schiera per vincere e allenare, ma senza «Partita della stagione»: abbassa lo spirito per il campionato.",
+   "W pucharze ustaw skład na wygraną i trening, ale bez „Meczu sezonu”: to obniża ducha zespołu przed ligą."
+  ],
+  "Die Goldene Ananas bringt kein Preisgeld, aber einen Titel.": [
+   "The Golden Pineapple brings no prize money, but it is a trophy.",
+   "La Piña de Oro no da premio en dinero, pero sí un título.",
+   "L'Ananas d'oro non dà premi in denaro, ma è un titolo.",
+   "Złoty Ananas nie daje nagród pieniężnych, ale jest tytułem."
+  ],
+  "Die Goldene Ananas bringt kein Preisgeld, im Zweifel geht die Liga vor.": [
+   "The Golden Pineapple brings no prize money, so if in doubt the league comes first.",
+   "La Piña de Oro no da premio en dinero; en caso de duda, la liga va primero.",
+   "L'Ananas d'oro non dà premi in denaro; nel dubbio viene prima il campionato.",
+   "Złoty Ananas nie daje nagród pieniężnych, w razie wątpliwości liga jest ważniejsza."
+  ],
+  "In einer normalen Woche fehlen {0} €. Dein Geld reicht so noch etwa {1} Wochen.": [
+   "In a normal week you lose €{0}. At that rate your money lasts about {1} more weeks.",
+   "En una semana normal pierdes {0} €. Así, tu dinero dura unas {1} semanas más.",
+   "In una settimana normale perdi {0} €. Così i tuoi soldi bastano per altre {1} settimane circa.",
+   "W normalnym tygodniu tracisz {0} €. W tym tempie pieniędzy wystarczy na około {1} tygodni."
+  ],
+  "Goldene Ananas": [
+   "Golden Pineapple",
+   "Piña de Oro",
+   "Ananas d'oro",
+   "Złoty Ananas"
+  ],
+  "noch dabei": [
+   "still in",
+   "sigues dentro",
+   "ancora in corsa",
+   "wciąż w grze"
+  ],
+  "nächste Runde erreicht": [
+   "through to the next round",
+   "pasas a la siguiente ronda",
+   "passato al turno successivo",
+   "awans do następnej rundy"
+  ],
+  "Deine besten Chancen auf Punkte": [
+   "Your best chances of points",
+   "Tus mejores opciones de puntuar",
+   "Le tue migliori occasioni per fare punti",
+   "Twoje największe szanse na punkty"
+  ],
+  "Für eine Empfehlung fehlen Spielberichte. In HO die Spiele der Ligagegner laden und TopHatt.bat starten.": [
+   "Match reports are missing for a recommendation. Download your league opponents' matches in HO and start TopHatt.bat.",
+   "Faltan informes de partidos para una recomendación. Descarga en HO los partidos de los rivales de liga e inicia TopHatt.bat.",
+   "Mancano i rapporti partita per un consiglio. Scarica in HO le partite degli avversari di campionato e avvia TopHatt.bat.",
+   "Brakuje raportów meczowych do rekomendacji. Pobierz w HO mecze rywali z ligi i uruchom TopHatt.bat."
+  ],
+  "Die Ligasaison ist gespielt.": [
+   "The league season is over.",
+   "La temporada de liga ha terminado.",
+   "Il campionato è finito.",
+   "Sezon ligowy jest zakończony."
+  ],
+  "Hochrechnung der restlichen {0} Spiele, etwa {1} Punkte am Ende. Sie gilt, wenn alle Teams so stark bleiben wie zuletzt. In der untersten Liga gibt es keinen Abstieg.": [
+   "Projection of the remaining {0} matches, about {1} points at the end. It holds if all teams stay as strong as they were recently. There is no relegation from the lowest division.",
+   "Proyección de los {0} partidos restantes, unos {1} puntos al final. Vale si todos los equipos siguen tan fuertes como últimamente. En la división más baja no hay descenso.",
+   "Proiezione delle restanti {0} partite, circa {1} punti alla fine. Vale se tutte le squadre restano forti come di recente. Nella serie più bassa non si retrocede.",
+   "Prognoza pozostałych {0} meczów, około {1} pkt na koniec. Obowiązuje, jeśli drużyny pozostaną tak silne jak ostatnio. Z najniższej ligi się nie spada."
   ]
  }
 }

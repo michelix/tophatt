@@ -23,6 +23,7 @@ import { type BenchSlot, type FieldPosition } from "../core/model";
 import { renderTransfers } from "./transfers-view";
 import { renderFinance } from "./finance-view";
 import { renderArena } from "./arena-view";
+import { renderLeagueCheck } from "./league-view";
 import { parseArena } from "../core/arena";
 import { currentTrainerLevel, initTrainerPage, renderTrainerPage } from "./trainer";
 import { matchLogSection } from "./matchlog-view";
@@ -380,6 +381,7 @@ function render() {
   renderDevelopment();
   renderPlan();
   renderSchedule();
+  renderLeagueCheck($("#ligaCheck"));
   renderFriendly();
   renderAdvice();
   renderSquad();

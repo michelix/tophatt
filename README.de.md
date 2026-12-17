@@ -25,6 +25,10 @@ Die Seiten folgen dem Menü links in der App. Jeder Abschnitt lässt sich aufkla
 Gegner, Anstoß, erwartete HatStats, Formation, größte Schwachstelle und die nächsten Spiele. Darunter Kacheln, die
 direkt zur passenden Seite führen.
 
+Der **Liga-Check** vergleicht die Stärke aller Teams deiner Liga (HatStats aus den letzten Ligaspielen), rechnet die
+restliche Saison hoch und empfiehlt, ob du den Aufstieg angreifst, um den Klassenerhalt kämpfst oder Training und
+Finanzen vorziehst. Bist du noch im Pokal, fließt das in die Empfehlung ein.
+
 ![Übersicht](docs/img/spieltag.png)
 </details>
 

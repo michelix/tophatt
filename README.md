@@ -25,6 +25,10 @@ The pages follow the menu on the left of the app. Every section can be expanded.
 Opponent, kick-off, expected HatStats, formation, biggest weak spot and the upcoming matches. Below that, tiles that
 lead straight to the matching page.
 
+The **league check** compares the strength of all teams in your league (HatStats from the latest league matches),
+projects the rest of the season and recommends whether to go for promotion, fight to stay up or put training and finances
+first. If you are still in the cup, the recommendation takes that into account.
+
 ![Overview](docs/img/en/spieltag.png)
 </details>
 
