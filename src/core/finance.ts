@@ -112,7 +112,10 @@ export function parseStaff(text: string): StaffMember[] {
 
 const str = (p: Map<string, string> | undefined, k: string) => p?.get(k) ?? "";
 
-/** null, wenn die Datei keinen [economy]-Abschnitt hat. */
+/**
+ * null, wenn die Datei keinen [economy]-Abschnitt hat oder er leer ist. Jeder Verein zahlt Gehälter;
+ * stehen Kontostand und alle Ausgaben auf 0, hat HO die Finanzen nicht mitgeladen.
+ */
 export function parseFinance(text: string): FinanceSnapshot | null {
   const sections = parseSections(text);
   const get = (n: string) => sections.find((s) => s.name === n)?.props;
@@ -120,13 +123,16 @@ export function parseFinance(text: string): FinanceSnapshot | null {
   if (!e) return null;
   const xtra = get("xtra");
   const rate = num(xtra, "CurrencyRate") || 1;
+  const thisWeek = balance(e, "", rate);
+  const lastWeek = balance(e, "last", rate);
+  if (num(e, "Cash") === 0 && thisWeek.costs.sum === 0 && lastWeek.costs.sum === 0) return null;
   return {
     date: str(get("basics"), "date"),
     economyDate: str(xtra, "economydate"),
     cash: num(e, "Cash") / rate,
     expectedCash: (e.has("expectedcash") ? num(e, "ExpectedCash") : num(e, "Cash")) / rate,
-    thisWeek: balance(e, "", rate),
-    lastWeek: balance(e, "last", rate),
+    thisWeek,
+    lastWeek,
     staff: parseStaff(text),
     supportersPopularity: num(e, "SupportersPopularity"),
     fanclub: num(get("club"), "fanclub"),

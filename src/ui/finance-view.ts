@@ -107,8 +107,8 @@ function skeleton(s: FinanceSnapshot): string {
   <div class="tiles show fin-tiles">
     ${tile("Kontostand", eur(s.cash), `Stand ${fmtDay(s.date)}`, s.cash < 0 ? "neg" : "")}
     ${tile("Erwartet zum Update", eur(s.expectedCash), `${fmtDay(s.economyDate)}, ohne Zuschauer noch offener Heimspiele`, s.expectedCash < 0 ? "neg" : "")}
-    ${tile("Typische Woche", signed(n.total), `Zuschauer im Schnitt aus ${n.basedOnWeeks} Woche${n.basedOnWeeks === 1 ? "" : "n"}`, n.total < 0 ? "neg" : "pos")}
-    ${tile("Personal pro Woche", eur(staffSum), `${Math.round((staffSum / Math.max(1, n.costs)) * 100)} % der laufenden Kosten`)}
+    ${tile("Typische Woche", signed(n.total), `Zuschauer im Schnitt aus ${n.basedOnWeeks} Woche${n.basedOnWeeks === 1 ? "" : "n"}`, n.total < 0 ? "neg" : n.total > 0 ? "pos" : "")}
+    ${tile("Personal pro Woche", eur(staffSum), n.costs > 0 ? `${Math.round((staffSum / n.costs) * 100)} % der laufenden Kosten` : "")}
   </div>
 
   <h3>Was wäre wenn?</h3>

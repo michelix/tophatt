@@ -13,7 +13,7 @@ import { completeLineup, formationCode } from "../core/editor";
 import { searchProfiles } from "../core/scouting";
 import { planWholeSquad } from "../core/squadplan";
 import { coachStaff, futureCoaches, starMap, suggestedCoach } from "./stars";
-import { esc, statusChip } from "./html";
+import { esc, ratingHtml, statusChip } from "./html";
 import { $, state, teamState, app } from "./app-state";
 import { sameLineup, manualEval } from "./lineup-editor";
 
@@ -145,11 +145,11 @@ export function renderWeakness() {
       <div class="bar-name">${esc(w.name)}</div>
       <div class="bar-track">
         <div class="bar-fill ${w.severity}" style="width:${((w.rating / max) * 100).toFixed(1)}%"></div>
-        <div class="bar-avg" style="left:${((avg / max) * 100).toFixed(1)}%" title="Durchschnitt ${avg.toFixed(2)}"></div>
-        <span class="bar-val" style="left:calc(${((w.rating / max) * 100).toFixed(1)}% + 6px)">${w.rating.toFixed(2)}</span>
+        <div class="bar-avg" style="left:${((avg / max) * 100).toFixed(1)}%" title="Durchschnitt ${esc(ratingLabel(avg))}"></div>
       </div>
+      <div class="bar-word">${ratingHtml(w.rating)}</div>
       ${statusChip(w.severity, label, icon)}
-      ${w.severity !== "good" ? `<div class="advice">${esc(ratingLabel(w.rating))}. ${esc(w.advice)}</div>` : ""}
+      ${w.severity !== "good" ? `<div class="advice">${esc(w.advice)}</div>` : ""}
     </div>`;
   }).join("");
   const exp = state.hrf.team.formationExperience[B.formation] ?? 0;
@@ -159,6 +159,6 @@ export function renderWeakness() {
     differs ? ` Das ist nicht die beste ${formationLabel(B.formation)} aus der Tabelle (${bestSame!.hatStats.toFixed(0)} HatStats), sondern deine Elf mit anderen Spielern oder Positionen.` : ""
   }${state.weakBasis === "mine" && state.manual.length < 11 ? " Deine Aufstellung hat noch keine 11 Spieler, deshalb wird der Vorschlag gezeigt." : ""}</p>`;
   $("#weakOut").innerHTML = `${basisNote}${focus}<div class="bars">${rows}</div>
-    <p class="sub" style="margin-top:12px">Senkrechter Strich = Durchschnitt (${avg.toFixed(2)}). Das Mittelfeld zählt in den HatStats dreifach und entscheidet über den Ballbesitz, deshalb wird es strenger bewertet.</p>
+    <p class="sub" style="margin-top:12px">Senkrechter Strich = Durchschnitt (${esc(ratingLabel(avg))}). Das Mittelfeld zählt in den HatStats dreifach und entscheidet über den Ballbesitz, deshalb wird es strenger bewertet.</p>
     <h3>Welche Formation gleicht die Schwachstellen aus?</h3>${formationCompareHtml(B.formation)}`;
 }

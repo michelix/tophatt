@@ -114,6 +114,10 @@ describe("Bankrott-Ampel", () => {
   it("HRF ohne Wirtschaftsdaten liefert null", () => {
     expect(parseFinance("[basics]\ndate=x\n")).toBeNull();
   });
+  it("leerer Wirtschaftsabschnitt (alles 0) gilt als fehlend, statt 0 € als echte Zahl zu zeigen", () => {
+    expect(parseFinance("[basics]\ndate=x\n[economy]\nCash=0\nExpectedCash=0\nCostsSum=0\nLastCostsSum=0\n")).toBeNull();
+    expect(parseFinance("[basics]\ndate=x\n[economy]\nCash=0\nCostsPlayers=1000\nCostsSum=1000\n")).not.toBeNull();
+  });
 });
 
 describe("Ansparen", () => {

@@ -25,7 +25,7 @@ function teamsHtml(c: LeagueCheck, teamId: number): string {
   return `<ol class="lc-teams">${c.teams
     .map(
       (t) =>
-        `<li${t.teamId === teamId ? ' class="me"' : ""}><span class="lc-name" data-no-i18n title="${esc(t.name)}">${t.position}. ${esc(t.name)}</span><span class="lc-bar"><i style="width:${(((t.hatStats ?? 0) / max) * 100).toFixed(1)}%"></i></span><b>${t.hatStats === null ? "?" : t.hatStats.toFixed(0)}</b></li>`,
+        `<li${t.teamId === teamId ? ' class="me"' : ""}><span class="lc-name" data-no-i18n title="${esc(t.name)}">${t.position}. ${esc(t.name)}</span>${t.hatStats === null ? `<span class="lc-none">noch kein Spielbericht</span>` : `<span class="lc-bar"><i style="width:${((t.hatStats / max) * 100).toFixed(1)}%"></i></span><b>${t.hatStats.toFixed(0)}</b>`}</li>`,
     )
     .join("")}</ol>`;
 }
