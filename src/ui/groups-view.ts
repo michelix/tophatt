@@ -62,7 +62,7 @@ export function renderGroups() {
     return `<div class="member${off ? " out" : ""}" title="Positionsstärke ${m.value.toFixed(2)} · Kondition hält ${Math.round(m.stamina * 100)} % · ${esc(m.av.label)}">
       <div class="nm"><button type="button" class="linkbtn pname-link n" data-detail="${p.id}">${esc(p.name)}</button> <small>${p.age} J.</small>${m.plays ? `<span class="inxi">${inLineup.get(p.id) === m.g ? "spielt" : `spielt ${GROUP_SHORT[inLineup.get(p.id)!]}`}</span>` : ""}${m.offPos ? `<span class="inxi warn" title="Beste Position: ${esc(GROUP_DE[fit.home(p)])}">nicht beste Pos.</span>` : ""}</div>
       <div class="fit" aria-label="Einsatzwert ${Math.round(m.share * 100)} %"><i style="width:${Math.min(100, m.share * 100).toFixed(0)}%"></i></div>
-      <div class="attrs">${GROUP_SKILLS[m.g].map((k) => `<span>${SKILL_SHORT[k]} <b>${p[k]}</b></span>`).join("")}<span>Form <b>${skillName(p.form)}</b></span><span>Kondition <b>${skillName(p.stamina)}</b></span>${p.cards ? `<span>Gelb <b>${p.cards}</b></span>` : ""}${status}${alts}</div>
+      <div class="attrs">${GROUP_SKILLS[m.g].map((k) => `<span><span>${esc(DEV_SKILL_DE[k])}</span> <b>${skillName(p[k])}</b> <small>${p[k]}</small></span>`).join("")}<span>Form <b>${skillName(p.form)}</b></span><span>Kondition <b>${skillName(p.stamina)}</b></span>${p.cards ? `<span>Gelb <b>${p.cards}</b></span>` : ""}${status}${alts}</div>
     </div>`;
   };
   const fm = formationLabel(formationCode(state.manual.length ? state.manual : (state.league?.lineup.positions ?? [])));

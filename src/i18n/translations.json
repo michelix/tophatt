@@ -13271,6 +13271,36 @@
    "{0} % de los titulares",
    "{0}% dei titolari",
    "{0}% zawodników podstawowych"
+  ],
+  "noch kein Spielbericht": [
+   "no match report yet",
+   "aún sin informe del partido",
+   "ancora nessun resoconto",
+   "jeszcze brak raportu meczowego"
+  ],
+  "Lohnt sich, aber erst später": [
+   "Worth it, but later",
+   "Merece la pena, pero más adelante",
+   "Conviene, ma più avanti",
+   "Opłaca się, ale później"
+  ],
+  "Die Baukosten bringen dein Konto ins Minus. Erst bauen, wenn genug Geld da ist.": [
+   "The building costs would push your account into the red. Build only once there is enough money.",
+   "Los costes de obra dejarían tu cuenta en números rojos. Construye solo cuando haya dinero suficiente.",
+   "I costi di costruzione manderebbero il conto in rosso. Costruisci solo quando ci sono abbastanza soldi.",
+   "Koszty budowy wpędzą twoje konto na minus. Buduj dopiero, gdy będzie dość pieniędzy."
+  ],
+  "Mit normalen Wochen ist das in etwa {0} Wochen so weit.": [
+   "With normal weeks that takes about {0} weeks.",
+   "Con semanas normales serán unas {0} semanas.",
+   "Con settimane normali ci vorranno circa {0} settimane.",
+   "Przy zwykłych tygodniach potrwa to około {0} tygodni."
+  ],
+  "Das Geld wird dabei knapp, siehe Kontostand unten.": [
+   "Money gets tight, see the account balance below.",
+   "El dinero se queda justo, mira el saldo abajo.",
+   "I soldi diventano scarsi, vedi il saldo qui sotto.",
+   "Pieniędzy będzie mało, zobacz stan konta poniżej."
   ]
  }
 }

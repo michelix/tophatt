@@ -309,9 +309,20 @@ function update() {
   btn.title = inputs.add === null ? "Die Felder zeigen bereits die Empfehlung" : "Felder wieder auf den empfohlenen Ausbau setzen";
 
   const v = root.querySelector("#arVerdict")!;
+  // Ein Ausbau, der sich rechnet, das Konto aber ins Minus treibt, ist keine Empfehlung für jetzt.
+  const money = r ? afford(r.result) : null;
+  const later = money?.verdict === "gefahr";
+  const head = later
+    ? `<div class="fin-verdict warning"><span class="status warning"><i>!</i>Lohnt sich, aber erst später</span>`
+    : `<div class="fin-verdict good"><span class="status good"><i>✓</i>Lohnt sich</span>`;
+  const moneyNote = later
+    ? `<div class="sub">Die Baukosten bringen dein Konto ins Minus. Erst bauen, wenn genug Geld da ist.${money!.affordableInWeeks ? ` <span>Mit normalen Wochen ist das in etwa ${money!.affordableInWeeks} Wochen so weit.</span>` : ""}</div>`
+    : money?.verdict === "knapp"
+      ? `<div class="sub">Das Geld wird dabei knapp, siehe Kontostand unten.</div>`
+      : "";
   v.innerHTML = r
-    ? `<div class="fin-verdict good"><span class="status good"><i>✓</i>Lohnt sich</span>
-        <div>Empfohlener Ausbau: <b>${planText(r.add)}</b> · amortisiert in ~${r.result.paybackSeasons!.toLocaleString(loc(), { maximumFractionDigits: 1 })} Saisons · Kosten ${eur(r.result.buildCost)}</div>${fanclubRule(c)}</div>`
+    ? `${head}
+        <div>Empfohlener Ausbau: <b>${planText(r.add)}</b> · amortisiert in ~${r.result.paybackSeasons!.toLocaleString(loc(), { maximumFractionDigits: 1 })} Saisons · Kosten ${eur(r.result.buildCost)}</div>${moneyNote}${fanclubRule(c)}</div>`
     : `<div class="fin-verdict warning"><span class="status warning"><i>!</i>Kein Ausbau</span>
         <div>Ein Ausbau lohnt sich derzeit nicht.</div><div class="sub">${reason(c.att)}</div></div>`;
 
@@ -361,14 +372,20 @@ function resultHtml(r: PlanResult): string {
   </div>`;
 }
 
-function cashHtml(r: PlanResult): string {
+/** Kontostand-Prüfung eines Bauplans gegen die Finanzen; null ohne Finanzdaten oder ohne Baukosten */
+function afford(r: PlanResult) {
   const c = ctx!;
-  if (!c.fin || r.buildCost === 0) return "";
+  if (!c.fin || r.buildCost === 0) return null;
   const weeks = inputs.seasons * ARENA_RULES.weeksPerSeason;
   const rate = c.arena.currencyRate || 1;
   const { normal, buffer } = financeAssumptions(c.fin, c.finWeeks);
   const weekly = (r.weeklyExtra / rate) * Math.max(0, weeks - inputs.buildWeeks) / weeks;
-  const a = checkAffordability(c.fin, { oneTimeCost: r.buildCost / rate, extraWeeklyCost: -weekly }, { normal, buffer, weeks });
+  return checkAffordability(c.fin, { oneTimeCost: r.buildCost / rate, extraWeeklyCost: -weekly }, { normal, buffer, weeks });
+}
+
+function cashHtml(r: PlanResult): string {
+  const a = afford(r);
+  if (!a) return "";
   const v = VERDICT[a.verdict];
   return `<div class="fin-verdict ${v.cls}"><span class="status ${v.cls}"><i>${v.icon}</i>${v.word}</span>
     <div>Kontostand mit diesem Bauplan: ${a.text.replace(/^Tragbar: /, "")}</div></div>`;

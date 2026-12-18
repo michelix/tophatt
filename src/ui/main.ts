@@ -44,7 +44,7 @@ import { SETTLED_EXPERIENCE } from "../core/portfolio";
 import { loc } from "../core/locale";
 import { LANGS, currentLang, setLang, startI18n, translateText, type Lang } from "./i18n";
 import { BUILD, buildLabel } from "./build-info";
-import { esc, statusChip } from "./html";
+import { esc, ratingHtml, statusChip } from "./html";
 import { $, fmtDate, fmtDateTime, fmtShort, type State, state, bruisedOk, myLineup, playersById, teamState, toast, trainingShare, startSkills, app, deNum, skillName } from "./app-state";
 import { ROLE_DE, BENCH_DE, SPECIALTY_DE, SECTOR_NAME } from "./labels";
 import { renderDevelopment, renderDevChart } from "./development-view";
@@ -603,9 +603,9 @@ function renderOpponent() {
   const cls = v.edge > 0.52 ? "ok" : "";
   const row = (d: (typeof D)[number]) => `<div class="duel" title="${esc(ratingLabel(d.ours))} gegen ${esc(ratingLabel(d.theirs))}">
       <div class="dl">${esc(d.label)}</div>
-      <div class="dv">${d.ours.toFixed(2)}</div>
+      <div class="dv us">${ratingHtml(d.ours)}</div>
       <div class="split" aria-label="${Math.round(d.share * 100)} % für uns"><div class="us" style="width:${(d.share * 100).toFixed(1)}%"></div><div class="them" style="flex:1"></div></div>
-      <div class="dv">${d.theirs.toFixed(2)}</div>
+      <div class="dv them">${ratingHtml(d.theirs)}</div>
     </div>`;
   const bestAttack = [...D.slice(1, 4)].sort((a, b) => b.share - a.share)[0];
   const danger = [...D.slice(4)].sort((a, b) => a.share - b.share)[0];
@@ -1111,7 +1111,9 @@ function initNav() {
   $("#scrim").addEventListener("click", closeMenu);
   document.addEventListener("click", (e) => {
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-goto]");
-    if (b) document.getElementById(b.dataset.goto!)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const target = b ? document.getElementById(b.dataset.goto!) : null;
+    if (target instanceof HTMLDetailsElement) target.open = true;
+    target?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("#planOut").addEventListener("click", (e) => {
     if ((e.target as HTMLElement).closest("[data-planapply]")) return applyPlanTiers();

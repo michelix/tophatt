@@ -318,6 +318,8 @@ export function renderOrdersPage() {
   const counted = store.orders.filter((o) => o.kind !== "marking").length;
   const hasMarking = store.orders.some((o) => o.kind === "marking");
   const problems = orderProblems(store.orders, l, byId, ta);
+  // Elfmeter und Reserve laufen meist automatisch wie HO: zugeklappt, außer du hast selbst etwas gewählt oder sie aufgeklappt.
+  const wasOpen = (id: string) => root!.querySelector<HTMLDetailsElement>(`#${id}`)?.open ?? false;
   const full = counted >= limit;
   const addBtn = (k: OrderKind, label: string, off: boolean) => `<button class="btn" data-oadd="${k}" ${off ? "disabled" : ""}>+ ${label}</button>`;
 
@@ -359,18 +361,18 @@ export function renderOrdersPage() {
       ${store.orders.map((o, i) => renderOrder(o, i, store.orders.length, l, byId, problems[i])).join("") || `<p class="sub">Noch keine Anweisungen. Ohne Anweisungen wechselt Hattrick nur bei Verletzungen aus.</p>`}
       <p class="sub">Bedingungen wie in Hattrick: Die Anweisung gilt ab der Minute, sobald Spielstand und Rote Karten passen. Hattrick führt die Anweisungen in dieser Reihenfolge aus. Spieler, die nicht mehr in der Aufstellung stehen, werden rot markiert.</p>
     </section>
-    <section class="mplan sect" id="secPens">
-      <h3><span class="step">4</span>Elfmeterschützen <span class="sub">${pens.length} von 11 · ${fixed ? `${fixed} von dir, Rest automatisch` : "automatisch wie HO"}</span></h3>
+    <details class="mplan sect fold" id="secPens"${fixed || store.excluded.length || wasOpen("secPens") ? " open" : ""}>
+      <summary><h3><span class="step">4</span>Elfmeterschützen <span class="sub">${pens.length} von 11 · ${fixed ? `${fixed} von dir, Rest automatisch` : "automatisch wie HO"}</span></h3></summary>
       ${fixed || store.excluded.length ? `<div class="controls"><button class="btn" data-pauto>Wieder alles automatisch</button></div>` : ""}
       ${pens.length ? `<ol class="pen-list">${pens.map(penRow).join("")}</ol>` : `<p class="sub">Keine Schützen. Dann wählt Hattrick selbst.</p>`}
       ${cands.length && pens.length < 11 ? `<div class="pen-add"><span class="sub">Hinzufügen:</span> ${cands.map((p) => `<button class="chipbtn" data-padd="${p.id}">${esc(p.name.split(" ").slice(-1)[0])} <span class="sub">${de(penaltyStrength(p))}</span></button>`).join("")}</div>` : ""}
       <p class="sub">Aus Startelf und Bank, stärkste zuerst wie HO (1,5 × Erfahrung + 0,7 × Standards + 0,3 × Torschuss, mit Form und Treue, Ballzauberer +10 %). Verschieben macht die Reihenfolge zu deiner, neue Spieler der Aufstellung werden hinten automatisch ergänzt. Gilt fürs Elfmeterschießen (Pokal und Entscheidungsspiele).</p>
-    </section>
-    <section class="mplan sect" id="secBackup">
-      <h3><span class="step">5</span>Reserve der Ersatzbank <span class="sub">zweite Reihe in HO · passt sich der Bank an</span></h3>
+    </details>
+    <details class="mplan sect fold" id="secBackup"${Object.keys(store.backups).length || wasOpen("secBackup") ? " open" : ""}>
+      <summary><h3><span class="step">5</span>Reserve der Ersatzbank <span class="sub">${Object.keys(store.backups).length ? "zweite Reihe in HO · passt sich der Bank an" : "automatisch wie HO"}</span></h3></summary>
       <p class="sub">Wird für eine Position ein Ersatz gebraucht (Verletzung) und der Bankspieler dieses Platzes ist schon im Spiel, kommt die Reserve. Sie sitzt selbst auf einem anderen Bankplatz, bringt also keinen zusätzlichen Spieler. Automatisch: der stärkste andere Bankspieler für diese Position.</p>
       <div class="controls bk-grid">${BENCH_NAME.map(backupRow).join("")}</div>
-    </section>`;
+    </details>`;
 }
 
 // --- Auswechslungs-Vorschläge -------------------------------------------------------------

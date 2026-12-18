@@ -457,10 +457,16 @@ const LEVELS = [
 ];
 const SUB = ["sehr niedrig", "niedrig", "hoch", "sehr hoch"];
 
-export function ratingLabel(value: number): string {
+/** Hattrick-Wort einer Bewertung und Unterstufe getrennt, z. B. { name: "schwach", sub: "hoch" } */
+export function ratingParts(value: number): { name: string; sub: string } {
   const lvl = Math.floor(value);
   const name = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, lvl - 1))];
   const sub = SUB[Math.max(0, Math.min(3, Math.floor((value - lvl) * 4)))];
+  return { name, sub };
+}
+
+export function ratingLabel(value: number): string {
+  const { name, sub } = ratingParts(value);
   return `${name} (${sub})`;
 }
 

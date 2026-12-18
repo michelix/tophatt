@@ -151,10 +151,15 @@ select,input[type=number]{font:inherit;font-size:14px;padding:6px 8px;border:1px
 .sect-title .step,.mplan h3 .step{align-self:center}
 .mplan h3 .step{margin-right:-4px}
 .sect-title .step{margin-right:2px}
-@media (max-width:600px){.sect-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}.sect-nav button{flex:none}}
 .mplan.sect{margin-top:14px}
 .sect-sub{margin-top:14px}
-.sect-nav{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 10px}
+.sect-nav{display:flex;flex-wrap:wrap;gap:6px;margin:2px -4px 10px;padding:8px 4px;position:sticky;top:61px;z-index:4;background:var(--surface)}
+.sect-nav .go-save{margin-left:auto;background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+@media (max-width:600px){.sect-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-12px;padding-right:12px}.sect-nav button{flex:none}}
+#aufstellung :is(.sect-title,.mplan,#secSave){scroll-margin-top:120px}
+.mplan.fold>summary{list-style:none;cursor:pointer}.mplan.fold>summary::-webkit-details-marker{display:none}
+.mplan.fold>summary h3{margin:0}.mplan.fold>summary h3::after{content:"▸";margin-left:auto;color:var(--muted)}.mplan.fold[open]>summary h3::after{content:"▾"}
+.mplan.fold[open]>summary{margin-bottom:8px}
 .sect-nav button{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:3px 12px 3px 4px;font-size:13px;cursor:pointer}
 .sect-nav button:hover{border-color:var(--brand)}
 .sect-nav .step{width:18px;height:18px;font-size:11px;margin-right:6px}
@@ -277,15 +282,14 @@ details > summary{cursor:pointer;color:var(--ink-2);font-weight:600;margin:10px 
 
 /* Schwachstellen-Balken */
 .bars{display:grid;gap:10px}
-.bar-row{display:grid;grid-template-columns:130px minmax(0,1fr) 110px;gap:10px;align-items:center}
-@media (max-width:560px){.bar-row{grid-template-columns:100px minmax(0,1fr)}.bar-row .status{grid-column:2}}
+.bar-row{display:grid;grid-template-columns:130px minmax(0,1fr) 190px 110px;gap:10px;align-items:center}
+@media (max-width:560px){.bar-row{grid-template-columns:100px minmax(0,1fr)}.bar-row .bar-word{grid-column:2}.bar-row .status{grid-column:2}}
+.rword{white-space:nowrap;font-size:14px}.rword small{font-size:12px;color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
 .bar-name{font-size:14px}
 .bar-track{position:relative;height:14px;background:var(--surface-2);border-radius:4px}
 .bar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0}
 .bar-fill.good{background:var(--good)}.bar-fill.warning{background:var(--warning)}.bar-fill.critical{background:var(--critical)}
 .bar-avg{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink-2)}
-.bar-val{position:absolute;left:calc(100% + 6px);top:-3px;font-size:12px;color:var(--ink-2);white-space:nowrap}
-.bar-track{margin-right:40px}
 .advice{font-size:13px;color:var(--ink-2);grid-column:2 / -1;margin-top:-4px}
 .opp-report{border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:8px 14px 12px;margin:0 0 14px}
 .opp-report summary{cursor:pointer;padding:4px 0}
@@ -387,6 +391,7 @@ table.fcmp tr.cur td{font-weight:700}table.fcmp tr.cur td:first-child{border-lef
 
 /* Leerer Zustand und Einstellungen */
 .empty{text-align:center;padding:48px 20px}
+#empty{max-width:600px;margin:40px auto 0}
 .empty svg{width:72px;height:72px}
 .empty ol{display:inline-block;text-align:left;color:var(--ink-2)}
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);padding:0;width:min(560px,calc(100vw - 32px))}
@@ -395,13 +400,13 @@ dialog .body{padding:20px}
 dialog h3:first-child{margin-top:0}
 #drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--muted);font-size:14px}
 #drop.over{border-color:var(--brand);color:var(--ink)}
-.duel{display:grid;grid-template-columns:minmax(0,1.3fr) 52px minmax(0,1fr) 52px;gap:10px;align-items:center;padding:5px 0}
-.duel .dl{font-size:14px}
-.duel .dv{font-size:13px;color:var(--ink-2);text-align:center;font-variant-numeric:tabular-nums}
+#oppOut .controls label{max-width:100%;min-width:0}#oppOut .controls select{max-width:100%;min-width:0}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"l l" "s s" "a b";gap:4px 10px;align-items:center;padding:6px 0}
+.duel .dl{grid-area:l;font-size:14px}.duel .split{grid-area:s}
+.duel .dv.us{grid-area:a}.duel .dv.them{grid-area:b;text-align:right}
 .split{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--surface-2);position:relative}
 .split .us{background:var(--s1)}.split .them{background:var(--s2)}
 .split::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--surface)}
-@media (max-width:560px){.duel{grid-template-columns:44px minmax(0,1fr) 44px}.duel .dl{grid-column:1/-1}}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--ink-2);margin:6px 0 4px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .profiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:8px 0 6px}
@@ -494,6 +499,7 @@ main .tiles.show{display:grid}
 .lc-bar i{display:block;height:100%;background:var(--muted);opacity:.55}
 .lc-teams .me{font-weight:700}.lc-teams .me .lc-bar i{background:var(--brand);opacity:1}
 .lc-teams b{text-align:right;font-variant-numeric:tabular-nums}
+.lc-none{grid-column:span 2;font-size:13px;color:var(--muted)}
 .lc-odds{display:flex;height:12px;border-radius:4px;overflow:hidden;margin:10px 0 6px;gap:2px}
 .lc-odds i{display:block}.lc-odds .s,.lc-key .s::before{background:var(--good)}.lc-odds .q,.lc-key .q::before{background:var(--warning)}.lc-odds .d,.lc-key .d::before{background:var(--critical)}
 .lc-key b{margin-left:3px}
@@ -597,7 +603,7 @@ button.tstar.none:hover{opacity:.8}
 .member .fit i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--s1)}
 .member .fit b{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--s1);opacity:.3}
 .member .attrs{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:var(--ink-2)}
-.member .attrs span b{color:var(--ink)}
+.member .attrs span b{color:var(--ink)}.member .attrs small{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .member.out .nm .n{color:var(--muted);text-decoration:line-through}
 .member .inxi{font-size:10px;border:1px solid var(--brand);color:var(--brand);border-radius:4px;padding:0 4px;margin-left:4px;vertical-align:1px}
 
@@ -1135,7 +1141,7 @@ select.training{border-color:var(--brand);font-weight:600}
   </div>
 </div>
 
-<div class="layout">
+<div class="layout noapp">
 <aside class="sidenav" id="sideNav" hidden>
   <nav>
     <span class="chip navchip" id="navDataChip" hidden></span>
@@ -1207,7 +1213,7 @@ select.training{border-color:var(--brand);font-weight:600}
         <button data-goto="secSubs"><span class="step">3</span>Auswechslungen</button>
         <button data-goto="secPens"><span class="step">4</span>Elfmeter</button>
         <button data-goto="secBackup"><span class="step">5</span>Reserve</button>
-        <button data-goto="secSave"><span class="step">6</span>Speichern</button>
+        <button data-goto="secSave" class="go-save"><span class="step">6</span>Für HO speichern</button>
       </nav>
       <div id="lineupWarn"></div>
       <h3 class="sect-title" id="secField"><span class="step">1</span>Aufstellung <span class="sub">Spielfeld und Bank</span></h3>
