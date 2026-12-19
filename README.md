@@ -76,11 +76,12 @@ Pitch laid out as in HO (goalkeeper at the top). The numbered buttons at the top
 - **Formation tiles** with HatStats, win chance against the next opponent, experience and training slots: practised
   formations (experience 6 and up) first, then one **training formation** each against stronger, even and weaker
   teams, “Stronger, but hardly practised” with a disorganisation warning, and the rest collapsed.
-- **Line up at the push of a button:** **“Field automatically”** uses the opponent check to line up against the next
-  opponent (formation, players, behaviour and tactic with the most expected points, compared with the strongest XI),
-  right after new data too; without opponent data it fields the strongest XI by HatStats. Also “Strongest XI”
-  (HatStats only), “Strongest XI + training” (the formation with the most training slots, as long as it costs at most
-  2 % HatStats), “B squad”, “Not played yet” and “Clear pitch”.
+- **Formation first, options on top:** formation automatic or fixed by tapping a tile (it then stays, whichever
+  option you switch). Then the players (all, “Not played yet” in this training week, “Not in last match”, e.g. without
+  the cup XI, or the B squad), **“Against opponent”** (with the opponent check: players, behaviour and tactic with the
+  most expected points, otherwise the strongest XI by HatStats) and **“Training”** (training slots for players still
+  missing training this week). Every change sets the lineup again right away; “Set up again” repeats it after changes
+  by hand. After new data the lineup is set against the opponent straight away.
 - **Opponent analysis** below the pitch: how the opponent plays (formation, tactic, attack distribution, weakest
   spot), where they are dangerous against your XI and where you have chances, remedies (behaviour, man marking), what
   the automatic lineup chose and the tactic from the match prediction.
@@ -212,7 +213,7 @@ sale candidates), with one shared budget: the maximum bid keeps your balance abo
 <summary><b>Training week</b>: who plays where so that as many as possible train?</summary>
 <br>
 
-A squad and B squad, and a plan for league, cup and friendly matches by training benefit. A “Do not train” list keeps players you will sell or release off the training places. Players on the transfer list are never lined up or substituted on automatically; you can still place them by hand, with a warning. On the lineup page, “Not played yet” combines winning and training when the opponent check is available: the training places go to players who still lack training this week (even after a short appearance in another position), otherwise the best XI against the opponent plays; training may cost at most 8 points of win chance. Without opponent data, or with “Only players yet to play”, the button lines up everyone without a match this week and brings up to 3 more on as substitutes.
+A squad and B squad, and a plan for league, cup and friendly matches by training benefit. A “Do not train” list keeps players you will sell or release off the training places. Players on the transfer list are never lined up or substituted on automatically; you can still place them by hand, with a warning. On the lineup page, “Against opponent” plus “Training” combine winning and training: the training places go to players who still lack training this week (even after a short appearance in another position), otherwise the best XI against the opponent plays; training may cost at most 8 points of win chance. With “Not played yet” or “Not in last match” only those players play, the rest of them sit on the bench and up to 3 are brought on.
 
 Once both matches of the week are played, a card shows the completed week until the training update: who trained fully,
 half or not at all. Everything below it already plans the next week.

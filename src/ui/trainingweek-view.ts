@@ -13,7 +13,7 @@ import { starHtml, starMap } from "./stars";
 import { esc, statusChip } from "./html";
 import { $, fmtDate, fmtDateTime, state, bruisedOk, playersById, teamState, toast, app } from "./app-state";
 import { SECTOR_TRAIN_DE } from "./labels";
-import { editorChanged, formationPositions, leaveTrainingMode, renderLineup, tokenFace } from "./lineup-editor";
+import { editorChanged, formationPositions, resetLineupOptions, renderLineup, tokenFace } from "./lineup-editor";
 import { refreshSquadPlan } from "./analysis-view";
 import { readText, writeText } from "./storage";
 
@@ -450,12 +450,16 @@ export function initTrainingWeek() {
     const f = el.closest<HTMLElement>("[data-twapply], [data-twform]");
     if (f) {
       const code = f.dataset.twapply ?? f.dataset.twform!;
-      leaveTrainingMode();
+      // beste Elf nach HatStats in dieser Formation: Optionen passend setzen, Formation bleibt fest
+      resetLineupOptions();
+      state.vsOpp = false;
+      state.formationLocked = true;
       state.formation = code;
       state.manual = formationPositions();
       state.manualEdited = true;
       state.pick = null;
       state.choices = {};
+      state.fit = { positions: state.manual.map((p) => ({ ...p })), formation: code, note: `<b>Stärkste Elf nach HatStats: ${formationLabel(code)}.</b>` };
       editorChanged();
       renderTrainingWeek();
       toast(`Ligaaufstellung: beste Elf in ${formationLabel(code)}.`);

@@ -30,6 +30,9 @@ export const fmtDate = (d: Date) => d.toLocaleDateString(loc(), { weekday: "shor
 export const fmtDateTime = (d: Date) => d.toLocaleString(loc(), { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 export const fmtShort = (d: Date) => d.toLocaleString(loc(), { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
+/** Wer aufgestellt wird: alle, nur wer diese Trainingswoche noch nicht gespielt hat, wer im letzten Spiel nicht dabei war, der B-Kader */
+export type LineupPool = "all" | "fresh" | "rest" | "b";
+
 export interface State {
   hrf: Hrf | null;
   /** Finanzen der neuesten HRF und abgeschlossene Wochen aus allen HRF-Dateien */
@@ -90,19 +93,15 @@ export interface State {
   hideTrained: boolean;
   /** Aufstellung: Spieler mit Einsatz in dieser Trainingswoche (Liga, Pokal, Freundschaft) ausblenden */
   hidePlayed: boolean;
-  /** Trainingself aktiv: Formationswechsel stellt weiter nur noch nicht trainierte Spieler auf */
-  trainingMode: boolean;
-  /** Noch nicht gespielt: Elf und Bank aus Spielern ohne Einsatz in dieser Woche, Wechsel bringen die Bank */
-  unplayed: boolean;
-  /** Noch nicht gespielt trotz Gegnercheck nur mit Spielern ohne Einsatz (sonst: gewinnen und trainieren) */
-  unplayedOnly: boolean;
-  /** Ergebnis von „Noch nicht gespielt“ gegen den Gegner, als Hinweis über dem Feld */
-  unplayedNote: string;
-  /** Modus „Gegen Gegner“: Formationswechsel sucht weiter die beste Siegchance */
-  oppMode: boolean;
+  /** Aufstellungs-Optionen: welche Spieler (alle, noch nicht gespielt, B-Kader), gegen den Gegner, Training bevorzugen */
+  pool: LineupPool;
+  vsOpp: boolean;
+  trainPref: boolean;
+  /** Formation selbst gewählt: bleibt beim Umschalten der Optionen stehen */
+  formationLocked: boolean;
   /** neue Daten oder neues Spiel: sobald die Formationen gerechnet sind, einmal gegen den Gegner aufstellen */
   autoOpp: boolean;
-  /** zuletzt gegen den Gegner aufgestellte Elf und der Hinweis dazu (gilt, solange genau diese Elf steht) */
+  /** zuletzt nach den Optionen aufgestellte Elf und der Hinweis dazu (gilt, solange genau diese Elf steht) */
   fit: { positions: FieldPosition[]; formation: string; note: string } | null;
   /** Spieler, die nicht mehr trainiert werden sollen (Verkauf, Entlassung), eigene Liste aus der Trainingswoche */
   noTrain: Set<number>;
@@ -155,11 +154,10 @@ export const state: State = {
   week: null,
   hideTrained: false,
   hidePlayed: false,
-  trainingMode: false,
-  unplayed: false,
-  unplayedOnly: false,
-  unplayedNote: "",
-  oppMode: false,
+  pool: "all",
+  vsOpp: true,
+  trainPref: false,
+  formationLocked: false,
   autoOpp: false,
   fit: null,
   noTrain: new Set(),

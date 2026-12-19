@@ -79,7 +79,7 @@ export function scheduleFormations() {
     // mit Gegnercheck stellt TopHatt nach neuen Daten gleich gegen den Gegner auf, statt nur nach HatStats
     if (state.autoOpp) {
       state.autoOpp = false;
-      if (state.opponent && state.league && !state.manualEdited && !state.trainingMode && !state.unplayed) fillAgainstOpponent();
+      if (state.league && !state.manualEdited && vsOppOn()) applyLineup();
     }
   }, 30);
 }
@@ -96,23 +96,31 @@ export function trainingBadge(id: number): string {
     : `<span class="trb half" title="Diese Trainingswoche schon halb trainiert (${esc(src)})">½</span>`;
 }
 
-/** Zurück zur normalen Aufstellung: B-Kader-Modus und „Noch nicht gespielt“ aus, Wechsel wieder nach Spielart */
-export function leaveTrainingMode() {
-  state.trainingMode = false;
-  state.oppMode = false;
-  if (state.unplayed) for (const mode of ["einsatz", "sieg"] as const) setSubMode(undefined, mode);
-  state.unplayed = false;
-  state.unplayedOnly = false;
-  state.unplayedNote = "";
+// --- Aufstellungs-Optionen ------------------------------------------------------------
+// Erst die Formation (automatisch oder selbst gewählt, dann bleibt sie fest), dann Optionen dazuschalten: welche
+// Spieler (alle, nur wer diese Woche noch nicht gespielt hat, B-Kader), gegen den Gegner, Training bevorzugen.
+// Jede Änderung stellt mit allen Optionen zusammen neu auf.
+
+/** Alles zurück auf Standard: alle Spieler, gegen den Gegner, ohne Training, Formation automatisch */
+export function resetLineupOptions() {
+  for (const mode of ["einsatz", "sieg"] as const) setSubMode(undefined, mode);
+  state.pool = "all";
+  state.vsOpp = true;
+  state.trainPref = false;
+  state.formationLocked = false;
+  state.formation = "";
+  state.fit = null;
 }
 
-/** „Noch nicht gespielt“ läuft gegen den bekannten Gegner (gewinnen und trainieren) */
-export const unplayedVsOpponent = () => state.unplayed && !state.unplayedOnly && !!state.opponent && !!state.week;
+/** Option „Gegen Gegner“ greift (Gegner-Check in HO vorhanden) */
+export const vsOppOn = () => state.vsOpp && !!state.opponent;
+/** Option „Training“ greift (Training eingestellt, Trainingswoche bekannt) */
+export const trainOn = () => state.trainPref && !!state.week && !!state.hrf && !!TRAININGS[state.hrf.team.trainingType];
 
-/** Trainees auf Trainingsplätzen spielen in diesem Modus durch, sonst fehlen ihnen Trainingsminuten */
+/** Trainees auf Trainingsplätzen spielen durch, wenn Training bevorzugt wird, sonst fehlen ihnen Trainingsminuten */
 export function protectedStarters(): ReadonlySet<number> | undefined {
   const t = state.hrf && TRAININGS[state.hrf.team.trainingType];
-  return t && unplayedVsOpponent() ? trainingStarters(state.manual, t, state.week!.played, state.noTrain) : undefined;
+  return t && trainOn() ? trainingStarters(state.manual, t, state.week!.played, state.noTrain) : undefined;
 }
 
 /** Name des nächsten Gegners */
@@ -123,113 +131,63 @@ const opponentName = () => {
 
 /** Hat diese Trainingswoche schon gespielt (Liga, Pokal oder Freundschaft, laut HO-Download) */
 export const playedWeek = (id: number) => (state.week?.played.get(id)?.sources.length ?? 0) > 0;
+/** Hat diese Woche noch nicht gespielt und steht nicht auf „Nicht trainieren“ */
+const freshId = (id: number) => !playedWeek(id) && !state.noTrain.has(id);
 
-/** Spieler für den B-Kader-Knopf: der B-Kader, reicht er nicht für 11, kommt der Rest dazu (nie der A-Kader) */
+/** Spieler für den B-Kader: der B-Kader, reicht er nicht für 11, kommt der Rest dazu (nie der A-Kader) */
 export function bSquadPlayers(): Player[] {
   const all = state.hrf!.players;
   const b = all.filter((p) => tierOf(p.id) === "B");
   return withKeeper(b.filter((p) => isAvailable(p, true)).length >= 11 ? b : all.filter((p) => tierOf(p.id) !== "A"), all);
 }
 
-/**
- * Noch nicht gespielt: die beste Elf nur aus Spielern, die diese Trainingswoche noch nicht gespielt haben (ohne
- * „Nicht trainieren“), die übrigen davon auf die Bank. Reicht es nicht für 11, füllen B-Kader und Rest auf.
- */
-export function unplayedLineup(formation: string): { positions: FieldPosition[]; bench: Partial<Record<BenchSlot, number>>; fresh: number } {
-  const hrf = state.hrf!;
-  const fresh = hrf.players.filter((p) => !playedWeek(p.id) && !state.noTrain.has(p.id) && isAvailable(p, true));
-  const pool = fresh.length >= 11 ? fresh : [...fresh, ...hrf.players.filter((p) => !fresh.includes(p) && tierOf(p.id) !== "A" && !state.noTrain.has(p.id))];
-  const res = optimizeLineup(withKeeper(pool, hrf.players), state.settings, teamState(), {
-    formationExperience: hrf.team.formationExperience,
-    objective: HATSTATS_OBJECTIVE,
-    allowBruised: bruisedOk(),
-    tryBehaviours: false,
-    minFormationExperience: formation ? 0 : Number($<HTMLSelectElement>("#minExp").value),
-    ...(formation ? { formations: [formation] } : {}),
-  });
-  const ids = new Set(fresh.map((p) => p.id));
-  const bench = Object.fromEntries(Object.entries(res.lineup.bench).filter(([, id]) => id && ids.has(id))) as Partial<Record<BenchSlot, number>>;
-  return { positions: res.lineup.positions.map((p) => ({ ...p })), bench, fresh: fresh.length };
+/** Wer diese Trainingswoche noch nicht gespielt hat (ohne „Nicht trainieren“); reicht es nicht für 11, füllen B-Kader und Rest auf */
+export function freshPlayers(): { players: Player[]; fresh: number } {
+  const all = state.hrf!.players;
+  const fresh = all.filter((p) => freshId(p.id) && isAvailable(p, true));
+  const pool = fresh.length >= 11 ? fresh : [...fresh, ...all.filter((p) => !fresh.includes(p) && tierOf(p.id) !== "A" && !state.noTrain.has(p.id))];
+  return { players: withKeeper(pool, all), fresh: fresh.length };
+}
+
+/** Letztes eigenes Spiel laut HRF (das jüngste „letzte Spiel“ der Spieler) */
+export function lastMatch(): { id: number; date: string } | null {
+  let best: { id: number; date: string } | null = null;
+  for (const p of state.hrf?.players ?? []) if (p.lastMatchId && p.lastMatchDate && (!best || p.lastMatchDate > best.date)) best = { id: p.lastMatchId, date: p.lastMatchDate };
+  return best;
+}
+/** War im letzten Spiel nicht dabei (zum Beispiel nicht in der Pokal-Elf) */
+const restedId = (id: number) => {
+  const m = lastMatch();
+  return !m || state.hrf!.players.find((p) => p.id === id)?.lastMatchId !== m.id;
+};
+
+/** Wer im letzten Spiel nicht dabei war; reicht es nicht für 11, füllen B-Kader und Rest auf */
+export function restedPlayers(): { players: Player[]; rested: number } {
+  const all = state.hrf!.players;
+  const rested = all.filter((p) => restedId(p.id) && isAvailable(p, true));
+  const pool = rested.length >= 11 ? rested : [...rested, ...all.filter((p) => !rested.includes(p) && tierOf(p.id) !== "A")];
+  return { players: withKeeper(pool, all), rested: rested.length };
+}
+
+/** Spieler, aus denen die Option „Spieler“ aufstellt */
+export function poolPlayers(): Player[] {
+  if (state.pool === "b") return bSquadPlayers();
+  if (state.pool === "fresh") return freshPlayers().players;
+  if (state.pool === "rest") return restedPlayers().players;
+  return state.hrf!.players;
 }
 
 /**
- * Noch nicht gespielt gegen den bekannten Gegner: Trainingsplätze für alle, denen diese Woche noch Training fehlt (auch
- * nach einem Kurzeinsatz auf anderer Position), sonst die beste Elf gegen ihn. Wer noch gar nicht gespielt hat und nicht
- * beginnt, sitzt auf der Bank.
- */
-function fillUnplayedAgainstOpponent(formation: string) {
-  const hrf = state.hrf!;
-  const opp = planOpponent()!;
-  const t = TRAININGS[hrf.team.trainingType];
-  toast("Rechne Aufstellungen gegen den Gegner durch …");
-  window.setTimeout(() => {
-    // inzwischen anderer Modus oder neue Daten
-    if (!unplayedVsOpponent() || state.hrf !== hrf) return;
-    const own = formation ? [formation] : undefined;
-    const fit = fitTrainees(hrf.players, state.settings, teamState(), { ratings: opp.ratings, tactic: opp.tactic, level: 8 }, {
-      formationExperience: hrf.team.formationExperience,
-      minExperience: own ? 0 : Number($<HTMLSelectElement>("#minExp").value),
-      allowBruised: bruisedOk(),
-      styleRange: styleRange(hrf.team),
-      cup: state.match?.type === 3,
-      training: t,
-      formations: own,
-      tryBehaviours: true,
-      before: state.week!.played,
-      stars: starMap(),
-      exclude: state.noTrain,
-    });
-    if (!fit) return toast("Keine Formation mit genug Erfahrung gefunden.");
-    const { pick, strongest } = fit;
-    const b = pick.plan.best;
-    const byId = playersById();
-    const pct = (x: number) => `${Math.round(x * 100)} %`;
-    const names = [...trainingStarters(pick.positions, t, state.week!.played, state.noTrain)].map((id) => esc(byId.get(id)?.name ?? "?")).join(", ");
-    state.unplayedNote = `<b>Gegen ${esc(opponentName())}: ${formationLabel(pick.formation)} mit ${esc(b.label)}.</b> <span>Siegchance ${pct(b.prediction.win)}, ohne Rücksicht auf Training wären es ${pct(strongest.plan.best.prediction.win)}.</span>${names ? ` <span>Volles „${esc(t.name)}“-Training: ${names}.</span>` : ""}`;
-    state.formation = pick.formation === state.league?.lineup.formation ? "" : pick.formation;
-    state.manual = pick.positions.map((p) => ({ ...p }));
-    state.manualEdited = true;
-    state.pick = null;
-    state.choices = { bench: freshBench(pick.positions, hrf.players, (id) => !playedWeek(id) && !state.noTrain.has(id), bruisedOk()) };
-    setSubMode("sieg");
-    const s = state.settings;
-    if (b.settings.tactic !== s.tactic || b.settings.styleOfPlay !== s.styleOfPlay) {
-      $<HTMLSelectElement>("#tactic").value = String(b.settings.tactic);
-      $<HTMLSelectElement>("#style").value = String(b.settings.styleOfPlay);
-      app.compute();
-    } else editorChanged();
-    toast(`Gegen ${opponentName()} aufgestellt: ${formationLabel(pick.formation)}, ${b.label}.`);
-  }, 30);
-}
-
-export function applyUnplayed(formation: string) {
-  if (unplayedVsOpponent()) return fillUnplayedAgainstOpponent(formation);
-  state.formation = formation;
-  let u;
-  try {
-    u = unplayedLineup(formation);
-  } catch {
-    return toast("Zu wenige einsatzfähige Spieler, die noch nicht gespielt haben.");
-  }
-  state.manual = u.positions;
-  state.choices = { bench: u.bench };
-  setSubMode("einsatz");
-  editorChanged();
-  const onField = u.positions.filter((p) => !playedWeek(p.playerId)).length;
-  const bench = Object.keys(u.bench).length;
-  toast(`Noch nicht gespielt ${formationLabel(formationCode(u.positions))}: ${onField} in der Startelf, ${bench} auf der Bank (bis zu 3 werden eingewechselt). ${u.fresh} Spieler haben diese Woche noch nicht gespielt.`);
-}
-
-/**
- * Trainingself für jede Formation: Trainingsplätze und HatStats der so aufgestellten Elf.
+ * Trainingself je Formation aus `players`: Trainingsplätze und HatStats der so aufgestellten Elf.
  * Sortiert: meiste Trainingsplätze zuerst, dann die stärkere Elf (HatStats), dann Erfahrung, dann die ausgewogenere Formation.
  */
-export function trainingChoices() {
+export function trainingChoices(players: Player[] = bSquadPlayers()) {
   const hrf = state.hrf!;
   const t = TRAININGS[hrf.team.trainingType];
   const byId = playersById();
+  const stars = starMap();
   return FORMATIONS.map((f) => {
-    const plan = planTrainingLineup(bSquadPlayers(), hrf.team.trainingType, state.week!.played, bruisedOk(), hrf.team.formationExperience, f, state.noTrain);
+    const plan = planTrainingLineup(players, hrf.team.trainingType, state.week!.played, bruisedOk(), hrf.team.formationExperience, f, state.noTrain, stars);
     const x = formationSlots(t, f);
     const hatStats = evaluatePositions(plan.lineup.positions, byId, state.settings, teamState()).hatStats;
     return { f, plan, full: x.full, partly: x.partly, hatStats, exp: hrf.team.formationExperience[f] ?? 0 };
@@ -242,10 +200,102 @@ export function trainingChoices() {
   );
 }
 
-/** Trainingself für eine Formation ("" = meiste Trainingsplätze, bei Gleichstand stärkste Elf) */
-export function trainingPlan(formation: string) {
-  const c = trainingChoices();
-  return (c.find((x) => x.f === formation) ?? c[0]).plan;
+/** Trainingself aus `players` für eine Formation ("" = meiste Trainingsplätze, bei Gleichstand stärkste Elf) */
+export function trainingPlan(formation: string, players: Player[] = bSquadPlayers()) {
+  const hrf = state.hrf!;
+  if (formation) return planTrainingLineup(players, hrf.team.trainingType, state.week!.played, bruisedOk(), hrf.team.formationExperience, formation, state.noTrain, starMap());
+  return trainingChoices(players)[0].plan;
+}
+
+/** Formation, die gilt: die selbst gewählte, sonst "" (automatisch) */
+export const chosenFormation = () => (state.formationLocked ? state.formation || state.league?.lineup.formation || "" : "");
+
+/** Formation selbst festlegen ("" = wieder automatisch) und mit den Optionen neu aufstellen */
+export function pickFormation(code: string) {
+  state.formationLocked = !!code;
+  state.formation = code;
+  applyLineup();
+}
+
+/** Laufende Berechnung gegen den Gegner; eine neuere Auswahl verwirft das Ergebnis einer älteren */
+let lineupRun = 0;
+
+/** Bank und Ziel der Wechsel passend zu den Optionen */
+function benchAndSubs(positions: FieldPosition[]): Partial<Record<BenchSlot, number>> | undefined {
+  const fresh = state.pool === "fresh" || state.pool === "rest";
+  // Wechsel: noch nicht gespielt → alle einsetzen; Training gegen den Gegner → auf Sieg; sonst wieder nach Spielart
+  if (fresh) setSubMode("einsatz");
+  else if (trainOn() && vsOppOn()) setSubMode("sieg");
+  else for (const mode of ["einsatz", "sieg"] as const) setSubMode(undefined, mode);
+  if (state.pool === "rest") return freshBench(positions, state.hrf!.players, restedId, bruisedOk());
+  return fresh || trainOn() ? freshBench(positions, state.hrf!.players, freshId, bruisedOk()) : undefined;
+}
+
+/** Aufgestellte Elf übernehmen (Formation bleibt, wenn selbst gewählt) */
+function takeLineup(positions: FieldPosition[], note: string, followSettings = false) {
+  const code = formationCode(positions);
+  if (!state.formationLocked) state.formation = code === state.league?.lineup.formation ? "" : code;
+  state.manual = positions.map((p) => ({ ...p }));
+  state.pick = null;
+  const bench = benchAndSubs(positions);
+  state.choices = bench ? { bench } : {};
+  state.fit = { positions: positions.map((p) => ({ ...p })), formation: code, note };
+  // die stärkste Elf ohne weitere Optionen folgt neuen Einstellungen (Taktik, Spielort) von selbst
+  state.manualEdited = !followSettings;
+}
+
+/** Was die Option „Spieler“ bedeutet, als Satz für den Hinweis */
+function poolNote(): string {
+  if (state.pool === "fresh") return ` <span>Nur wer diese Woche noch nicht gespielt hat (${freshPlayers().fresh}), die übrigen davon auf die Bank.</span>`;
+  if (state.pool === "b") return ` <span>Aus dem B-Kader.</span>`;
+  if (state.pool === "rest") return ` <span>Nur wer im letzten Spiel nicht dabei war (${restedPlayers().rested}), die übrigen davon auf die Bank.</span>`;
+  return "";
+}
+
+/** Mit allen Optionen zusammen aufstellen */
+export function applyLineup() {
+  const hrf = state.hrf;
+  const L = state.league;
+  if (!hrf || !L) return;
+  const f = chosenFormation();
+  lineupRun++;
+  if (vsOppOn()) return fillAgainstOpponent(f);
+  const own = f ? ` <span>Formation fest: ${formationLabel(f)}.</span>` : "";
+  let positions: FieldPosition[];
+  let note: string;
+  try {
+    if (state.pool === "all" && !trainOn()) {
+      positions = f ? (state.formations.find((x) => x.code === f)?.positions ?? bestPerFormation([f])[0].positions) : L.lineup.positions;
+      note = `<b>Stärkste Elf nach HatStats: ${formationLabel(formationCode(positions))}.</b>${own}`;
+    } else if (state.pool === "all") {
+      // Training: ohne feste Formation die Trainingsformation (höchstens 2 % HatStats unter der stärksten), sonst die stärkste Elf in der festen
+      const lc = f ? null : leagueChoice();
+      const code = f || lc?.pick.formation || L.lineup.formation;
+      positions = state.formations.find((x) => x.code === code)?.positions ?? bestPerFormation([code])[0].positions;
+      note = `<b>Stärkste Elf nach HatStats: ${formationLabel(code)}.</b>${lc ? ` <span>${esc(lc.reason)}</span>` : own}`;
+    } else if (trainOn()) {
+      const plan = trainingPlan(f, poolPlayers());
+      positions = plan.lineup.positions;
+      note = `<b>${esc(trainingToast(plan))}</b>${poolNote()}${own}`;
+    } else {
+      const res = optimizeLineup(poolPlayers(), state.settings, teamState(), {
+        formationExperience: hrf.team.formationExperience,
+        objective: HATSTATS_OBJECTIVE,
+        allowBruised: bruisedOk(),
+        tryBehaviours: false,
+        minFormationExperience: f ? 0 : Number($<HTMLSelectElement>("#minExp").value),
+        ...(f ? { formations: [f] } : {}),
+      });
+      positions = res.lineup.positions;
+      note = `<b>Stärkste Elf nach HatStats: ${formationLabel(formationCode(positions))}.</b>${poolNote()}${own}`;
+    }
+  } catch {
+    return toast("Zu wenige einsatzfähige Spieler für diese Auswahl.");
+  }
+  takeLineup(positions, note, state.pool === "all" && !trainOn() && !f);
+  editorChanged();
+  if (state.pool === "all" && !trainOn() && !f) state.manualEdited = false;
+  toast(`Aufgestellt: ${formationLabel(formationCode(positions))}.`);
 }
 
 /** Formationskarte (Aufstellung, Trainingsformationen und Trainingself) */
@@ -354,6 +404,7 @@ export function formationCardsHtml(): string {
     const plan = P.plans.get(x.code);
     const slots = t ? formationSlots(t, x.code) : null;
     const badges = [
+      ...(state.formationLocked && x.code === current ? [`<span class="tf-reco lock">📌 Fest</span>`] : []),
       ...(x.code === best ? [`<span class="tf-reco">★ Empfehlung</span>`] : []),
       ...(x.code === trainPick ? [`<span class="tf-reco train">⚑ Mit Training</span>`] : []),
       ...(x.code === top ? [`<span class="tf-reco train">Passt am besten</span>`] : []),
@@ -361,7 +412,7 @@ export function formationCardsHtml(): string {
       ...(!settled(x) ? [`<span class="tf-reco warn">⚠ kaum eingespielt</span>`] : []),
     ];
     const dots = slots ? `<span class="tf-dots" title="${slots.full} volle${slots.partly ? `, ${slots.partly} halbe` : ""} Trainingsplätze">${"<i></i>".repeat(slots.full)}${`<i class="half"></i>`.repeat(slots.partly)}</span>` : "";
-    return `<button type="button" class="tf-card fp-tile${x.code === current ? " on" : ""}${x.code === best ? " reco" : ""}${settled(x) ? "" : " dim"}" data-fc="${x.code === best ? "" : x.code}" aria-pressed="${x.code === current}">
+    return `<button type="button" class="tf-card fp-tile${x.code === current ? " on" : ""}${x.code === best ? " reco" : ""}${settled(x) ? "" : " dim"}" data-fc="${x.code}" aria-pressed="${x.code === current}">
       <span class="tf-badges">${badges.join("")}</span>
       <span class="tf-f">${formationLabel(x.code)}</span>
       <span class="fp-l"><b>${x.hatStats.toFixed(0)}</b> HatStats${x.code === best ? "" : signed(x.hatStats - bestHs)}${plan ? ` · Sieg <b>${pct(plan.best.prediction.win)}</b>` : ""}</span>
@@ -404,127 +455,104 @@ export function formationCardsHtml(): string {
   </div>`;
 }
 
-/** Formationswahl im Trainingself-Modus: Karten, gruppiert nach Trainingsplätzen, Empfehlung hervorgehoben */
-export function trainingPickHtml(): string {
-  const t = TRAININGS[state.hrf!.team.trainingType];
-  const c = trainingChoices();
-  const top = c[0];
-  const current = state.formation || top.f;
-  const maxHs = Math.max(...c.map((x) => x.hatStats));
-  const minHs = Math.min(...c.map((x) => x.hatStats));
-  const groups = new Map<string, typeof c>();
-  for (const x of c) {
-    const k = `${x.full}|${x.partly}`;
-    groups.set(k, [...(groups.get(k) ?? []), x]);
-  }
-  const dots = (x: (typeof c)[number]) =>
-    `<span class="tf-dots" aria-label="${x.full} volle, ${x.partly} halbe Trainingsplätze">${"<i class=full></i>".repeat(x.full)}${"<i class=half></i>".repeat(x.partly)}</span>`;
-  const card = (x: (typeof c)[number]) =>
-    formationCard({ f: x.f, hatStats: x.hatStats, exp: x.exp, on: x.f === current, reco: x === top, min: minHs, max: maxHs, attr: `data-tf="${x.f}"` });
-  const head = (x: (typeof c)[number]) => `${dots(x)} ${x.full} voll${x.partly ? ` + ${x.partly} halb` : ""}`;
-  const ties = groups.get(`${top.full}|${top.partly}`)!.length;
-  const gs = [...groups.values()];
-  const group = (g: typeof c) => `<div class="tf-group"><div class="tf-head">${head(g[0])}</div><div class="tf-grid">${g.map(card).join("")}</div></div>`;
-  return `<div class="trmode">
-    <div class="trmode-top"><b>B-Kader aktiv</b><span>Aufgestellt wird der B-Kader (Trainingsgruppe von der Seite Trainingswoche; reicht er nicht für 11, kommt der Rest dazu, nie der A-Kader). Auf die Trainingsplätze (${esc(t.name)}) kommen die, die diese Woche noch nicht trainiert haben und am meisten davon haben, ohne die Liste „Nicht trainieren“.${state.week!.played.size ? "" : " Seit dem letzten Trainingsupdate wurde noch nicht gespielt, deshalb stehen alle zur Wahl."} Formation antippen, der Modus bleibt.</span><button class="btn" id="trainingOff">Zurück zur besten Elf</button></div>
-    <p class="sub tf-why">Empfehlung ${formationLabel(top.f)}: ${ties > 1 ? `die stärkste Elf unter ${ties} Formationen mit gleich vielen Trainingsplätzen` : "die meisten Trainingsplätze"}. Unter Erfahrung 6 droht Desorganisation.</p>
-    ${group(gs[0])}
-    ${gs.length > 1 ? `<details class="tf-more"${gs.slice(1).some((g) => g.some((x) => x.f === current)) ? " open" : ""}><summary>Weitere Formationen mit weniger Trainingsplätzen</summary>${gs.slice(1).map(group).join("")}</details>` : ""}
-  </div>`;
-}
-
-export function applyTrainingFormation(f: string) {
-  state.formation = f;
-  const plan = trainingPlan(f);
-  state.manual = plan.lineup.positions.map((p) => ({ ...p }));
-  state.choices = {};
-  editorChanged();
-  toast(trainingToast(plan));
-}
-
-/** Meldung nach dem B-Kader-Knopf: wie viele Spieler dadurch Training bekommen */
+/** Meldung zur Trainingself: wie viele Spieler dadurch Training bekommen */
 export function trainingToast(plan: ReturnType<typeof trainingPlan>): string {
   const t = TRAININGS[state.hrf!.team.trainingType];
   const n = plan.gaining.filter((id) => !state.noTrain.has(id)).length;
-  return `B-Kader ${formationLabel(plan.lineup.formation)}: ${n} Spieler bekommen dadurch „${t.name}“-Training. Formation wechseln behält den Modus bei.`;
+  return `${formationLabel(plan.lineup.formation)}: ${n} Spieler bekommen dadurch „${t.name}“-Training.`;
 }
 
-/** „Gegen Gegner“ ist aktiv, solange genau die dafür aufgestellte Elf steht */
-export const oppActive = () => state.oppMode && !!state.fit && sameLineup(state.manual, state.fit.positions);
+/** Die nach den Optionen aufgestellte Elf steht noch (nicht von Hand geändert) */
+export const oppActive = () => !!state.fit && sameLineup(state.manual, state.fit.positions);
 
 export const sameLineup = (a: FieldPosition[], b: FieldPosition[]) =>
   a.length === b.length && a.every((p) => b.some((q) => q.playerId === p.playerId && q.role === p.role && q.behaviour === p.behaviour));
 
 /**
- * Automatisch aufstellen mit Gegner: Formation (ab der Mindesterfahrung, oder die selbst gewählte), Spieler und
- * Taktik mit den meisten erwarteten Punkten gegen den nächsten Gegner. Dazu ein Hinweis, was das gegenüber der
- * stärksten Aufstellung nach HatStats bringt und kostet.
+ * Gegen den Gegner aufstellen: Formation (ab der Mindesterfahrung, oder die selbst gewählte), Spieler (laut Option
+ * „Spieler“), Verhalten und Taktik mit den meisten erwarteten Punkten gegen den nächsten Gegner. Mit Training bekommen
+ * die Trainingsplätze Spieler, denen diese Woche noch Training fehlt, solange das höchstens 8 Punkte Siegchance kostet.
  */
 export function fillAgainstOpponent(formation = "") {
   const hrf = state.hrf!;
   const L = state.league!;
   const opp = planOpponent();
   if (!opp?.known) return;
+  const run = ++lineupRun;
   toast("Rechne Aufstellungen gegen den Gegner durch …");
   window.setTimeout(() => {
+    // inzwischen andere Auswahl oder neue Daten
+    if (run !== lineupRun || state.hrf !== hrf) return;
     const team = teamState();
     const byId = playersById();
     const oppSide = { ratings: opp.ratings, tactic: opp.tactic, level: 8 };
     const own = formation ? [formation] : undefined;
-    // die stärkste Elf je Formation ist schon gerechnet (gleiche Einstellungen), das spart ein Drittel der Zeit
-    const known = new Map(state.formations.map((f) => [f.code, f.positions]));
-    const fit = fitLineup(hrf.players, state.settings, team, oppSide, {
-      base: known,
+    const t = TRAININGS[hrf.team.trainingType];
+    const train = trainOn();
+    const players = poolPlayers();
+    const common = {
       formationExperience: hrf.team.formationExperience,
       minExperience: own ? 0 : Number($<HTMLSelectElement>("#minExp").value),
       allowBruised: bruisedOk(),
       styleRange: styleRange(hrf.team),
       cup: state.match?.type === 3,
-      training: TRAININGS[hrf.team.trainingType],
+      training: t,
       formations: own,
       tryBehaviours: true,
-    });
-    if (!fit) return toast("Keine Formation mit genug Erfahrung gefunden.");
+    };
+    let pick, strongestWin: number | null = null, byTraining = false;
+    if (train) {
+      const fit = fitTrainees(players, state.settings, team, oppSide, { ...common, training: t, before: state.week!.played, stars: starMap(), exclude: state.noTrain });
+      pick = fit?.pick;
+      strongestWin = fit ? fit.strongest.plan.best.prediction.win : null;
+    } else {
+      // die stärkste Elf je Formation ist schon gerechnet (gleiche Einstellungen), das spart ein Drittel der Zeit
+      const base = state.pool === "all" ? new Map(state.formations.map((f) => [f.code, f.positions])) : undefined;
+      const fit = fitLineup(players, state.settings, team, oppSide, { ...common, base });
+      pick = fit?.pick;
+      byTraining = !!fit?.byTraining;
+    }
+    if (!pick) return toast(own ? "Zu wenige einsatzfähige Spieler für diese Auswahl." : "Keine Formation mit genug Erfahrung gefunden.");
     const s = state.settings;
-    const strongest = L.lineup.positions;
-    const base = (MODELLED_TACTICS as number[]).includes(s.tactic)
-      ? evaluateSettings(strongest, byId, s, team, oppSide)
-      : planMatch(strongest, byId, s, team, oppSide, { styleRange: styleRange(hrf.team) }).best;
-    const b = fit.pick.plan.best;
-    const m = state.match;
-    const name = m ? (m.homeId === hrf.team.teamId ? m.awayName : m.homeName) : "den Gegner";
+    const b = pick.plan.best;
+    const name = opponentName();
     const pct = (x: number) => `${Math.round(x * 100)} %`;
     const sign = (d: number, digits = 0) => `${d >= 0 ? "+" : "−"}${fixed(Math.abs(d), digits)}`;
-    const dWin = Math.round(b.prediction.win * 100) - Math.round(base.prediction.win * 100);
-    const dHs = Math.round(b.hatStats) - Math.round(L.hatStats);
-    const unchanged = sameLineup(fit.pick.positions, strongest) && b.settings.tactic === s.tactic && b.settings.styleOfPlay === s.styleOfPlay;
     const parts: string[] = [];
+    const strongest = L.lineup.positions;
+    const unchanged = state.pool === "all" && !train && sameLineup(pick.positions, strongest) && b.settings.tactic === s.tactic && b.settings.styleOfPlay === s.styleOfPlay;
     if (unchanged) {
-      parts.push(`<b>Gegen ${esc(name)} ist die stärkste Aufstellung auch die beste Wahl</b> (${formationLabel(fit.pick.formation)}, ${esc(b.label)}, Siegchance ${pct(b.prediction.win)}).`);
-    } else {
+      parts.push(`<b>Gegen ${esc(name)} ist die stärkste Aufstellung auch die beste Wahl</b> (${formationLabel(pick.formation)}, ${esc(b.label)}, Siegchance ${pct(b.prediction.win)}).`);
+    } else if (state.pool === "all" && !train) {
+      const base = (MODELLED_TACTICS as number[]).includes(s.tactic)
+        ? evaluateSettings(strongest, byId, s, team, oppSide)
+        : planMatch(strongest, byId, s, team, oppSide, { styleRange: styleRange(hrf.team) }).best;
+      const dWin = Math.round(b.prediction.win * 100) - Math.round(base.prediction.win * 100);
+      const dHs = Math.round(b.hatStats) - Math.round(L.hatStats);
       parts.push(
-        `<b>Gegen ${esc(name)}: ${formationLabel(fit.pick.formation)} mit ${esc(b.label)}.</b> Siegchance ${pct(b.prediction.win)} statt ${pct(base.prediction.win)} (${sign(dWin)} %), ${b.hatStats.toFixed(0)} statt ${L.hatStats.toFixed(0)} HatStats (${sign(dHs)}) gegenüber der stärksten Aufstellung (${formationLabel(L.lineup.formation)}, ${esc(base.label)}).`,
+        `<b>Gegen ${esc(name)}: ${formationLabel(pick.formation)} mit ${esc(b.label)}.</b> Siegchance ${pct(b.prediction.win)} statt ${pct(base.prediction.win)} (${sign(dWin)} %), ${b.hatStats.toFixed(0)} statt ${L.hatStats.toFixed(0)} HatStats (${sign(dHs)}) gegenüber der stärksten Aufstellung (${formationLabel(L.lineup.formation)}, ${esc(base.label)}).`,
       );
       const more = RATING_SECTORS.filter((k) => b.ratings[k] - base.ratings[k] >= 0.25).map((k) => `${SECTOR_DE[k]} ${sign(b.ratings[k] - base.ratings[k], 2)}`);
       const less = RATING_SECTORS.filter((k) => base.ratings[k] - b.ratings[k] >= 0.25).map((k) => `${SECTOR_DE[k]} ${sign(b.ratings[k] - base.ratings[k], 2)}`);
       if (more.length || less.length) parts.push(`${more.length ? `Stärker: ${more.join(", ")}.` : ""}${more.length && less.length ? " " : ""}${less.length ? `Schwächer: ${less.join(", ")}.` : ""}`);
+      if (byTraining) parts.push(`Bei fast gleicher Siegchance hat die Elf mit mehr Trainingsplätzen den Vorzug bekommen (${slotText(pick)}).`);
+    } else {
+      parts.push(`<b>Gegen ${esc(name)}: ${formationLabel(pick.formation)} mit ${esc(b.label)}.</b> <span>Siegchance ${pct(b.prediction.win)}${strongestWin !== null ? `, ohne Rücksicht auf Training wären es ${pct(strongestWin)}` : ""}.</span>`);
+      if (train && t) {
+        const names = [...trainingStarters(pick.positions, t, state.week!.played, state.noTrain)].map((id) => esc(byId.get(id)?.name ?? "?")).join(", ");
+        if (names) parts.push(`<span>Volles „${esc(t.name)}“-Training: ${names}.</span>`);
+      }
     }
-    if (fit.byTraining) parts.push(`Bei fast gleicher Siegchance hat die Elf mit mehr Trainingsplätzen den Vorzug bekommen (${slotText(fit.pick)}).`);
-    if (own) parts.push(`Nur in der gewählten Formation gesucht. „Automatisch aufstellen“ sucht in allen.`);
-    state.formation = fit.pick.formation === L.lineup.formation ? "" : fit.pick.formation;
-    state.manual = fit.pick.positions.map((p) => ({ ...p }));
-    state.manualEdited = true;
-    state.pick = null;
-    state.choices = {};
-    state.oppMode = true;
-    state.fit = { positions: fit.pick.positions.map((p) => ({ ...p })), formation: fit.pick.formation, note: parts.join(" ") };
+    let note = parts.join(" ") + poolNote();
+    if (own) note += ` <span>Formation fest: ${formationLabel(formation)}.</span>`;
+    takeLineup(pick.positions, note);
     // nur neu rechnen, wenn sich Taktik oder Ausrichtung ändern (das ändert die Bewertungen aller Formationen)
     if (b.settings.tactic !== s.tactic || b.settings.styleOfPlay !== s.styleOfPlay) {
       $<HTMLSelectElement>("#tactic").value = String(b.settings.tactic);
       $<HTMLSelectElement>("#style").value = String(b.settings.styleOfPlay);
       app.compute();
     } else editorChanged();
-    toast(unchanged ? "Stärkste Aufstellung passt auch gegen diesen Gegner." : `Gegen ${name} aufgestellt: ${formationLabel(fit.pick.formation)}, ${b.label}.`);
+    toast(unchanged ? "Stärkste Aufstellung passt auch gegen diesen Gegner." : `Gegen ${name} aufgestellt: ${formationLabel(pick.formation)}, ${b.label}.`);
   }, 30);
 }
 
@@ -533,42 +561,42 @@ export function formationPositions(): FieldPosition[] {
   return (f ? f.positions : state.league!.lineup.positions).map((p) => ({ ...p }));
 }
 
-/** „Stärkste Elf + Training“ ist aktiv: Trainingsformation gewählt, die nicht die stärkste ist */
-export function trainBestActive(): boolean {
-  const lcPick = leagueChoice()?.pick.formation;
-  return !state.trainingMode && !state.unplayed && !!lcPick && lcPick !== state.league?.lineup.formation && state.formation === lcPick;
+/** Optionen über den Formationskacheln: Formation automatisch/fest, Spieler, gegen den Gegner, Training */
+function lineupOptionsHtml(): string {
+  const hrf = state.hrf!;
+  const t = TRAININGS[hrf.team.trainingType];
+  const best = state.league?.lineup.formation ?? "";
+  const shown = state.formationLocked ? state.formation || best : formationCode(state.manual) || state.formation || best;
+  const on = (x: boolean) => `class="${x ? "on" : ""}" aria-pressed="${x}"`;
+  const chip = (key: string, x: boolean, label: string, title: string, disabled = false) =>
+    `<button type="button" class="lo-chip${x ? " on" : ""}" data-lo="${key}" aria-pressed="${x}" title="${esc(title)}"${disabled ? " disabled" : ""}><i aria-hidden="true">${x ? "✓" : "+"}</i> ${label}</button>`;
+  const fresh = state.week ? freshPlayers().fresh : 0;
+  const lm = lastMatch();
+  const name = opponentName();
+  const sum: string[] = [];
+  sum.push(vsOppOn() ? "Sucht Spieler, Verhalten und Taktik mit den meisten erwarteten Punkten gegen den Gegner." : "Stärkste Elf nach HatStats, ohne Rücksicht auf den Gegner.");
+  if (state.pool === "fresh") sum.push("Nur wer diese Woche noch nicht gespielt hat (Liga, Pokal oder Freundschaft, ohne die Liste „Nicht trainieren“). Die übrigen davon kommen auf die Bank, bis zu 3 werden eingewechselt.");
+  if (state.pool === "rest") sum.push("Nur wer im letzten Spiel nicht dabei war, zum Beispiel nicht in der Pokal-Elf. Die übrigen davon kommen auf die Bank, bis zu 3 werden eingewechselt.");
+  if (state.pool === "b") sum.push("Nur der B-Kader (Trainingsgruppe von der Seite Trainingswoche). Reicht er nicht für 11, kommt der Rest dazu, nie der A-Kader.");
+  if (trainOn()) sum.push(vsOppOn() ? "Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt, Trainees mit Sternen zuerst. Das darf höchstens 8 Punkte Siegchance kosten." : state.pool === "all" ? "Ohne feste Formation die Formation mit den meisten Trainingsplätzen, solange sie höchstens 2 % HatStats weniger hat." : "Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt, Trainees mit Sternen zuerst.");
+  sum.push(state.formationLocked ? "Die gewählte Formation bleibt fest, auch wenn du Optionen umschaltest." : "Formation automatisch. Kachel antippen legt sie fest.");
+  const stale = state.fit && !oppActive() && state.manual.length ? `<p class="lo-stale">Von Hand geändert. „Neu aufstellen“ stellt wieder nach diesen Optionen auf.</p>` : "";
+  const note = state.fit && oppActive() ? `<p class="unplayed-note">${state.fit.note}</p>` : "";
+  return `<div class="trmode lopts">
+    <div class="lo-row"><span class="lo-l">Formation</span><div class="seg" role="group" aria-label="Formation"><button type="button" data-lo="fauto" ${on(!state.formationLocked)}>Automatisch</button><button type="button" data-lo="ffix" ${on(state.formationLocked)} title="Diese Formation festhalten">${state.formationLocked ? "Fest: " : "Festhalten: "}${shown ? formationLabel(shown) : "-"}</button></div></div>
+    <div class="lo-row"><span class="lo-l">Spieler</span><div class="seg" role="group" aria-label="Spieler"><button type="button" data-pool="all" ${on(state.pool === "all")}>Alle</button><button type="button" data-pool="fresh" ${on(state.pool === "fresh")}${state.week ? "" : " disabled"}>Noch nicht gespielt${state.week ? ` (${fresh})` : ""}</button>${lm ? `<button type="button" data-pool="rest" ${on(state.pool === "rest")} title="${esc(`Ohne die Spieler aus dem letzten Spiel (${fmtDate(new Date(lm.date.replace(" ", "T")))})`)}">Nicht im letzten Spiel (${restedPlayers().rested})</button>` : ""}<button type="button" data-pool="b" ${on(state.pool === "b")}>B-Kader</button></div></div>
+    <div class="lo-row"><span class="lo-l">Dazu</span>${chip("opp", vsOppOn(), state.opponent ? `Gegen ${esc(name)}` : "Gegen Gegner", state.opponent ? "Formation, Spieler, Verhalten und Taktik mit den meisten erwarteten Punkten gegen den nächsten Gegner. Aus: stärkste Elf nach HatStats." : "Ohne Gegner-Check in HO gibt es keine Daten zum Gegner.", !state.opponent)}${t ? chip("train", trainOn(), `Training (${esc(t.name)})`, "Trainingsplätze für Spieler, denen diese Woche noch Training fehlt.", !state.week) : ""}
+      <button class="btn btn2 primary lo-go" id="autoFill" type="button">Neu aufstellen</button></div>
+    <p class="lo-sum">${sum.map((x) => `<span>${esc(x)}</span>`).join(" ")}</p>${note}${stale}
+  </div>`;
 }
 
 export function renderFormationPick() {
   const sel = $<HTMLSelectElement>("#formationPick");
   const best = state.league?.lineup.formation;
-  const t = state.hrf ? TRAININGS[state.hrf.team.trainingType] : undefined;
-  $("#trainingFill").classList.toggle("primary", state.trainingMode);
-  $("#unplayedFill").classList.toggle("primary", state.unplayed);
-  const trainBest = trainBestActive() && !oppActive();
-  $("#trainBestFill").classList.toggle("primary", trainBest);
-  const opp = oppActive();
-  const other = state.trainingMode || state.unplayed || trainBest;
-  // mit Gegnercheck stellt „Automatisch“ gegen den Gegner auf, „Stärkste Elf“ nur nach HatStats
-  $("#autoFill").classList.toggle("primary", !other && (state.opponent ? opp : true));
-  $("#oppFill").classList.toggle("primary", !other && !!state.opponent && !opp && !state.manualEdited);
-  $("#oppFill").hidden = !state.opponent;
-  const m = state.match;
-  const oppName = m && state.hrf ? (m.homeId === state.hrf.team.teamId ? m.awayName : m.homeName) : "";
-  $("#autoFillSub").textContent = state.opponent && oppName ? `gegen ${oppName}` : "stärkste Elf";
-  sel.classList.toggle("training", state.trainingMode);
-  // Formation wählt man über die Karten darunter; das Auswahlfeld bleibt nur als Rückfall
-  const training = !!(state.trainingMode && t && state.week);
-  sel.closest("label")!.hidden = training || state.formations.length > 0;
-  const unplayedSwitch = state.opponent
-    ? `<div class="seg" role="group" aria-label="Wer spielt"><button type="button" data-unplayed="opp" class="${state.unplayedOnly ? "" : "on"}" aria-pressed="${!state.unplayedOnly}">Gewinnen + Training</button><button type="button" data-unplayed="only" class="${state.unplayedOnly ? "on" : ""}" aria-pressed="${state.unplayedOnly}">Nur wer noch nicht gespielt hat</button></div>`
-    : "";
-  const unplayedBar = unplayedVsOpponent()
-    ? `<div class="trmode"><div class="trmode-top"><b>Noch nicht gespielt aktiv</b><span>Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt, Trainees mit Sternen zuerst, auch nach einem Kurzeinsatz auf einer anderen Position. Sonst spielt, wer gegen den Gegner am meisten bringt. Training darf höchstens 8 Punkte Siegchance kosten. Wer noch nicht gespielt hat, sitzt auf der Bank und kommt, wenn der Wechsel stärker macht oder bei mehr als 2 Toren Vorsprung.</span>${unplayedSwitch}<button class="btn" id="trainingOff">Zurück zur besten Elf</button></div>${state.unplayedNote ? `<p class="unplayed-note">${state.unplayedNote}</p>` : ""}</div>`
-    : state.unplayed
-    ? `<div class="trmode"><div class="trmode-top"><b>Noch nicht gespielt aktiv</b><span>Aufgestellt wird die beste Elf aus Spielern, die diese Trainingswoche noch nicht gespielt haben (Liga, Pokal oder Freundschaft, egal welcher Kader, ohne die Liste „Nicht trainieren“). Die übrigen kommen auf die Bank, bis zu 3 davon werden eingewechselt (Ziel „Alle einsetzen“ bei den Auswechslungen). Formation antippen, der Modus bleibt.</span>${unplayedSwitch}<button class="btn" id="trainingOff">Zurück zur besten Elf</button></div></div>`
-    : "";
-  $("#trainingModeBar").innerHTML = training ? trainingPickHtml() : unplayedBar + formationCardsHtml();
+  // Formation wählt man über die Kacheln; das Auswahlfeld bleibt nur als Rückfall
+  sel.closest("label")!.hidden = state.formations.length > 0;
+  $("#trainingModeBar").innerHTML = state.hrf ? lineupOptionsHtml() + formationCardsHtml() : "";
   sel.innerHTML =
     `<option value="">Beste${best ? `: ${formationLabel(best)}` : ""} (automatisch)</option>` +
     [...state.formations]
@@ -1204,7 +1232,6 @@ export function renderLineup() {
     ${anyOwn ? `<button class="btn" id="choicesReset">Kapitän, Standards und Bank wieder automatisch</button>` : ""}`;
   const mi = Number($<HTMLInputElement>("#matchId").value);
   renderOrdersPage();
-  $("#oppFitNote").innerHTML = oppActive() && state.fit ? `<div class="focus ok">${state.fit.note}</div>` : "";
   app.renderMatchup();
   renderOppReport();
   $("#matchIdInfo").textContent = m && mi === m.id ? `Spiel-ID gehört zu: ${fmtDate(m.date)} gegen ${m.homeId === state.hrf!.team.teamId ? m.awayName : m.homeName}` : mi ? "Spiel-ID von Hand eingetragen." : "";

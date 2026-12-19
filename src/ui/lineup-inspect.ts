@@ -11,11 +11,12 @@ import { DEV_SKILL_DE, type DevSkill } from "../core/development";
 import { avatarHtml } from "./avatar";
 import { loc } from "../core/locale";
 import { esc } from "./html";
-import { $, state, myLineup, playersById, toast, startSkills, deNum, skillName } from "./app-state";
+import { $, type LineupPool, state, myLineup, playersById, toast, startSkills, deNum, skillName } from "./app-state";
 import { ROLE_DE, BEHAVIOUR_DE, BENCH_DE } from "./labels";
 import { leagueChoice, tierOf } from "./trainingweek-view";
-import { leaveTrainingMode, applyUnplayed, unplayedVsOpponent, formationPanelCollapsed, applyTrainingFormation, fillAgainstOpponent, formationPositions, trainBestActive, renderFormationPick, setBench, benchToField, flowClass, clearFlow, flowCands, drawFlow, poolHtml, renderLineup, placePlayer, removeRole, editorChanged, setBenchEmpty } from "./lineup-editor";
+import { applyLineup, pickFormation, formationPanelCollapsed, renderFormationPick, setBench, benchToField, flowClass, clearFlow, flowCands, drawFlow, poolHtml, renderLineup, placePlayer, removeRole, editorChanged, setBenchEmpty } from "./lineup-editor";
 import { renderWeakness } from "./analysis-view";
+import { formationCode } from "../core/editor";
 import { readText, writeText } from "./storage";
 
 // --- Spielerkarte neben dem Feld --------------------------------------------------------
@@ -492,93 +493,27 @@ export function initEditor() {
     if (!t.isConnected) return; // Element wurde beim Neuzeichnen ersetzt
     if ((state.pick || state.flowPid) && !(e.target as HTMLElement).closest("#aufstellung .editor, #aufstellung .editor-bar")) clearFlow();
   });
-  $("#autoFill").addEventListener("click", () => {
-    if (!state.league) return;
-    // mit Gegnercheck: Formation, Spieler, Verhalten und Taktik gegen den nächsten Gegner, in allen Formationen
-    if (state.opponent) {
-      leaveTrainingMode();
-      state.formation = "";
-      return fillAgainstOpponent();
-    }
-    // aus einem Modus (B-Kader, Noch nicht gespielt, Stärkste Elf + Training) zurück zur besten Elf
-    if (state.trainingMode || state.unplayed || state.oppMode || trainBestActive()) {
-      leaveTrainingMode();
-      state.formation = "";
-    }
-    state.manual = formationPositions();
-    state.manualEdited = !!state.formation;
-    state.pick = null;
-    state.choices = {};
-    renderLineup();
-    toast(state.formation ? `Beste Elf für ${formationLabel(state.formation)} aufgestellt.` : "Feld automatisch aufgestellt.");
-  });
-  $("#formationPick").addEventListener("change", () => {
-    state.formation = $<HTMLSelectElement>("#formationPick").value;
-    if (state.trainingMode && state.week) return applyTrainingFormation(state.formation);
-    if (state.unplayed) return applyUnplayed(state.formation || (unplayedVsOpponent() ? (state.league?.lineup.formation ?? "") : ""));
-    if (state.oppMode) return fillAgainstOpponent(state.formation || state.league?.lineup.formation);
-    state.manual = formationPositions();
-    state.manualEdited = !!state.formation;
-    state.pick = null;
-    state.choices = {};
-    renderLineup();
-  });
-  $("#trainingFill").addEventListener("click", () => {
-    const hrf = state.hrf;
-    const t = hrf && TRAININGS[hrf.team.trainingType];
-    if (!hrf || !t || !state.week) return toast("Kein Training eingestellt.");
-    leaveTrainingMode();
-    state.trainingMode = true;
-    applyTrainingFormation("");
-  });
-  $("#trainBestFill").addEventListener("click", () => {
-    const lc = leagueChoice();
-    if (!state.league || !lc) return toast(state.formations.length ? "Kein Training eingestellt." : "Formationen werden berechnet …");
-    leaveTrainingMode();
-    state.formation = lc.pick.formation === state.league.lineup.formation ? "" : lc.pick.formation;
-    state.manual = formationPositions();
-    state.manualEdited = !!state.formation;
-    state.pick = null;
-    state.choices = {};
-    editorChanged();
-    toast(lc.reason);
-  });
-  // Stärkste Elf nach HatStats, ohne Rücksicht auf den Gegner
-  $("#oppFill").addEventListener("click", () => {
-    if (!state.league) return;
-    leaveTrainingMode();
-    state.formation = "";
-    state.manual = formationPositions();
-    state.manualEdited = false;
-    state.pick = null;
-    state.choices = {};
-    renderLineup();
-    toast(`Stärkste Elf nach HatStats aufgestellt: ${formationLabel(state.league.lineup.formation)}.`);
-  });
-  $("#unplayedFill").addEventListener("click", () => {
-    if (!state.hrf || !state.week) return toast("Keine Trainingswoche bekannt.");
-    leaveTrainingMode();
-    state.unplayed = true;
-    applyUnplayed("");
-  });
+  $("#formationPick").addEventListener("change", () => pickFormation($<HTMLSelectElement>("#formationPick").value));
+  // Optionen über den Formationskacheln: jede Änderung stellt mit allen Optionen zusammen neu auf, die Formation bleibt
   $("#aufstellung").addEventListener("click", (e) => {
     const el = e.target as HTMLElement;
-    const card = el.closest<HTMLElement>(".tf-card[data-tf]");
-    if (card) return applyTrainingFormation(card.dataset.tf!);
     const fc = el.closest<HTMLElement>(".tf-card[data-fc]");
-    if (fc) {
-      const sel = $<HTMLSelectElement>("#formationPick");
-      sel.value = fc.dataset.fc!;
-      sel.dispatchEvent(new Event("change"));
-      return;
+    if (fc) return pickFormation(fc.dataset.fc!);
+    const pool = el.closest<HTMLButtonElement>("[data-pool]");
+    if (pool && !pool.disabled) {
+      state.pool = pool.dataset.pool as LineupPool;
+      return applyLineup();
     }
-    const who = el.closest<HTMLElement>("[data-unplayed]");
-    if (who) {
-      state.unplayedOnly = who.dataset.unplayed === "only";
-      state.unplayedNote = "";
-      return applyUnplayed("");
+    const lo = el.closest<HTMLButtonElement>("[data-lo]");
+    if (lo && !lo.disabled) {
+      const k = lo.dataset.lo;
+      if (k === "fauto") return pickFormation("");
+      if (k === "ffix") return pickFormation(formationCode(state.manual) || state.formation || state.league?.lineup.formation || "");
+      if (k === "opp") state.vsOpp = !state.vsOpp;
+      if (k === "train") state.trainPref = !state.trainPref;
+      return applyLineup();
     }
-    if (el.closest("#trainingOff")) $<HTMLButtonElement>("#autoFill").click();
+    if (el.closest("#autoFill")) return applyLineup();
     if (el.closest("#fpToggle")) {
       try {
         writeText("tophatt.fpCollapsed", formationPanelCollapsed() ? "0" : "1");
@@ -616,7 +551,7 @@ export function initEditor() {
     /* ohne Speicher geht es auch */
   }
   $("#clearField").addEventListener("click", () => {
-    leaveTrainingMode();
+    state.fit = null;
     state.manual = [];
     state.choices = {};
     editorChanged();

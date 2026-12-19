@@ -155,8 +155,13 @@ function afterLoad(resetMatch: boolean) {
   } else {
     state.manualEdited = false;
     state.autoOpp = true;
-    state.trainingMode = false;
-    state.unplayed = false;
+    // neues Spiel: Optionen zurück auf Standard (alle Spieler, gegen den Gegner, Formation automatisch)
+    state.pool = "all";
+    state.trainPref = false;
+    state.vsOpp = true;
+    state.formationLocked = false;
+    state.formation = "";
+    state.fit = null;
     state.choices = {};
     state.match = nextMatch(state.ho);
     const m = state.match;
