@@ -76,11 +76,12 @@ Spielfeld wie in HO (Torwart oben). Oben springt man über die nummerierten Knö
 - **Formationen als Kacheln** mit HatStats, Siegchance gegen den nächsten Gegner, Erfahrung und Trainingsplätzen:
   eingespielte Formationen (Erfahrung ab 6) zuerst, dann je eine **Trainingsformation** gegen Stärkere, Ausgeglichene
   und Schwächere, „Stärker, aber kaum eingespielt“ mit Hinweis auf Desorganisation, der Rest eingeklappt.
-- **Aufstellen per Knopf:** **„Automatisch aufstellen“** stellt mit Daten aus dem Gegnercheck gegen den nächsten
-  Gegner auf (Formation, Spieler, Verhalten und Taktik mit den meisten erwarteten Punkten, mit Vergleich zur stärksten
-  Elf), auch gleich nach neuen Daten; ohne Gegnerdaten die stärkste Elf nach HatStats. Dazu „Stärkste Elf“ (nur
-  HatStats), „Stärkste Elf + Training“ (Formation mit den meisten Trainingsplätzen, solange sie höchstens 2 % HatStats
-  kostet), „B-Kader“, „Noch nicht gespielt“ und „Feld leeren“.
+- **Formation zuerst, Optionen dazu:** Formation automatisch oder per Kachel fest (sie bleibt dann stehen, egal
+  welche Option du umschaltest). Dazu die Spieler (alle, „Noch nicht gespielt“ in dieser Trainingswoche, „Nicht im
+  letzten Spiel“ – etwa ohne die Pokal-Elf – oder der B-Kader), **„Gegen Gegner“** (mit Gegnercheck: Spieler, Verhalten
+  und Taktik mit den meisten erwarteten Punkten, sonst stärkste Elf nach HatStats) und **„Training“** (Trainingsplätze
+  für Spieler, denen diese Woche noch Training fehlt). Jede Änderung stellt sofort neu auf; „Neu aufstellen“ wiederholt
+  das nach Änderungen von Hand. Nach neuen Daten wird gleich gegen den Gegner aufgestellt.
 - **Gegner-Analyse** unter dem Spielfeld: wie der Gegner spielt (Formation, Taktik, Angriffsverteilung, schwächste
   Stelle), wo er gegen deine Elf gefährlich ist und wo du Chancen hast, Gegenmittel (Verhalten, Manndeckung), was die
   Automatik gewählt hat und die Taktik laut Spielvorhersage.
@@ -211,7 +212,7 @@ Verkaufskandidaten), mit einem gemeinsamen Budget: Das Höchstgebot hält den Ko
 <summary><b>Trainingswoche</b>: wer spielt wo, damit möglichst viele trainieren?</summary>
 <br>
 
-A-Kader und B-Kader, Plan für Liga-, Pokal- und Freundschaftsspiel nach Trainingsnutzen. Die Liste „Nicht trainieren“ hält Spieler, die verkauft oder entlassen werden, von den Trainingsplätzen fern. Wer auf der Transferliste steht, wird gar nicht automatisch aufgestellt oder eingewechselt; von Hand geht es weiterhin, mit Warnung. Auf der Aufstellungsseite verbindet „Noch nicht gespielt“ mit Gegnercheck Sieg und Training: Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt (auch nach einem Kurzeinsatz auf anderer Position), sonst spielt die beste Elf gegen den Gegner; das Training darf höchstens 8 Punkte Siegchance kosten. Ohne Gegnerdaten oder mit „Nur wer noch nicht gespielt hat“ stellt der Knopf alle auf, die diese Woche noch keinen Einsatz hatten, und wechselt bis zu 3 weitere von der Bank ein.
+A-Kader und B-Kader, Plan für Liga-, Pokal- und Freundschaftsspiel nach Trainingsnutzen. Die Liste „Nicht trainieren“ hält Spieler, die verkauft oder entlassen werden, von den Trainingsplätzen fern. Wer auf der Transferliste steht, wird gar nicht automatisch aufgestellt oder eingewechselt; von Hand geht es weiterhin, mit Warnung. Auf der Aufstellungsseite verbinden „Gegen Gegner“ und „Training“ Sieg und Training: Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt (auch nach einem Kurzeinsatz auf anderer Position), sonst spielt die beste Elf gegen den Gegner; das Training darf höchstens 8 Punkte Siegchance kosten. Mit „Noch nicht gespielt“ oder „Nicht im letzten Spiel“ spielen nur diese Spieler, die übrigen davon sitzen auf der Bank, bis zu 3 werden eingewechselt.
 
 Sind beide Spiele der Woche gespielt, zeigt eine Karte bis zum Trainingsupdate die abgeschlossene Woche: wer voll, halb
 oder gar nicht trainiert hat. Alles darunter plant dann schon die nächste Woche.

@@ -13301,6 +13301,228 @@
    "El dinero se queda justo, mira el saldo abajo.",
    "I soldi diventano scarsi, vedi il saldo qui sotto.",
    "Pieniędzy będzie mało, zobacz stan konta poniżej."
+  ],
+  "Nur wer diese Woche noch nicht gespielt hat ({0}), die übrigen davon auf die Bank.": [
+   "Only players who haven't played this week ({0}), the rest of them on the bench.",
+   "Solo quienes no han jugado esta semana ({0}), el resto de ellos al banquillo.",
+   "Solo chi non ha ancora giocato questa settimana ({0}), gli altri in panchina.",
+   "Tylko ci, którzy w tym tygodniu jeszcze nie grali ({0}), reszta z nich na ławkę."
+  ],
+  "Aus dem B-Kader.": [
+   "From the B squad.",
+   "Del equipo B.",
+   "Dalla squadra B.",
+   "Z kadry B."
+  ],
+  "Stärkste Elf nach HatStats: {0}.": [
+   "Strongest XI by HatStats: {0}.",
+   "Once más fuerte según HatStats: {0}.",
+   "Undici più forte per HatStats: {0}.",
+   "Najsilniejsza jedenastka wg HatStats: {0}."
+  ],
+  "Von Hand geändert. „Neu aufstellen“ stellt wieder nach diesen Optionen auf.": [
+   "Changed by hand. “Set up again” sets the lineup by these options again.",
+   "Cambiado a mano. «Alinear de nuevo» vuelve a alinear con estas opciones.",
+   "Modificato a mano. «Schiera di nuovo» schiera di nuovo con queste opzioni.",
+   "Zmienione ręcznie. „Ustaw ponownie” ustawi skład znów według tych opcji."
+  ],
+  "Formation fest: {0}.": [
+   "Formation fixed: {0}.",
+   "Formación fija: {0}.",
+   "Modulo fisso: {0}.",
+   "Formacja ustalona: {0}."
+  ],
+  "Zu wenige einsatzfähige Spieler für diese Auswahl.": [
+   "Too few available players for this selection.",
+   "Muy pocos jugadores disponibles para esta selección.",
+   "Troppo pochi giocatori disponibili per questa selezione.",
+   "Za mało dostępnych zawodników dla tego wyboru."
+  ],
+  "Aufgestellt: {0}.": [
+   "Lineup set: {0}.",
+   "Alineado: {0}.",
+   "Schierato: {0}.",
+   "Ustawiono: {0}."
+  ],
+  "{0}: {1} Spieler bekommen dadurch „{2}“-Training.": [
+   "{0}: {1} players get “{2}” training from this.",
+   "{0}: {1} jugadores reciben así entrenamiento de «{2}».",
+   "{0}: {1} giocatori ricevono così l'allenamento «{2}».",
+   "{0}: {1} zawodników dostaje dzięki temu trening „{2}”."
+  ],
+  "Sucht Spieler, Verhalten und Taktik mit den meisten erwarteten Punkten gegen den Gegner.": [
+   "Looks for players, behaviour and tactic with the most expected points against the opponent.",
+   "Busca jugadores, comportamiento y táctica con más puntos esperados contra el rival.",
+   "Cerca giocatori, comportamento e tattica con più punti attesi contro l'avversario.",
+   "Szuka zawodników, zachowań i taktyki z największą liczbą oczekiwanych punktów przeciw rywalowi."
+  ],
+  "Stärkste Elf nach HatStats, ohne Rücksicht auf den Gegner.": [
+   "Strongest XI by HatStats, regardless of the opponent.",
+   "Once más fuerte según HatStats, sin tener en cuenta al rival.",
+   "Undici più forte per HatStats, senza tener conto dell'avversario.",
+   "Najsilniejsza jedenastka wg HatStats, bez względu na rywala."
+  ],
+  "Nur wer diese Woche noch nicht gespielt hat (Liga, Pokal oder Freundschaft, ohne die Liste „Nicht trainieren“).": [
+   "Only players who haven't played this week yet (league, cup or friendly, without the “Do not train” list).",
+   "Solo quienes aún no han jugado esta semana (liga, copa o amistoso, sin la lista «No entrenar»).",
+   "Solo chi non ha ancora giocato questa settimana (campionato, coppa o amichevole, senza la lista «Non allenare»).",
+   "Tylko ci, którzy w tym tygodniu jeszcze nie grali (liga, puchar lub towarzyski, bez listy „Nie trenować”)."
+  ],
+  "Die übrigen davon kommen auf die Bank, bis zu 3 werden eingewechselt.": [
+   "The rest of them go on the bench, up to 3 are brought on.",
+   "El resto va al banquillo, hasta 3 entran de cambio.",
+   "Gli altri vanno in panchina, fino a 3 entrano.",
+   "Reszta z nich idzie na ławkę, do 3 wchodzi z ławki."
+  ],
+  "Nur der B-Kader (Trainingsgruppe von der Seite Trainingswoche).": [
+   "Only the B squad (training group from the Training week page).",
+   "Solo el equipo B (grupo de entrenamiento de la página Semana de entrenamiento).",
+   "Solo la squadra B (gruppo di allenamento dalla pagina Settimana di allenamento).",
+   "Tylko kadra B (grupa treningowa ze strony Tydzień treningowy)."
+  ],
+  "Reicht er nicht für 11, kommt der Rest dazu, nie der A-Kader.": [
+   "If it isn't enough for 11, the rest are added, never the A squad.",
+   "Si no alcanza para 11, se suma el resto, nunca el equipo A.",
+   "Se non basta per 11, si aggiunge il resto, mai la squadra A.",
+   "Jeśli nie wystarcza na 11, dochodzi reszta, nigdy kadra A."
+  ],
+  "Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt, Trainees mit Sternen zuerst.": [
+   "Training slots go to players still missing training this week, trainees with stars first.",
+   "Los puestos de entrenamiento son para jugadores a los que aún les falta entrenamiento esta semana, primero los aprendices con estrellas.",
+   "I posti di allenamento vanno ai giocatori a cui manca ancora allenamento questa settimana, prima gli allievi con stelle.",
+   "Miejsca treningowe dostają zawodnicy, którym w tym tygodniu brakuje treningu, najpierw podopieczni z gwiazdkami."
+  ],
+  "Das darf höchstens 8 Punkte Siegchance kosten.": [
+   "That may cost at most 8 points of win chance.",
+   "Eso puede costar como mucho 8 puntos de probabilidad de victoria.",
+   "Questo può costare al massimo 8 punti di probabilità di vittoria.",
+   "Może to kosztować najwyżej 8 punktów szansy na zwycięstwo."
+  ],
+  "Ohne feste Formation die Formation mit den meisten Trainingsplätzen, solange sie höchstens 2 % HatStats weniger hat.": [
+   "Without a fixed formation, the formation with the most training slots, as long as it has at most 2 % fewer HatStats.",
+   "Sin formación fija, la formación con más puestos de entrenamiento, siempre que tenga como mucho un 2 % menos de HatStats.",
+   "Senza modulo fisso, il modulo con più posti di allenamento, purché abbia al massimo il 2 % di HatStats in meno.",
+   "Bez ustalonej formacji: formacja z największą liczbą miejsc treningowych, o ile ma najwyżej 2 % mniej HatStats."
+  ],
+  "Die gewählte Formation bleibt fest, auch wenn du Optionen umschaltest.": [
+   "The chosen formation stays fixed, even when you switch options.",
+   "La formación elegida se mantiene, aunque cambies las opciones.",
+   "Il modulo scelto resta fisso, anche se cambi le opzioni.",
+   "Wybrana formacja zostaje, nawet gdy przełączasz opcje."
+  ],
+  "Formation automatisch.": [
+   "Formation automatic.",
+   "Formación automática.",
+   "Modulo automatico.",
+   "Formacja automatycznie."
+  ],
+  "Kachel antippen legt sie fest.": [
+   "Tapping a tile fixes it.",
+   "Tocar una casilla la fija.",
+   "Toccare una casella lo fissa.",
+   "Dotknięcie kafelka ją ustala."
+  ],
+  "Fest: {0}": [
+   "Fixed: {0}",
+   "Fija: {0}",
+   "Fisso: {0}",
+   "Ustalona: {0}"
+  ],
+  "Festhalten: {0}": [
+   "Keep: {0}",
+   "Fijar: {0}",
+   "Fissa: {0}",
+   "Ustal: {0}"
+  ],
+  "Diese Formation festhalten": [
+   "Keep this formation",
+   "Fijar esta formación",
+   "Fissa questo modulo",
+   "Ustal tę formację"
+  ],
+  "Noch nicht gespielt ({0})": [
+   "Not played yet ({0})",
+   "Aún sin jugar ({0})",
+   "Non ancora giocato ({0})",
+   "Jeszcze nie grali ({0})"
+  ],
+  "Dazu": [
+   "Plus",
+   "Además",
+   "In più",
+   "Do tego"
+  ],
+  "Gegen {0}": [
+   "Against {0}",
+   "Contra {0}",
+   "Contro {0}",
+   "Przeciw {0}"
+  ],
+  "Training ({0})": [
+   "Training ({0})",
+   "Entrenamiento ({0})",
+   "Allenamento ({0})",
+   "Trening ({0})"
+  ],
+  "Neu aufstellen": [
+   "Set up again",
+   "Alinear de nuevo",
+   "Schiera di nuovo",
+   "Ustaw ponownie"
+  ],
+  "Formation, Spieler, Verhalten und Taktik mit den meisten erwarteten Punkten gegen den nächsten Gegner.": [
+   "Formation, players, behaviour and tactic with the most expected points against the next opponent.",
+   "Formación, jugadores, comportamiento y táctica con más puntos esperados contra el próximo rival.",
+   "Modulo, giocatori, comportamento e tattica con più punti attesi contro il prossimo avversario.",
+   "Formacja, zawodnicy, zachowania i taktyka z największą liczbą oczekiwanych punktów przeciw następnemu rywalowi."
+  ],
+  "Aus: stärkste Elf nach HatStats.": [
+   "Off: strongest XI by HatStats.",
+   "Desactivado: once más fuerte según HatStats.",
+   "Spento: undici più forte per HatStats.",
+   "Wyłączone: najsilniejsza jedenastka wg HatStats."
+  ],
+  "Ohne Gegner-Check in HO gibt es keine Daten zum Gegner.": [
+   "Without the opponent check in HO there is no data on the opponent.",
+   "Sin la comprobación del rival en HO no hay datos del rival.",
+   "Senza il controllo avversario in HO non ci sono dati sull'avversario.",
+   "Bez sprawdzenia rywala w HO nie ma danych o rywalu."
+  ],
+  "Trainingsplätze für Spieler, denen diese Woche noch Training fehlt.": [
+   "Training slots for players still missing training this week.",
+   "Puestos de entrenamiento para jugadores a los que aún les falta entrenamiento esta semana.",
+   "Posti di allenamento per i giocatori a cui manca ancora allenamento questa settimana.",
+   "Miejsca treningowe dla zawodników, którym w tym tygodniu brakuje treningu."
+  ],
+  "📌 Fest": [
+   "📌 Fixed",
+   "📌 Fija",
+   "📌 Fisso",
+   "📌 Ustalona"
+  ],
+  "Nur wer im letzten Spiel nicht dabei war ({0}), die übrigen davon auf die Bank.": [
+   "Only players who weren't in the last match ({0}), the rest of them on the bench.",
+   "Solo quienes no estuvieron en el último partido ({0}), el resto de ellos al banquillo.",
+   "Solo chi non era nell'ultima partita ({0}), gli altri in panchina.",
+   "Tylko ci, których nie było w ostatnim meczu ({0}), reszta z nich na ławkę."
+  ],
+  "Nur wer im letzten Spiel nicht dabei war, zum Beispiel nicht in der Pokal-Elf.": [
+   "Only players who weren't in the last match, for example not in the cup XI.",
+   "Solo quienes no estuvieron en el último partido, por ejemplo no en el once de copa.",
+   "Solo chi non era nell'ultima partita, per esempio non nell'undici di coppa.",
+   "Tylko ci, których nie było w ostatnim meczu, na przykład nie w jedenastce pucharowej."
+  ],
+  "Ohne die Spieler aus dem letzten Spiel ({0})": [
+   "Without the players from the last match ({0})",
+   "Sin los jugadores del último partido ({0})",
+   "Senza i giocatori dell'ultima partita ({0})",
+   "Bez zawodników z ostatniego meczu ({0})"
+  ],
+  "Nicht im letzten Spiel ({0})": [
+   "Not in last match ({0})",
+   "No en el último partido ({0})",
+   "Non nell'ultima partita ({0})",
+   "Nie w ostatnim meczu ({0})"
   ]
  }
 }
