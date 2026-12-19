@@ -5,7 +5,7 @@
 import { Role, Tactic, styleRange, type Hrf, type Lineup, type MatchSettings, type Player, Behaviour, type BenchSlot, type FieldPosition } from "../core/model";
 import { HATSTATS_OBJECTIVE, canPlay, formationLabel, isAvailable, optimizeLineup, withKeeper, FORMATIONS, behavioursFor, rankCaptains, rankSetPieces } from "../core/optimizer";
 import { type LineupSector, RATING_SECTORS, type SectorRatings, lineupSector, playerPositionRating, ratingLabel } from "../core/rating";
-import { DONE_FACTOR, FORMATION_PREFERENCE, TRAININGS, formationSlots, planTrainingLineup, weekFactor } from "../core/training";
+import { type WeekMinutes, DONE_FACTOR, FORMATION_PREFERENCE, TRAININGS, formationSlots, planTrainingLineup, weekFactor } from "../core/training";
 import { slotText } from "../core/trainingweek";
 import { standings } from "../core/hodata";
 import { DEV_SKILL_DE, type DevSkill } from "../core/development";
@@ -160,6 +160,23 @@ const restedId = (id: number) => {
   const m = lastMatch();
   return !m || state.hrf!.players.find((p) => p.id === id)?.lastMatchId !== m.id;
 };
+
+/**
+ * Gespielte Minuten der Woche für die Wechsel. Bei „Nicht im letzten Spiel“ zählt auch das letzte Spiel als Einsatz,
+ * damit „Alle einsetzen“ niemanden aus der Pokal-Elf einwechselt (die sitzen höchstens als Reserve auf der Bank).
+ */
+export function subWeek(): Map<number, WeekMinutes> | undefined {
+  const w = state.week?.played;
+  const m = lastMatch();
+  if (state.pool !== "rest" || !m || !state.hrf) return w;
+  const out = new Map(w ?? []);
+  for (const p of state.hrf.players) {
+    if (p.lastMatchId !== m.id) continue;
+    const x = out.get(p.id) ?? { full: 0, partly: 0, sources: [] };
+    out.set(p.id, { ...x, sources: [...x.sources, "letztes Spiel"] });
+  }
+  return out;
+}
 
 /** Wer im letzten Spiel nicht dabei war; reicht es nicht für 11, füllen B-Kader und Rest auf */
 export function restedPlayers(): { players: Player[]; rested: number } {

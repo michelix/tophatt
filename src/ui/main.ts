@@ -50,7 +50,7 @@ import { ROLE_DE, BENCH_DE, SPECIALTY_DE, SECTOR_NAME } from "./labels";
 import { renderDevelopment, renderDevChart } from "./development-view";
 import { initGroups, renderGroups } from "./groups-view";
 import { forgottenNames, saveOwnSquads, squadTiers, suggestedTiers, tierOf, tierBadge, weekMatches, secondLineup, renderTrainingWeek, initTrainingWeek, set_tierCache } from "./trainingweek-view";
-import { bestPerFormation, formationsHrf, scheduleFormations, formationPlans, formationPositions, manualEval, editPitch, kickoffAnimation, drawFlow, renderExplain, planOpponent, protectedStarters, styleNoteFor, renderLineup, removeRole, initWeakness, set_formationsHrf } from "./lineup-editor";
+import { bestPerFormation, formationsHrf, scheduleFormations, formationPlans, formationPositions, manualEval, editPitch, kickoffAnimation, drawFlow, renderExplain, planOpponent, protectedStarters, subWeek, styleNoteFor, renderLineup, removeRole, initWeakness, set_formationsHrf } from "./lineup-editor";
 import { updateAnalysis, refreshSquadPlan, renderWeakness } from "./analysis-view";
 import { shirtNo, initEditor } from "./lineup-inspect";
 import { onStorageError, readJson, readText, writeJson, writeText } from "./storage";
@@ -1424,7 +1424,7 @@ function init() {
     },
     subContext: () => ({
       training: state.hrf ? TRAININGS[state.hrf.team.trainingType] : undefined,
-      week: state.week?.played,
+      week: subWeek(),
       matchType: Number($<HTMLSelectElement>("#matchType").value) || 1,
       noTrain: state.noTrain,
       protect: protectedStarters(),
