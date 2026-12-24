@@ -26,6 +26,8 @@ import { type PortfolioEntry, ROLE_DE as PF_ROLE_DE, SETTLED_EXPERIENCE, attackO
 import { fixed, loc } from "../core/locale";
 import { esc } from "./html";
 import { $, fmtDate, type State, state, bruisedOk, myLineup, playersById, teamState, toast, startSkills, de, skillName, app } from "./app-state";
+import { LED_WHITE, setBoard } from "./boards";
+import { LED_THEM, LED_US } from "./led";
 import { ROLE_DE, BEHAVIOUR_DE, BENCH_DE, GRID } from "./labels";
 import { leagueChoice, tierOf, renderTrainingWeek, set_tierCache } from "./trainingweek-view";
 import { renderWeakness, updateAnalysis } from "./analysis-view";
@@ -1202,6 +1204,15 @@ export function renderLineup() {
   dropStaleChoices(byId);
   const m = state.match;
   $("#lineupSub").textContent = m ? `für ${fmtDate(m.date)} gegen ${m.homeId === state.hrf!.team.teamId ? m.awayName : m.homeName}` : "";
+  const boardEval = manualEval();
+  setBoard("aufstellung", {
+    head: [
+      { text: formationLabel(formationCode(state.manual)), color: LED_US, raw: true },
+      ...(m ? [{ text: " - ", color: LED_WHITE, raw: true }, { text: m.homeId === state.hrf!.team.teamId ? m.awayName : m.homeName, color: LED_THEM, raw: true }] : []),
+    ],
+    ticker: [TACTIC_NAME[state.settings.tactic] ?? "", styleName(state.settings.styleOfPlay), `${boardEval.hatStats.toFixed(0)} HatStats`],
+    until: m?.date,
+  });
   const prev = tokenRects();
   renderFormationPick();
   renderMatchPlan();

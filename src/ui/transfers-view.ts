@@ -3,6 +3,7 @@
 // Seite „Transfers“: Suchprofile in Kaufreihenfolge mit einem gemeinsamen Budget, das den Finanz-Puffer hält,
 // Preisprüfung für konkrete Kandidaten, Verkäufe als Geldquelle und die bisherigen Transfers aus HO.
 
+import { LED_GREEN, setBoard } from "./boards";
 import type { Advice } from "../core/advisor";
 import { DEFAULT_HORIZON, RULES, checkAffordability, type FinanceSnapshot, type NormalWeek, type PastWeek } from "../core/finance";
 import type { HoTransfer } from "../core/hodata";
@@ -76,6 +77,11 @@ export function renderTransfers(el: HTMLElement, c: TransferContext) {
   // Eingaben zu Profilen/Spielern, die es nicht mehr gibt, verwerfen
   for (const k of [...buys.keys()]) if (!ranked.some((r) => r.profile.title === k)) buys.delete(k);
   for (const k of [...sells.keys()]) if (!sellable(c).some((x) => x.player.id === k)) sells.delete(k);
+  const top = ranked[0]?.profile;
+  setBoard("transfers", {
+    head: [{ text: top ? top.title : "Keine deutliche Schwachstelle", color: top ? undefined : LED_GREEN }],
+    ticker: top ? ["Suchprofile in Kaufreihenfolge", ...ranked.slice(1).map((r) => r.profile.title)] : [],
+  });
   el.innerHTML = skeleton(c);
   wire(el);
   update();

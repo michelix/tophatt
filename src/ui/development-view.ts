@@ -6,6 +6,7 @@ import { ratingLabel } from "../core/rating";
 import { TRAININGS } from "../core/training";
 import { DEV_SKILL_DE, type DevSkill, mainSkills, project } from "../core/development";
 import { fixed, loc } from "../core/locale";
+import { setBoard } from "./boards";
 import { esc, statusChip } from "./html";
 import { $, state, trainingShare, startSkills } from "./app-state";
 
@@ -76,6 +77,11 @@ export function renderDevChart() {
   const p = hrf.players.find((x) => x.id === state.devPlayer);
   const setup = state.setup;
   if (!p || !setup) return;
+  const look = state.outlooks.get(p.id);
+  setBoard("entwicklung", {
+    head: [{ text: p.name, raw: true }],
+    ticker: [`Alter ${p.age}`, look ? DEV_SKILL_DE[look.mainSkill] : "", look ? ratingLabel(look.now) : "", look?.outlook ?? ""],
+  });
   const skills = mainSkills(p, 3) as DevSkill[];
   const hist = (state.ho?.history.get(p.id) ?? []).filter((h) => !isNaN(h.date.getTime()));
   const start = startSkills(p);

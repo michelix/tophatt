@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: LGPL-3.0-or-later */
+/* Stil des Gegner-Checks auf allen Seiten: Anzeigetafel oben, Kennzahlen als LED-Anzeigen, Balken aus Segmenten. */
+:root{--seg:repeating-linear-gradient(90deg,transparent 0 6px,var(--surface) 6px 8px)}
+
+/* Anzeigetafel */
+.page-board{margin:2px 0 16px}
+.hero-board{margin:12px 0 12px}
+.hero-board .page-board{margin:0}
+.page-board-text{display:none;font-weight:700;font-size:18px}
+.page-board.cut .page-board-text{display:block}
+
+/* Kennzahlen: Text bleibt für Screenreader und Übersetzung erhalten, zu lange Werte stehen als Text */
+.led-src{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:is(.tile .v,.tr-kpi .v,.hkpi b,.hero .big){position:relative;display:block}
+:is(.tile .v,.tr-kpi .v,.hkpi b){margin:5px 0 4px}
+.led-long > .led{display:none}
+.led-long > .led-src{position:static;width:auto;height:auto;clip-path:none;white-space:normal}
+.hero .big{width:140px}.hero-board{position:relative;z-index:1}.hero .big small{margin-top:5px}
+.tile,.hkpi,.tr-kpi{background:var(--op-panel);border-color:var(--op-edge);border-radius:8px}
+
+/* Balken aus Leuchtsegmenten; die Fugen haben die Farbe der Fläche */
+:is(.bar-track,.tb-track,.lc-bar,.sp-bar,.pg-bar,.pc-bar,.or-tbar){border-radius:2px;background-image:var(--seg)}
+:is(.bar-fill,.tb-fill,.tb-stam,.lc-bar i,.lc-odds i,.sp-bar i.now,.pg-bar i,.pc-bar i,.or-tbar i){border-radius:0;background-image:var(--seg)!important}
+:is(.bar-fill,.lc-teams .me .lc-bar i,.pg-bar i){box-shadow:none;filter:saturate(1.15)}
+.bar-track{height:18px}
+.lc-odds{height:16px;gap:0}
+.tb-track :is(.tb-fill,.tb-stam) span{background:var(--surface);color:var(--ink);border-radius:3px;margin:0 5px;padding:1px 7px;font-weight:600}
+@media print{.page-board{display:none}}

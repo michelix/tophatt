@@ -23,6 +23,7 @@ import {
 } from "../core/history";
 import { type DirHandle, fileByName, isHoExport } from "./folder";
 import { loc } from "../core/locale";
+import { setBoard } from "./boards";
 import { esc } from "./html";
 import { readText, writeText } from "./storage";
 
@@ -351,6 +352,7 @@ export function renderHistory() {
   const weeks = archive.weeks;
   $("#historySub").textContent = weeks.length ? `${weeks.length} Woche${weeks.length === 1 ? "" : "n"} gespeichert, seit ${dateDe(weeks[0].week)}` : "Noch nichts gespeichert";
   if (!weeks.length) {
+    setBoard("verlauf", null);
     out.innerHTML = `<p>Sobald eine HRF-Datei geladen ist, speichert TopHatt hier jede Woche Training, Trainer, Personal, Finanzen und Kader.</p>`;
     return;
   }
@@ -360,6 +362,11 @@ export function renderHistory() {
     last = weeks[weeks.length - 1];
   const totalUps = m.reduce((s, x) => s + (x.skillUps ?? 0), 0);
   const kpi = (label: string, value: string, sub = "") => `<div class="hkpi"><span class="sub">${label}</span><b>${value}</b>${sub ? `<span class="sub">${sub}</span>` : ""}</div>`;
+  setBoard("verlauf", {
+    head: [{ text: weeks.length > 1 ? `${totalUps} ${totalUps === 1 ? "Aufstieg" : "Aufstiege"}` : dateDe(last.week), raw: weeks.length === 1 }],
+    ticker: [`${weeks.length} Woche${weeks.length === 1 ? "" : "n"} gespeichert, seit ${dateDe(first.week)}`],
+    right: last.team.leaguePosition ? `${last.team.leaguePosition}. Platz` : "",
+  });
   const cashDelta = first.finance && last.finance ? last.finance.cash - first.finance.cash : null;
   const kpis = [
     kpi("Fähigkeitsaufstiege", String(totalUps), weeks.length > 1 ? `in ${weeks.length - 1} Woche${weeks.length === 2 ? "" : "n"}` : "ab der 2. Woche"),

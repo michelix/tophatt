@@ -16,6 +16,9 @@ das Ergebnis als HRF-Datei zurück, die HO zu Hattrick hochlädt. Alles läuft l
 
 Die Seiten folgen dem Menü links in der App. Jeder Abschnitt lässt sich aufklappen.
 
+Oben auf jeder Seite steht eine LED-Anzeigetafel mit dem Wichtigsten: der nächste Gegner mit Countdown, die größte
+Schwachstelle, der Kontostand. Kennzahlen und Balken leuchten im selben Stil.
+
 ### Spieltag
 
 <details open>
