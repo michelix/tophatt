@@ -107,12 +107,19 @@ function area(g: Game, r: () => number): 0 | 1 | 2 {
 
 const scores = (g: Game, where: 0 | 1 | 2, r: () => number) => Math.floor(r() * 100) < Math.trunc(effectiveness(g.chance[where]));
 
+/** Was in einem simulierten Angriff passiert: Angriff 0…9, wer, Seite (0 links, 1 Mitte, 2 rechts, aus Sicht des Angreifers) */
+export type AttackKind = "chance" | "special" | "counter";
+export type OnAttack = (slot: number, ours: boolean, lane: 0 | 1 | 2, goal: boolean, kind: AttackKind) => void;
+
+/** Angriffe je Spiel (HO) */
+export const ATTACKS = 10;
+
 /**
- * Spiel n-mal simulieren (HO ActionGenerator.simulate), samt Pressing: Jede Pressingstufe über 4
- * (beider Mannschaften zusammen) kann einen der 10 Angriffe ausfallen lassen.
+ * Ein Spiel nach dem anderen simulieren (HO ActionGenerator.simulate), samt Pressing: Jede Pressingstufe über 4
+ * (beider Mannschaften zusammen) kann einen der 10 Angriffe ausfallen lassen. Liefert je Aufruf das Ergebnis
+ * [unsere Tore, ihre Tore] (immer dasselbe Feld); `on` bekommt jeden Angriff.
  */
-export function predict(us: Side, them: Side, n = 3000, seed = 7): Prediction {
-  const r = rng(seed);
+export function matchEngine(us: Side, them: Side, r: () => number): (on?: OnAttack) => readonly [number, number] {
   us = { ...us, ratings: toHt(us.ratings) };
   them = { ...them, ratings: toHt(them.ratings) };
   const a = game(us, them);
@@ -121,17 +128,13 @@ export function predict(us: Side, them: Side, n = 3000, seed = 7): Prediction {
   const caThem = counterActions(them, us);
   const possUs = Math.trunc(effectiveness(a.poss));
   const press = pressingLevel(us) + pressingLevel(them);
-  let win = 0,
-    draw = 0,
-    gf = 0,
-    ga = 0;
-  for (let i = 0; i < n; i++) {
+  const score: [number, number] = [0, 0];
+  return (on) => {
     const A: Game = { ...a, counters: Math.floor(caUs) + (r() < caUs % 1 ? 1 : 0) };
     const B: Game = { ...b, counters: Math.floor(caThem) + (r() < caThem % 1 ? 1 : 0) };
-    let g1 = 0,
-      g2 = 0,
-      pressed = 0;
-    for (let k = 0; k < 10; k++) {
+    score[0] = score[1] = 0;
+    let pressed = 0;
+    for (let k = 0; k < ATTACKS; k++) {
       // HO: Pressing lässt Angriffe ausfallen, höchstens 7 und höchstens halb so viele wie die Pressingstufe
       if (pressed < 7 && pressed * 2 <= press && Math.floor(r() * 14) < press) {
         pressed++;
@@ -140,26 +143,38 @@ export function predict(us: Side, them: Side, n = 3000, seed = 7): Prediction {
       const ours = Math.floor(r() * 100) < possUs;
       const [att, def] = ours ? [A, B] : [B, A];
       const where = area(att, r);
-      let goal: boolean;
       if (r() < 0.1) {
         // Sonderereignis: 25 % oder 75 % Torquote
-        goal = r() * 100 < (r() < 0.5 ? 25 : 75);
-      } else {
-        goal = scores(att, where, r);
-        // Konter des Verteidigers nach vergebener Chance, nur mit weniger Ballbesitz
-        if (!goal && def.tactic === Tactic.counter && def.poss <= 0.5 && def.counters > 0) {
-          def.counters--;
-          if (scores(def, area(def, r), r)) {
-            if (ours) g2++;
-            else g1++;
-          }
-        }
+        const goal = r() * 100 < (r() < 0.5 ? 25 : 75);
+        if (goal) score[ours ? 0 : 1]++;
+        on?.(k, ours, where, goal, "special");
+        continue;
       }
-      if (goal) {
-        if (ours) g1++;
-        else g2++;
+      const goal = scores(att, where, r);
+      if (goal) score[ours ? 0 : 1]++;
+      on?.(k, ours, where, goal, "chance");
+      // Konter des Verteidigers nach vergebener Chance, nur mit weniger Ballbesitz
+      if (!goal && def.tactic === Tactic.counter && def.poss <= 0.5 && def.counters > 0) {
+        def.counters--;
+        const lane = area(def, r);
+        const hit = scores(def, lane, r);
+        if (hit) score[ours ? 1 : 0]++;
+        on?.(k, !ours, lane, hit, "counter");
       }
     }
+    return score;
+  };
+}
+
+/** Spiel n-mal simulieren und Siegchance und Tore mitteln */
+export function predict(us: Side, them: Side, n = 3000, seed = 7): Prediction {
+  const play = matchEngine(us, them, rng(seed));
+  let win = 0,
+    draw = 0,
+    gf = 0,
+    ga = 0;
+  for (let i = 0; i < n; i++) {
+    const [g1, g2] = play();
     gf += g1;
     ga += g2;
     if (g1 > g2) win++;
