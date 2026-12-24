@@ -37,6 +37,7 @@ const res = await build({
 });
 const js = res.outputFiles[0].text.replace(/<\/script/g, "<\\/script");
 const gameCss = readFileSync("src/ui/game.css", "utf8");
-const html = readFileSync("src/ui/index.html", "utf8").replace("<style>/*GAME*/</style>", () => `<style>${gameCss}</style>`).replace("<script>/*APP*/</script>", () => `<script>${js}</script>`);
+const opponentCss = readFileSync("src/ui/opponent.css", "utf8");
+const html = readFileSync("src/ui/index.html", "utf8").replace("<style>/*OPPONENT*/</style>", () => `<style>${opponentCss}</style>`).replace("<style>/*GAME*/</style>", () => `<style>${gameCss}</style>`).replace("<script>/*APP*/</script>", () => `<script>${js}</script>`);
 writeFileSync("dist/tophatt.html", html);
 console.log("dist/tophatt.html", (html.length / 1024).toFixed(0), "KB", "·", `v${info.version}`, info.branch, info.commit + (info.dirty ? "*" : ""));

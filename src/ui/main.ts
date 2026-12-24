@@ -14,14 +14,14 @@ import { TRAININGS, type TrainingWindow, type WeekMinutes, planningWindow, planF
 import { type SquadTier, type WeekRow, type WeekSlots, TIER_NAME, plannedGames, weekRows, weekSlots } from "../core/trainingweek";
 import { type HoData, type HoMatch, MATCH_TYPE_DE, WEATHER_DE, applyHoSubskills, parseHoData, roundOf, standings, upcomingMatches } from "../core/hodata";
 import { DEV_SKILL_DE, type DevSkill, type TrainingSetup, outlookFor, project } from "../core/development";
-import { TACTIC_DE, duels, opponentProfile, verdict } from "../core/opponent";
-import { planMatch, type MatchPlan } from "../core/matchplan";
+import { oddsVerdict, opponentProfile } from "../core/opponent";
+import { evaluateSettings, planMatch, type MatchPlan } from "../core/matchplan";
 import { GROUPS, GROUP_DE, groupValue } from "../core/squad";
 import { formationCode, lineupProblems } from "../core/editor";
-import { centralShare, tacticLevel } from "../core/tactics";
 import { type BenchSlot, type FieldPosition } from "../core/model";
 import { renderTransfers } from "./transfers-view";
 import { renderFinance } from "./finance-view";
+import { clearOpponentView, initOpponentView, renderOpponentView } from "./opponent-view";
 import { renderArena } from "./arena-view";
 import { renderLeagueCheck } from "./league-view";
 import { parseArena } from "../core/arena";
@@ -552,20 +552,21 @@ function planFor(positions: FieldPosition[]): MatchPlan | null {
   return oppPlanCache.plan;
 }
 
-/** Anteil der Angriffe durch die Mitte mit der gewählten Taktik (für den Gegner-Check) */
-function attackCentral(positions: FieldPosition[] = state.manual): number {
-  const byId = playersById();
-  const field = positions.filter((p) => byId.has(p.playerId)).map((p) => ({ player: byId.get(p.playerId)!, role: p.role }));
-  const c = centralShare(state.settings.tactic, tacticLevel(field, state.settings.tactic));
-  // auf drei Angriffswege umrechnen: normal 37 % Mitte entspricht einer gleichmäßigen Verteilung
-  return (c / 0.37) * (1 / 3);
+let verdictCache: { key: string; text: string } | null = null;
+/** Einschätzung der eingestellten Elf gegen den nächsten Gegner, mit demselben Spielmodell wie die Simulation im Gegner-Check */
+function matchVerdict(): string {
+  const O = state.opponent!;
+  const positions = ourSide().positions;
+  const key = JSON.stringify([positions.map((p) => [p.playerId, p.role, p.behaviour]), state.settings, teamState(), state.hrfTime, state.hrfName, O.teamId, O.average]);
+  if (verdictCache?.key !== key)
+    verdictCache = { key, text: oddsVerdict(evaluateSettings(positions, playersById(), state.settings, teamState(), { ratings: O.average, tactic: O.tactic, level: 8 }).prediction).text };
+  return verdictCache.text;
 }
 
 function heroOpponentNote(name: string): string {
   const O = state.opponent;
   if (!O || !state.league) return `Stärke von ${esc(name)} ist noch nicht bekannt. In HO den Gegnercheck machen und TopHatt.bat starten.`;
-  const v = verdict(duels(ourSide().ratings, O.average), attackCentral());
-  return `Gegen ${esc(name)}: <b>${esc(v.text)}</b> (aus ${O.matches.length} Spielen des Gegners).`;
+  return `Gegen ${esc(name)}: <b>${esc(matchVerdict())}</b> (aus ${O.matches.length} Spielen des Gegners).`;
 }
 
 function renderOpponent() {
@@ -576,66 +577,27 @@ function renderOpponent() {
   const name = m ? (m.homeId === teamId ? m.awayName : m.homeName) : "";
   $("#oppSub").textContent = name ? `${name} · Bewertungen aus den letzten Pflichtspielen` : "";
   if (!m || !L) {
-    $("#oppOut").innerHTML = `<p class="sub">Kein anstehendes Spiel bekannt.</p>`;
+    clearOpponentView(`<p class="sub">Kein anstehendes Spiel bekannt.</p>`);
     return;
   }
   if (!O) {
-    $("#oppOut").innerHTML = `<div class="focus"><b>Noch keine Spiele von ${esc(name)} in HO.</b> In HO unter „Gegnercheck“ die letzten Spiele des Gegners herunterladen, dann TopHatt.bat starten und „Aktualisieren“ klicken.</div>`;
+    clearOpponentView(`<div class="focus"><b>Noch keine Spiele von ${esc(name)} in HO.</b> In HO unter „Gegnercheck“ die letzten Spiele des Gegners herunterladen, dann TopHatt.bat starten und „Aktualisieren“ klicken.</div>`);
     return;
   }
   if (state.oppBasis !== "mine" && !state.formations.some((x) => x.code === state.oppBasis)) state.oppBasis = "mine";
   const us = ourSide(state.oppBasis);
-  const D = duels(us.ratings, O.average);
-  const v = verdict(D, attackCentral(us.positions));
   const exp = state.hrf!.team.formationExperience;
   const P = formationPlans(state.formations.map((x) => x.code));
   const pct = (x: number) => `${Math.round(x * 100)} %`;
-  const curPlan = state.oppBasis === "mine" ? planFor(us.positions) : (P.plans.get(us.formation) ?? null);
   const mineLabel = state.manual.length === 11 ? `Meine Aufstellung (${formationLabel(formationCode(state.manual))})` : "Vorschlag (Aufstellung unvollständig)";
-  const basisPick = `<div class="controls"><label>Unsere Seite<select id="oppBasis">
-      <option value="mine"${state.oppBasis === "mine" ? " selected" : ""}>${esc(mineLabel)}</option>
-      ${[...state.formations]
-        .sort((a, b) => b.hatStats - a.hatStats)
-        .map((f) => {
-          const pl = P.plans.get(f.code);
-          return `<option value="${f.code}"${state.oppBasis === f.code ? " selected" : ""}>Formation ${formationLabel(f.code)} · ${f.hatStats.toFixed(0)} HatStats${pl ? ` · Sieg ${pct(pl.best.prediction.win)}` : ""} · Erfahrung ${exp[f.code] ?? 0}${(exp[f.code] ?? 0) < SETTLED_EXPERIENCE ? " ⚠" : ""}</option>`;
-        })
-        .join("")}
-    </select></label></div>`;
-  const winLine = curPlan
-    ? ` Siegchance ${pct(curPlan.best.prediction.win)}, Remis ${pct(curPlan.best.prediction.draw)} mit ${esc(curPlan.best.label)} (beste Taktik, HOs Spielvorhersage).`
-    : "";
-  const cls = v.edge > 0.52 ? "ok" : "";
-  const row = (d: (typeof D)[number]) => `<div class="duel" title="${esc(ratingLabel(d.ours))} gegen ${esc(ratingLabel(d.theirs))}">
-      <div class="dl">${esc(d.label)}</div>
-      <div class="dv us">${ratingHtml(d.ours)}</div>
-      <div class="split" aria-label="${Math.round(d.share * 100)} % für uns"><div class="us" style="width:${(d.share * 100).toFixed(1)}%"></div><div class="them" style="flex:1"></div></div>
-      <div class="dv them">${ratingHtml(d.theirs)}</div>
-    </div>`;
-  const bestAttack = [...D.slice(1, 4)].sort((a, b) => b.share - a.share)[0];
-  const danger = [...D.slice(4)].sort((a, b) => a.share - b.share)[0];
-  $("#oppOut").innerHTML = `
-    <div class="focus ${cls}"><b>Einschätzung: ${esc(v.text)}.</b> Ballbesitz etwa ${Math.round(D[0].share * 100)} %. Bester Angriffsweg: ${esc(bestAttack.label.replace("Unser Angriff ", ""))}. Größte Gefahr: ${esc(danger.label)}.${winLine}</div>
-    ${basisPick}
-    <div class="grid2">
-      <div>
-        <div class="legend"><span><i style="background:var(--s1)"></i>Wir (${esc(us.source)}, ${esc(formationLabel(us.formation))})</span><span><i style="background:var(--s2)"></i>${esc(name)} (Ø)</span></div>
-        ${row(D[0])}<h3>Unser Angriff</h3>${D.slice(1, 4).map(row).join("")}<h3>Unsere Abwehr</h3>${D.slice(4).map(row).join("")}
-        <p class="sub">Balken = unser Anteil im direkten Duell, Mitte = ausgeglichen. Ballbesitz nach Mittelfeld³, Chancen vereinfacht nach Angriff/(Angriff+Abwehr). Keine Spielsimulation.</p>
-      </div>
-      <div>
-        <h3 style="margin-top:0">${esc(name)} · Ø der letzten ${O.matches.length} Spiele</h3>
-        <table><tbody>
-          <tr><td class="muted">Ihre Formation meist</td><td><b>${esc(O.formation || "?")}</b></td></tr>
-          <tr><td class="muted">Ihre Taktik meist</td><td><b>${esc(TACTIC_DE[O.tactic] ?? String(O.tactic))}</b></td></tr>
-          <tr><td class="muted">Ihre HatStats Ø</td><td><b>${(4 * (3 * O.average.midfield + O.average.defenceLeft + O.average.defenceCentral + O.average.defenceRight + O.average.attackLeft + O.average.attackCentral + O.average.attackRight)).toFixed(0)}</b> <span class="muted">wir: ${us.hatStats.toFixed(0)}</span></td></tr>
-        </tbody></table>
-        <h3>Ausgewertete Spiele</h3>
-        <div class="scroll"><table class="nowrap"><thead><tr><th>Datum</th><th>Gegner</th><th class="num">Ergebnis</th><th>Formation</th><th class="num">Mittelfeld</th></tr></thead><tbody>
-        ${O.matches.map((x) => `<tr><td>${fmtDate(x.date)}</td><td>${esc(x.opponentName)}${x.home ? " (H)" : " (A)"}</td><td class="num">${x.goalsFor}:${x.goalsAgainst}</td><td>${esc(x.formation)}</td><td class="num">${x.ratings.midfield.toFixed(2)}</td></tr>`).join("")}
-        </tbody></table></div>
-      </div>
-    </div>`;
+  const basisOptions = `<option value="mine"${state.oppBasis === "mine" ? " selected" : ""}>${esc(mineLabel)}</option>${[...state.formations]
+    .sort((a, b) => b.hatStats - a.hatStats)
+    .map((f) => {
+      const pl = P.plans.get(f.code);
+      return `<option value="${f.code}"${state.oppBasis === f.code ? " selected" : ""}>Formation ${formationLabel(f.code)} · ${f.hatStats.toFixed(0)} HatStats${pl ? ` · Sieg ${pct(pl.best.prediction.win)}` : ""} · Erfahrung ${exp[f.code] ?? 0}${(exp[f.code] ?? 0) < SETTLED_EXPERIENCE ? " ⚠" : ""}</option>`;
+    })
+    .join("")}`;
+  renderOpponentView({ match: m, name, profile: O, us, plan: state.oppBasis === "mine" ? planFor(us.positions) : (P.plans.get(us.formation) ?? null), basisOptions });
 }
 
 // --- Spielplan, Freundschaftsspiel, Transfers, Kader ------------------------------------
@@ -1150,7 +1112,7 @@ function renderTiles() {
     const O = state.opponent;
     tiles.push(
       O
-        ? tile("gegner", "Gegner-Check", esc(verdict(duels(ourSide().ratings, O.average), attackCentral()).text), `aus ${O.matches.length} Spielen des Gegners`)
+        ? tile("gegner", "Gegner-Check", esc(matchVerdict()), `aus ${O.matches.length} Spielen des Gegners`)
         : tile("gegner", "Gegner-Check", "keine Daten", "in HO den Gegnercheck machen"),
     );
   }
@@ -1376,6 +1338,7 @@ function init() {
   });
   initTheme();
   initGame();
+  initOpponentView();
   initSkin(() => {
     if (currentView === GROUNDS_VIEW) route(); // gibt es nur im Spielmodus
     renderGame(currentView);
@@ -1533,7 +1496,7 @@ function initEditorHint() {
 /** Funktionen aus main.ts, die herausgelöste Seiten über app.… aufrufen */
 const forgottenCount = () => forgottenNames?.length ?? null;
 /** Einschätzung wie im Banner der Übersicht; null ohne Gegnerdaten */
-const opponentVerdict = () => (state.opponent && state.league ? verdict(duels(ourSide().ratings, state.opponent.average), attackCentral()).text : null);
+const opponentVerdict = () => (state.opponent && state.league ? matchVerdict() : null);
 const hooks = { closedWeek, compute, countdown, forgottenCount, opponentVerdict, ourSide, weekStepsNow, refreshFriendly, render, renderAdvice, renderFriendly, renderHero, renderMatchup, renderOpponent, renderPlan, renderTiles, renderWeekPlan, traineeAlert };
 export type Hooks = typeof hooks;
 Object.assign(app, hooks);

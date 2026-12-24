@@ -145,10 +145,13 @@ The reserves are the second row of the bench: automatically the strongest other 
 <summary><b>Opponent check</b>: how strong is the next opponent?</summary>
 <br>
 
-The opponent's strength from their latest competitive matches (HO's opponent check), possession, and a duel-by-duel
-comparison against your own eleven, plus win and draw chances with the best tactic. By default it compares the lineup
+A stadium-style scoreboard shows who you are up against: opponent, countdown, league position, latest results, style of play.
+Below it runs the match simulation with HO's match model: 10,000 matches give win, draw and defeat, the most common results,
+goals per team and goal difference. Sample matches play out live, with the win chance minute by minute. You can change both
+sides' tactics and the ratings (“What if”). The opponent's strength comes from their latest competitive matches (HO's opponent
+check). HO does not store the manager, so you can enter it per club. By default it compares the lineup
 currently on the lineup page; under “Our side” you can pick the best XI of any formation instead (with HatStats, win
-chance and experience). The legend shows what is being compared, e.g. “Us (your lineup, 4-4-2)”.
+chance and experience).
 
 ![Opponent check](docs/img/en/gegner.png)
 </details>

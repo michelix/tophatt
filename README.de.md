@@ -144,10 +144,13 @@ schreibt eine HRF-Datei mit Aufstellung, Taktik, Kapitän, Standards, Bank, Rese
 <summary><b>Gegner-Check</b>: wie stark ist der nächste Gegner?</summary>
 <br>
 
-Stärke des Gegners aus seinen letzten Pflichtspielen (HO-Gegnercheck), Ballbesitz und Duell für Duell gegen die eigene Elf,
-dazu Siegchance und Remis mit der besten Taktik. Verglichen wird standardmäßig die Aufstellung, die gerade auf der
+Oben steht wie auf einer Stadionanzeige, gegen wen es geht: Gegner, Countdown, Liga-Position, letzte Ergebnisse, Spielweise.
+Darunter läuft die Spielsimulation mit HOs Spielmodell: 10.000 Spiele ergeben Sieg, Remis und Niederlage, die häufigsten
+Ergebnisse, Tore je Mannschaft und Tordifferenz. Beispielspiele daraus laufen live ab, mit der Siegchance Minute für Minute.
+Taktiken beider Seiten und die Bewertungen („Was wäre wenn“) lassen sich verändern. Die Stärke des Gegners kommt aus seinen
+letzten Pflichtspielen (HO-Gegnercheck). Den Manager speichert HO nicht, er lässt sich je Verein eintragen. Verglichen wird standardmäßig die Aufstellung, die gerade auf der
 Aufstellungsseite steht; unter „Unsere Seite“ lässt sich stattdessen die beste Elf jeder Formation wählen (mit HatStats,
-Siegchance und Erfahrung). Die Legende zeigt, womit gerechnet wird, z. B. „Wir (deine Aufstellung, 4-4-2)“.
+Siegchance und Erfahrung).
 
 ![Gegner-Check](docs/img/gegner.png)
 </details>

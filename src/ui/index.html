@@ -402,12 +402,6 @@ dialog h3:first-child{margin-top:0}
 #drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--muted);font-size:14px}
 #drop.over{border-color:var(--brand);color:var(--ink)}
 #oppOut .controls label{max-width:100%;min-width:0}#oppOut .controls select{max-width:100%;min-width:0}
-.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"l l" "s s" "a b";gap:4px 10px;align-items:center;padding:6px 0}
-.duel .dl{grid-area:l;font-size:14px}.duel .split{grid-area:s}
-.duel .dv.us{grid-area:a}.duel .dv.them{grid-area:b;text-align:right}
-.split{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--surface-2);position:relative}
-.split .us{background:var(--s1)}.split .them{background:var(--s2)}
-.split::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--surface)}
 .legend{display:flex;gap:16px;font-size:13px;color:var(--ink-2);margin:6px 0 4px}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
 .profiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin:8px 0 6px}
@@ -1124,6 +1118,7 @@ select.training{border-color:var(--brand);font-weight:600}
 @media (max-width:860px){.hkpis{grid-template-columns:repeat(2,minmax(0,1fr))}.hcharts{grid-template-columns:minmax(0,1fr)}.hgroup > .sub:first-child{min-width:0;width:100%}.hsk{grid-template-columns:minmax(0,1fr)}.hsk-head{justify-self:start}}
 #serverStatus.offline{color:var(--warning-ink)}
 </style>
+<style>/*OPPONENT*/</style>
 <style>/*GAME*/</style>
 </head>
 <body>

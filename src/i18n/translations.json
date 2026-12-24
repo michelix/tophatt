@@ -13523,6 +13523,300 @@
    "No en el último partido ({0})",
    "Non nell'ultima partita ({0})",
    "Nie w ostatnim meczu ({0})"
+  ],
+  "Begegnung": [
+   "Fixture",
+   "Partido",
+   "Partita",
+   "Mecz"
+  ],
+  "Termin": [
+   "Date",
+   "Fecha",
+   "Data",
+   "Termin"
+  ],
+  "Liga-Position": [
+   "League position",
+   "Posición en la liga",
+   "Posizione in campionato",
+   "Pozycja w lidze"
+  ],
+  "{0}. Platz": [
+   "Place {0}",
+   "{0}.º puesto",
+   "{0}º posto",
+   "{0}. miejsce"
+  ],
+  "wir: {0}. Platz": [
+   "us: place {0}",
+   "nosotros: {0}.º puesto",
+   "noi: {0}º posto",
+   "my: {0}. miejsce"
+  ],
+  "{0} Punkte, {1} Tore": [
+   "{0} points, {1} goals",
+   "{0} puntos, {1} goles",
+   "{0} punti, {1} gol",
+   "{0} pkt, bramki {1}"
+  ],
+  "andere Liga": [
+   "different league",
+   "otra liga",
+   "altro campionato",
+   "inna liga"
+  ],
+  "Verein auf Hattrick": [
+   "Club on Hattrick",
+   "Club en Hattrick",
+   "Club su Hattrick",
+   "Klub na Hattricku"
+  ],
+  "Manager": [
+   "Manager",
+   "Mánager",
+   "Manager",
+   "Menedżer"
+  ],
+  "Name des Managers": [
+   "Manager's name",
+   "Nombre del mánager",
+   "Nome del manager",
+   "Nazwa menedżera"
+  ],
+  "Eintragen": [
+   "Enter",
+   "Introducir",
+   "Inserisci",
+   "Wpisz"
+  ],
+  "Ändern": [
+   "Change",
+   "Cambiar",
+   "Cambia",
+   "Zmień"
+  ],
+  "HO speichert den Namen nicht. Einmal eintragen, TopHatt merkt ihn sich je Verein.": [
+   "HO does not store the name. Enter it once and TopHatt remembers it for this club.",
+   "HO no guarda el nombre. Introdúcelo una vez y TopHatt lo recordará para este club.",
+   "HO non salva il nome. Inseriscilo una volta e TopHatt lo ricorderà per questo club.",
+   "HO nie zapisuje nazwy. Wpisz ją raz, a TopHatt zapamięta ją dla tego klubu."
+  ],
+  "Letzte Pflichtspiele": [
+   "Last competitive matches",
+   "Últimos partidos oficiales",
+   "Ultime partite ufficiali",
+   "Ostatnie mecze o stawkę"
+  ],
+  "Spielweise": [
+   "Style of play",
+   "Estilo de juego",
+   "Stile di gioco",
+   "Styl gry"
+  ],
+  "Siegchance {0}, Remis {1}, Niederlage {2}.": [
+   "Win chance {0}, draw {1}, defeat {2}.",
+   "Probabilidad de victoria {0}, empate {1}, derrota {2}.",
+   "Probabilità di vittoria {0}, pareggio {1}, sconfitta {2}.",
+   "Szansa na zwycięstwo {0}, remis {1}, porażka {2}."
+  ],
+  "Häufigstes Ergebnis {0}, im Schnitt {1} Tore.": [
+   "Most common result {0}, average goals {1}.",
+   "Resultado más frecuente {0}, goles de media {1}.",
+   "Risultato più frequente {0}, gol in media {1}.",
+   "Najczęstszy wynik {0}, średnio bramki {1}."
+  ],
+  "Bester Angriffsweg: {0}.": [
+   "Best way to attack: {0}.",
+   "Mejor vía de ataque: {0}.",
+   "Miglior via d'attacco: {0}.",
+   "Najlepsza droga ataku: {0}."
+  ],
+  "Größte Gefahr: {0}.": [
+   "Biggest danger: {0}.",
+   "Mayor peligro: {0}.",
+   "Pericolo maggiore: {0}.",
+   "Największe zagrożenie: {0}."
+  ],
+  "Mehr drin mit {0}: Siegchance {1}.": [
+   "Better with {0}: win chance {1}.",
+   "Mejor con {0}: probabilidad de victoria {1}.",
+   "Meglio con {0}: probabilità di vittoria {1}.",
+   "Lepiej z {0}: szansa na zwycięstwo {1}."
+  ],
+  "So simulieren": [
+   "Simulate this",
+   "Simular así",
+   "Simula così",
+   "Symuluj tak"
+  ],
+  "Unsere Taktik": [
+   "Our tactic",
+   "Nuestra táctica",
+   "La nostra tattica",
+   "Nasza taktyka"
+  ],
+  "Taktik des Gegners": [
+   "Opponent's tactic",
+   "Táctica del rival",
+   "Tattica dell'avversario",
+   "Taktyka rywala"
+  ],
+  "Eingestellt: {0}": [
+   "As set: {0}",
+   "Configurada: {0}",
+   "Impostata: {0}",
+   "Ustawiona: {0}"
+  ],
+  "Beste Taktik: {0}": [
+   "Best tactic: {0}",
+   "Mejor táctica: {0}",
+   "Tattica migliore: {0}",
+   "Najlepsza taktyka: {0}"
+  ],
+  "Wie zuletzt: {0}": [
+   "As recently: {0}",
+   "Como últimamente: {0}",
+   "Come di recente: {0}",
+   "Jak ostatnio: {0}"
+  ],
+  "zählt wie Normal": [
+   "counts as normal",
+   "cuenta como normal",
+   "conta come normale",
+   "liczy się jak normalna"
+  ],
+  "Neu simulieren": [
+   "Simulate again",
+   "Simular de nuevo",
+   "Simula di nuovo",
+   "Symuluj ponownie"
+  ],
+  "Was wäre wenn: Bewertungen verschieben": [
+   "What if: shift the ratings",
+   "Y si...: ajustar las valoraciones",
+   "E se...: sposta le valutazioni",
+   "Co jeśli: przesuń oceny"
+  ],
+  "Zurücksetzen": [
+   "Reset",
+   "Restablecer",
+   "Ripristina",
+   "Resetuj"
+  ],
+  "Siegchance im Spielverlauf": [
+   "Win chance during the match",
+   "Probabilidad de victoria durante el partido",
+   "Probabilità di vittoria durante la partita",
+   "Szansa na zwycięstwo w trakcie meczu"
+  ],
+  "Siegchance in Minute {0}": [
+   "Win chance in minute {0}",
+   "Probabilidad de victoria en el minuto {0}",
+   "Probabilità di vittoria al minuto {0}",
+   "Szansa na zwycięstwo w minucie {0}"
+  ],
+  "Beispielspiel {0} von {1} aus der Simulation": [
+   "Sample match {0} of {1} from the simulation",
+   "Partido de ejemplo {0} de {1} de la simulación",
+   "Partita di esempio {0} di {1} della simulazione",
+   "Przykładowy mecz {0} z {1} z symulacji"
+  ],
+  "Simuliertes Beispielspiel": [
+   "Simulated sample match",
+   "Partido de ejemplo simulado",
+   "Partita di esempio simulata",
+   "Symulowany przykładowy mecz"
+  ],
+  "Anhalten": [
+   "Pause",
+   "Pausar",
+   "Pausa",
+   "Zatrzymaj"
+  ],
+  "Abspielen": [
+   "Play",
+   "Reproducir",
+   "Riproduci",
+   "Odtwórz"
+  ],
+  "{0} Angriffe je Spiel, {1} davon werden Tore": [
+   "{0} attacks per match, {1} of them end in a goal",
+   "{0} ataques por partido, {1} acaban en gol",
+   "{0} attacchi a partita, {1} finiscono in gol",
+   "{0} ataku na mecz, {1} kończy się bramką"
+  ],
+  "Alle Ergebnisse": [
+   "All results",
+   "Todos los resultados",
+   "Tutti i risultati",
+   "Wszystkie wyniki"
+  ],
+  "Tore je Mannschaft": [
+   "Goals per team",
+   "Goles por equipo",
+   "Gol per squadra",
+   "Bramki drużyn"
+  ],
+  "Tordifferenz": [
+   "Goal difference",
+   "Diferencia de goles",
+   "Differenza reti",
+   "Różnica bramek"
+  ],
+  "Zeilen: Tore Heim, Spalten: Tore Gast. Werte in Prozent.": [
+   "Rows: home goals, columns: away goals. Values in per cent.",
+   "Filas: goles del local, columnas: goles del visitante. Valores en porcentaje.",
+   "Righe: gol in casa, colonne: gol in trasferta. Valori in percentuale.",
+   "Wiersze: bramki gospodarzy, kolumny: bramki gości. Wartości w procentach."
+  ],
+  "Ausgewertete Spiele von": [
+   "Analysed matches of",
+   "Partidos analizados de",
+   "Partite analizzate di",
+   "Przeanalizowane mecze:"
+  ],
+  "{0} % für uns": [
+   "{0} % for us",
+   "{0} % para nosotros",
+   "{0} % per noi",
+   "{0} % dla nas"
+  ],
+  "Gerechnet mit HOs Spielmodell: 10 Angriffe je Spiel, verteilt nach dem Mittelfeld, Tore nach Angriff gegen Abwehr. Verletzungen, Wetter und Spezialfähigkeiten einzelner Spieler sind nicht enthalten.": [
+   "Calculated with HO's match model: 10 attacks per match, shared out by midfield, goals by attack against defence. Injuries, weather and individual players' specialties are not included.",
+   "Calculado con el modelo de partido de HO: 10 ataques por partido, repartidos según el mediocampo, goles según ataque contra defensa. No incluye lesiones, clima ni especialidades de los jugadores.",
+   "Calcolato con il modello di partita di HO: 10 attacchi a partita, ripartiti in base al centrocampo, gol in base ad attacco contro difesa. Infortuni, meteo e specialità dei singoli giocatori non sono inclusi.",
+   "Obliczone modelem meczu HO: 10 ataków na mecz, dzielonych według pomocy, bramki według ataku przeciw obronie. Kontuzje, pogoda i specjalności poszczególnych zawodników nie są uwzględnione."
+  ],
+  "Ende": [
+   "FT",
+   "Fin",
+   "Fine",
+   "Koniec"
+  ],
+  "Tor!": [
+   "Goal!",
+   "¡Gol!",
+   "Gol!",
+   "Gol!"
+  ],
+  "Top 10": [
+   "Top 10",
+   "Top 10",
+   "Top 10",
+   "Top 10"
+  ],
+  "1 Tag": [
+   "1 day",
+   "1 día",
+   "1 giorno",
+   "1 dzień"
+  ],
+  "{0} Tage": [
+   "{0} days",
+   "{0} días",
+   "{0} giorni",
+   "{0} dni"
   ]
  }
 }

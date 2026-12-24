@@ -122,6 +122,13 @@ export function duels(ours: SectorRatings, theirs: SectorRatings): Duel[] {
   ];
 }
 
+/** Einschätzung in Worten aus der Spielsimulation: Anteil der Siege an den entschiedenen Spielen */
+export function oddsVerdict(o: { win: number; loss: number }): { text: string; edge: number } {
+  const edge = o.win + o.loss > 0 ? o.win / (o.win + o.loss) : 0.5;
+  const text = edge > 0.7 ? "klarer Vorteil für uns" : edge > 0.55 ? "leichter Vorteil für uns" : edge >= 0.45 ? "ausgeglichen" : edge >= 0.3 ? "leichter Vorteil für den Gegner" : "klarer Vorteil für den Gegner";
+  return { text, edge };
+}
+
 /** Grobe Einschätzung aus Ballbesitz und Chancenverwertung, keine Simulation */
 export function verdict(d: Duel[], central = 1 / 3): { text: string; edge: number } {
   const poss = d[0].share;
