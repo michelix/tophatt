@@ -4,7 +4,9 @@
 // damit Trainer-/Assistenten-Investitionen den Verein nicht in die Schulden treiben.
 
 import { loc } from "../core/locale";
+import { LED_GREEN, LED_RED, setBoard } from "./boards";
 import { esc } from "./html";
+import { t } from "./i18n";
 import {
   DEFAULT_BUFFER,
   DEFAULT_HORIZON,
@@ -49,6 +51,7 @@ export function renderFinance(el: HTMLElement, snap: FinanceSnapshot | null, his
   if (!snap) {
     el.innerHTML = `<p class="muted">Die geladene HRF-Datei enthält keine Finanzdaten. In HO einmal „Daten herunterladen“ und neu laden.</p>`;
     data = null;
+    setBoard("finanzen", null);
     return;
   }
   if (data?.snap.date !== snap.date) {
@@ -56,6 +59,12 @@ export function renderFinance(el: HTMLElement, snap: FinanceSnapshot | null, his
   }
   data = { snap, history };
   el.innerHTML = skeleton(snap);
+  const week = baseNormal().total;
+  setBoard("finanzen", {
+    head: [{ text: eur(snap.cash), color: snap.cash < 0 ? LED_RED : LED_GREEN, raw: true }],
+    ticker: ["Kontostand", "Erwartet zum Update", { text: eur(snap.expectedCash), raw: true }],
+    right: `${t("Typische Woche")} ${signed(week)}`,
+  });
   wire(el);
   update();
 }

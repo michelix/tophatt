@@ -3,6 +3,7 @@
 // Seite „Stadion“: Lohnt sich ein Ausbau? Auslastung der Heimspiele aus HO, erwartete Nachfrage mit
 // Fanwachstum, empfohlener Bauplan (Amortisation) und die Kontostand-Prognose mit den Baukosten.
 
+import { setBoard } from "./boards";
 import {
   ARENA_RULES,
   CATS,
@@ -60,6 +61,7 @@ export function renderArena(el: HTMLElement, arena: ArenaSnapshot | null, ho: Ho
   root = el;
   if (!arena) {
     ctx = null;
+    setBoard("stadion", null);
     el.innerHTML = `<p class="muted">Die geladene HRF-Datei enthält keine Stadiondaten. In HO einmal „Daten herunterladen“ und neu laden.</p>`;
     return;
   }
@@ -70,6 +72,11 @@ export function renderArena(el: HTMLElement, arena: ArenaSnapshot | null, ho: Ho
   const trend = ho && lastFan ? fanTrend(ho.fans, new Date(lastFan)) : 0;
   ctx = { arena, att, trend, fin, finWeeks, key };
   el.innerHTML = skeleton(ctx);
+  setBoard("stadion", {
+    head: [arena.name ? { text: arena.name, raw: true } : { text: "Dein Stadion" }],
+    ticker: [`Plätze gesamt ${int(totalSeats(arena.seats))}`, `${int(arena.fanclub)} Fanclub-Mitglieder`],
+    right: rec() ? "Lohnt sich" : "Kein Ausbau",
+  });
   wire(el);
   update();
 }

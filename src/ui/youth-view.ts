@@ -6,6 +6,7 @@ import { DEV_SKILL_DE } from "../core/development";
 import { loc } from "../core/locale";
 import { levelName } from "../core/staff";
 import { assessYouth, KEEP_CEILING, NEW_DAYS, promotionPlan, RMA_GOOD, RMA_HIGH, RMA_TOP, rmaLabel, trainingAdvice, YOUTH_SKILL_DE, YOUTH_SKILLS, YOUTH_SQUAD_MAX, type Rma, type YouthAssessment, type YouthMatch, type YouthPlayer, type YouthSkill, type YouthTraining } from "../core/youth";
+import { LED_GREEN, setBoard } from "./boards";
 import { html, joinHtml, raw, type Html } from "./html";
 import { SPECIALTY_DE } from "./labels";
 import { readText, writeText } from "./storage";
@@ -58,6 +59,7 @@ export function renderYouth(
   const training: YouthTraining = fromHo ? { primary: hoTraining!.primary, secondary: hoTraining!.secondary } : loadTraining();
   const list = assessYouth(players, now, 3, training);
   if (!list.length) {
+    setBoard("jugend", null);
     el.innerHTML = String(html`<p class="sub">In der HRF-Datei stehen keine Jugendspieler. Hat der Verein eine Jugendakademie? In HO „Daten herunterladen“ und die neue HRF-Datei laden.</p>`);
     return;
   }
@@ -65,6 +67,12 @@ export function renderYouth(
   const keep = list.filter((a) => a.verdict === "keep");
   const soon = [...list].sort((a, z) => a.player.promotableIn - z.player.promotableIn)[0];
   const full = list.length >= YOUTH_SQUAD_MAX;
+
+  setBoard("jugend", {
+    head: [{ text: keep.length ? `${keep.length} ${keep.length === 1 ? "Talent" : "Talente"}` : "noch keins erkennbar", color: keep.length ? LED_GREEN : undefined }],
+    ticker: keep.length ? [{ text: keep.map((a) => a.player.name).join(", "), raw: true }] : [],
+    right: `${list.length} von ${YOUTH_SQUAD_MAX}`,
+  });
 
   const kpis = html`<div class="hkpis pg-kpis">
     <div class="hkpi"><span class="sub">Plätze belegt</span><b>${list.length} von ${YOUTH_SQUAD_MAX}</b><span class="sub">${full ? "voll: für den Scout muss einer gehen" : "Platz für den Scout frei"}</span></div>

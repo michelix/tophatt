@@ -16,6 +16,9 @@ back as an HRF file that HO uploads to Hattrick. Everything runs locally in the 
 
 The pages follow the menu on the left of the app. Every section can be expanded.
 
+At the top of every page an LED scoreboard shows what matters most: the next opponent with a countdown, the biggest weak
+spot, your cash. Key figures and bars glow in the same style.
+
 ### Match day
 
 <details open>

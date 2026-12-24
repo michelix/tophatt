@@ -9,6 +9,7 @@ import { type MatchPlan, MODELLED_TACTICS, type Side, evaluateSettings } from ".
 import { type OpponentProfile, TACTIC_DE, duels, oddsVerdict } from "../core/opponent";
 import { RATING_SECTORS, type RatingSector, type SectorRatings } from "../core/rating";
 import { type Odds, type SampleAttack, type Simulation, simulate } from "../core/simulation";
+import { countdownLed } from "./boards";
 import { TACTIC_NAME } from "../core/tactics";
 import { SECTOR_DE } from "../core/weakness";
 import { hatStatsOf } from "../core/optimizer";
@@ -463,15 +464,6 @@ function drawRun(k: number) {
     if (el.textContent !== pct(v)) el.textContent = pct(v);
   }
   leds!.count.set(t("Spiele"), p.games.toLocaleString(loc()));
-}
-
-function countdownLed(d: Date): string {
-  const s = Math.floor((d.getTime() - Date.now()) / 1000);
-  if (s <= 0) return t("läuft oder ist vorbei");
-  const z = (x: number) => String(Math.floor(x)).padStart(2, "0");
-  const days = Math.floor(s / 86400);
-  const clock = `${z((s % 86400) / 3600)}:${z((s % 3600) / 60)}:${z(s % 60)}`;
-  return days ? `${days === 1 ? t("1 Tag") : t("{0} Tage", days)} ${clock}` : clock;
 }
 
 function drawBoard(now: number, moving: boolean) {

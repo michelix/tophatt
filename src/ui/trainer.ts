@@ -23,6 +23,7 @@ import {
 } from "../core/staff";
 import { TRAININGS } from "../core/training";
 import { loc } from "../core/locale";
+import { setBoard } from "./boards";
 import { esc } from "./html";
 import { plannedCoach } from "./stars";
 import { readText, writeText } from "./storage";
@@ -205,6 +206,13 @@ function draw() {
   const asstRows = [1, 2, 3, 4, 5]
     .map((l) => `<tr><td>Stufe ${l}</td><td class="num">+${(l * 3.5).toLocaleString(loc())} %</td><td class="num">${euro(staffWeeklyCost(l, 16))}</td><td class="num">${euro(staffWeeklyCost(l, 8))}</td><td class="num">${euro(staffWeeklyCost(l, 1))}</td></tr>`)
     .join("");
+
+  const helpers = now.assistants[0] + now.assistants[1];
+  setBoard("trainer", {
+    head: [{ text: `Gesamteffizienz ${pct(base.efficiency)}` }],
+    ticker: [...(s.trainer ? [`Trainer Stufe ${s.trainer.level}`] : []), `Assistenzstufen ${helpers}`, `Intensität ${now.intensity} %`, `Kondition ${now.staminaShare} %`],
+    right: trainingName(),
+  });
 
   root.innerHTML = `
   <div class="grid2">

@@ -8,6 +8,7 @@ const FONT: Record<string, string> = {
   " ": "0000000000", "!": "00005F0000", '"': "0007000700", "%": "2313086462", "&": "3649562050", "'": "0004030000",
   "(": "001C224100", ")": "0041221C00", "+": "08083E0808", ",": "0050300000", "-": "0808080808", ".": "0060600000",
   "/": "2010080402", ":": "0036360000", "?": "0201510906", "·": "0008080000", "*": "2A1C7F1C2A",
+  "€": "143E555541", ">": "0041221408", "<": "0814224100", "=": "1414141414", "~": "0804080402",
   "0": "3E5149453E", "1": "00427F4000", "2": "7249494946", "3": "2141494D33", "4": "1814127F10", "5": "2745454539",
   "6": "3C4A494931", "7": "4121110907", "8": "3649494936", "9": "464949291E",
   A: "7C1211127C", B: "7F49494936", C: "3E41414122", D: "7F4141413E", E: "7F49494941", F: "7F09090901", G: "3E41415173",
@@ -16,7 +17,7 @@ const FONT: Record<string, string> = {
   V: "1F2040201F", W: "3F4038403F", X: "6314081463", Y: "0304780403", Z: "6159494D43",
   Ä: "7815141578", Ö: "3845444538", Ü: "3C4140413C",
 };
-const SPECIAL: Record<string, string> = { ß: "SS", Ł: "L", Ø: "O", Æ: "AE", Œ: "OE", Đ: "D", "–": "-", "’": "'", "−": "-" };
+const SPECIAL: Record<string, string> = { ß: "SS", Ł: "L", Ø: "O", Æ: "AE", Œ: "OE", Đ: "D", "–": "-", "’": "'", "−": "-", "≈": "~", "→": ">", "\u00a0": " ", "\u202f": " " };
 const CHAR = 6;
 const ROWS = 9;
 
@@ -39,6 +40,8 @@ export const LED_US = "#4aa8ff";
 export const LED_THEM = "#ff8a3c";
 export const LED_AMBER = "#ffc53d";
 export const LED_WHITE = "#e8f1f4";
+export const LED_GREEN = "#4fe08a";
+export const LED_RED = "#ff6b5e";
 
 export interface LedPart {
   text: string;
@@ -52,6 +55,8 @@ export class Led {
   private left: LedPart[] = [];
   private right: LedPart | null = null;
   private width = 0;
+  /** letzter Text war breiter als die Anzeige */
+  overflowing = false;
   private start = performance.now();
   constructor(
     readonly el: HTMLElement,
@@ -87,6 +92,7 @@ export class Led {
     const room = cols - 2 - rightChars * CHAR;
     const textCols = chars * CHAR;
     const overflow = textCols > room + 1;
+    this.overflowing = overflow;
     const loop = textCols + 4 * CHAR;
     const shift = overflow && moving ? Math.floor(Math.max(0, now - this.start - 1200) / 45) % loop : 0;
     const key = JSON.stringify([w, shift, this.left, this.right, devicePixelRatio]);

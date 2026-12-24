@@ -57,6 +57,8 @@ import { onStorageError, readJson, readText, writeJson, writeText } from "./stor
 import { GROUNDS_VIEW } from "../core/clubgrounds";
 import { type StepState, type WeekStep, weekSteps } from "../core/weekplan";
 import { initSkin, isGame } from "./skin";
+import { LED_THEM, LED_US } from "./led";
+import { LED_GREEN, LED_RED, LED_WHITE, initBoards, setBoard, showBoard } from "./boards";
 import { renderCards } from "./game-cards";
 import { initGame, renderGame, renderGrounds, renderRoomBar, renderStage } from "./game-view";
 
@@ -416,6 +418,11 @@ function renderProgressPage() {
     data = seasonProgress(ho, hrf.players, setup, isNaN(hrfDate.getTime()) ? new Date() : hrfDate);
     if (!data) why = "Der Spielplan der aktuellen Saison oder die Spielerhistorie fehlt in den HO-Daten. In HO „Daten herunterladen“ (mit Spielplan) und TopHatt.bat neu starten.";
   }
+  const done = data?.weeks.filter((w) => w.done) ?? [];
+  setBoard("fortschritt", data && {
+    head: [{ text: `${data.trainedUps} ${data.trainedUps === 1 ? "Aufstieg" : "Aufstiege"}`, color: data.trainedUps ? LED_GREEN : undefined }],
+    ticker: [done.length ? (TRAININGS[done[done.length - 1].type]?.name ?? "") : "", `Saison ${data.season}`, `Trainings diese Saison: ${done.length} von ${data.weeks.length}`],
+  });
   renderProgress($("#progressOut"), data, why, {
     tierBadge,
     avatar: (id) => `<span class="pg-av" aria-hidden="true">${avatarHtml(id, ho?.avatars, shirtNo(hrf.players.find((p) => p.id === id)!), false)}</span>`,
@@ -482,10 +489,15 @@ function renderHero() {
   if (!m) {
     $("#spiel").innerHTML = `
       <div class="kicker">Nächstes Spiel</div>
-      <div class="versus"><div class="side us">${esc(hrf.team.teamName)}</div><div class="vs">vs</div><div class="side away">${hrf.lineupMatchId ? `Spiel ${hrf.lineupMatchId}` : "Gegner unbekannt"}</div></div>
+      <div class="hero-board"></div>
       <p class="hero-note">Spielplan und Gegner fehlen noch. Starte <b>TopHatt.bat</b> (holt die Daten aus HO) und klicke dann auf „Aktualisieren“.</p>
       ${stats}
       <div class="hero-actions"><a class="btn primary" href="#aufstellung">Zur Aufstellung</a></div>`;
+    setBoard(
+      "spieltag",
+      { head: [{ text: hrf.team.teamName, color: LED_US, raw: true }], ticker: ["Nächstes Spiel", hrf.lineupMatchId ? `Spiel ${hrf.lineupMatchId}` : "Gegner unbekannt"] },
+      $("#spiel .hero-board"),
+    );
     return;
   }
   const home = m.homeId === teamId;
@@ -494,11 +506,7 @@ function renderHero() {
   const opp = (x: HoMatch) => (x.homeId === teamId ? `${x.awayName} (H)` : `${x.homeName} (A)`);
   $("#spiel").innerHTML = `
     <div class="kicker">Nächstes Spiel · ${esc(MATCH_TYPE_DE[m.type] ?? "Spiel")}${round ? ` · ${round}. Spieltag` : ""}</div>
-    <div class="versus">
-      <div class="side ${home ? "us" : ""}"><small>Heim</small>${esc(m.homeName)}</div>
-      <div class="vs">vs</div>
-      <div class="side away ${home ? "" : "us"}"><small>Gast</small>${esc(m.awayName)}</div>
-    </div>
+    <div class="hero-board"></div>
     <div class="hero-meta">
       <span><b>${fmtDateTime(m.date)}</b></span>
       <span>${countdown(m.date)}</span>
@@ -513,6 +521,15 @@ function renderHero() {
       <span class="hero-note">${heroOpponentNote(home ? m.awayName : m.homeName)}</span>
     </div>
     ${later.length ? `<div class="next-list">${later.map((x) => `<span class="chip">${fmtDate(x.date)} · ${esc(opp(x))}${x.type === 3 ? " · Pokal" : x.type !== 1 ? " · FS" : ""}</span>`).join("")}</div>` : ""}`;
+  setBoard(
+    "spieltag",
+    {
+      head: [{ text: m.homeName, color: home ? LED_US : LED_THEM, raw: true }, { text: " - ", color: LED_WHITE, raw: true }, { text: m.awayName, color: home ? LED_THEM : LED_US, raw: true }],
+      ticker: [MATCH_TYPE_DE[m.type] ?? "Spiel", round ? `${round}. Spieltag` : "", { text: fmtDateTime(m.date), raw: true }],
+      until: m.date,
+    },
+    $("#spiel .hero-board"),
+  );
 }
 
 /** Hero, Kacheln und Gegner-Check: alles, was die gerade bearbeitete Aufstellung gegen den Gegner stellt */
@@ -603,7 +620,22 @@ function renderOpponent() {
 // --- Spielplan, Freundschaftsspiel, Transfers, Kader ------------------------------------
 
 function renderPlan() {
-  if (!state.squadPlan) return;
+  const SP = state.squadPlan;
+  if (!SP) return;
+  const missing = SP.groups.reduce((n, g) => n + g.missing, 0);
+  const surplus = SP.players.filter((x) => x.role === "surplus").length;
+  setBoard("kaderplanung", {
+    head:
+      missing || surplus
+        ? [
+            { text: missing ? `${missing} ${missing === 1 ? "Lücke" : "Lücken"}` : "", color: LED_RED },
+            { text: missing && surplus ? " - " : "", color: LED_WHITE, raw: true },
+            { text: surplus ? `${surplus} überzählig` : "" },
+          ]
+        : [{ text: "gut besetzt", color: LED_GREEN }],
+    ticker: SP.actions.length ? SP.actions.map((a) => a.title) : ["Kein Spieler ist überzählig."],
+    right: `${SP.size} Spieler`,
+  });
   const slots = currentWeekSlots();
   const slotOf = new Map<number, { full: boolean; where: string }>();
   for (const r of slots?.full ?? []) slotOf.set(r.player.id, { full: true, where: r.sources.join(", ") });
@@ -612,7 +644,7 @@ function renderPlan() {
     const s = slotOf.get(id);
     return s ? ` <span class="tslot${s.full ? "" : " half"}" title="${esc(`Trainingsplatz diese Woche: ${s.full ? "voll" : "halb"} (${s.where})`)}">${s.full ? "▲" : "△"}</span>` : "";
   };
-  $("#planOut").innerHTML = planViewHtml(state.squadPlan, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter, {
+  $("#planOut").innerHTML = planViewHtml(SP, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter, {
     star: starHtml,
     slot: slotBadge,
     week: weekSlotsHtml(slots),
@@ -690,6 +722,7 @@ function renderSchedule() {
     $("#leagueSub").textContent = "";
     $("#fixturesOut").innerHTML = `<p class="muted">Der Spielplan kommt aus HO. Starte TopHatt.bat und klicke auf „Aktualisieren“.</p>`;
     $("#tableOut").innerHTML = "";
+    setBoard("spielplan", null);
     return;
   }
   const lg = ho.currentLeague;
@@ -708,6 +741,17 @@ function renderSchedule() {
       })
       .join("")}</tbody></table></div>`;
   const table = standings(ho);
+  const me = table.find((r) => r.teamId === teamId);
+  const next = state.match;
+  setBoard("spielplan", me && me.played ? {
+    head: [{ text: `${me.position}. Platz`, color: LED_US }],
+    ticker: [
+      { text: lg.name, raw: true },
+      `${me.points} Punkte, ${me.goalsFor}:${me.goalsAgainst} Tore`,
+      ...(next ? ["Nächstes Spiel", { text: `${next.homeId === teamId ? next.awayName : next.homeName} (${next.homeId === teamId ? "H" : "A"})`, raw: true }] : []),
+    ],
+    until: next?.date,
+  } : null);
   $("#tableOut").innerHTML = `<h3 style="margin-top:0">Tabelle</h3><div class="scroll"><table class="nowrap"><thead><tr><th class="num">Pl.</th><th>Team</th><th class="num">Sp.</th><th class="num">Tore</th><th class="num">Pkt.</th></tr></thead><tbody>
     ${table
       .map(
@@ -1000,6 +1044,15 @@ function renderSquad() {
   const inLeague = new Set(state.league?.lineup.positions.map((p) => p.playerId) ?? []);
   const inFriendly = new Set(state.friendly?.lineup.positions.map((p) => p.playerId) ?? []);
   const onBench = new Set(Object.values(state.league?.lineup.bench ?? {}));
+  const injured = hrf.players.filter((p) => p.injury > 0);
+  const banned = hrf.players.filter((p) => p.injury <= 0 && p.cards >= 3);
+  const bruised = hrf.players.filter((p) => p.injury === 0 && p.cards < 3);
+  const names = (label: string, xs: Player[]) => (xs.length ? [label, { text: xs.map((p) => p.name).join(", "), raw: true }] : []);
+  const out = injured.length + banned.length;
+  setBoard("kader", {
+    head: [{ text: `${hrf.players.length - out} von ${hrf.players.length} einsatzbereit`, color: out ? undefined : LED_GREEN }],
+    ticker: out + bruised.length ? [...names("verletzt", injured), ...names("gesperrt", banned), ...names("angeschlagen", bruised)] : ["alle fit"],
+  });
   const rows = [...hrf.players]
     .map((p) => ({ p, best: bestPosition(p) }))
     .sort((a, b) => b.best.value - a.best.value)
@@ -1057,6 +1110,7 @@ function route() {
   }
   currentView = v;
   renderRoomBar(v);
+  showBoard(v);
   if (v === "spieltag") renderStage();
   if (v === GROUNDS_VIEW) renderGrounds();
   if (v === "kader") renderCards();
@@ -1069,6 +1123,7 @@ function closeMenu() {
 }
 
 function initNav() {
+  initBoards();
   window.addEventListener("hashchange", route);
   $("#menuBtn").addEventListener("click", () => {
     const open = !$("#sideNav").classList.contains("open");

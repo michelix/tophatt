@@ -13,6 +13,7 @@ import { completeLineup, formationCode } from "../core/editor";
 import { searchProfiles } from "../core/scouting";
 import { planWholeSquad } from "../core/squadplan";
 import { coachStaff, futureCoaches, starMap, suggestedCoach } from "./stars";
+import { LED_GREEN, LED_RED, setBoard } from "./boards";
 import { esc, ratingHtml, statusChip } from "./html";
 import { $, state, teamState, app } from "./app-state";
 import { sameLineup, manualEval } from "./lineup-editor";
@@ -139,6 +140,11 @@ export function renderWeakness() {
   const focus = worst.length
     ? `<div class="focus"><b>Hier verbessern: ${worst.map((w) => esc(w.name)).join(", ")}.</b> ${esc(worst[0].advice)}</div>`
     : `<div class="focus ok"><b>Keine deutliche Schwachstelle.</b> Alle Mannschaftsteile liegen nah am Durchschnitt.</div>`;
+  setBoard("schwachstellen", {
+    head: worst.length ? [{ text: worst[0].name, color: LED_RED }] : [{ text: "Keine deutliche Schwachstelle", color: LED_GREEN }],
+    ticker: worst.length ? ["Größte Schwachstelle", ratingLabel(worst[0].rating), ...worst.slice(1).map((w) => w.name)] : ["Alle Mannschaftsteile liegen nah am Durchschnitt."],
+    right: formationLabel(B.formation),
+  });
   const rows = W.map((w) => {
     const [icon, label] = STATUS_LABEL[w.severity];
     return `<div class="bar-row" title="${esc(ratingLabel(w.rating))}">

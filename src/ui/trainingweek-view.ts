@@ -10,6 +10,7 @@ import { type HoMatch, upcomingMatches } from "../core/hodata";
 import { opponentProfile } from "../core/opponent";
 import { completeLineup, formationCode } from "../core/editor";
 import { starHtml, starMap } from "./stars";
+import { setBoard } from "./boards";
 import { esc, statusChip } from "./html";
 import { $, fmtDate, fmtDateTime, state, bruisedOk, playersById, teamState, toast, app } from "./app-state";
 import { SECTOR_TRAIN_DE } from "./labels";
@@ -168,6 +169,7 @@ export function renderTrainingWeek() {
   if (!t || !state.week) {
     out.innerHTML = `<p class="sub">In den HO-Daten ist kein Training eingestellt.</p>`;
     forgottenNames = null;
+    setBoard("training", null);
     app.renderWeekPlan();
     return;
   }
@@ -186,6 +188,13 @@ export function renderTrainingWeek() {
   const list = (xs: string[]) => xs.map((x) => SECTOR_TRAIN_DE[x] ?? x).join(", ");
   $("#friendlySub").textContent = `Trainingswoche ${fmtDate(w.start)} bis ${fmtDate(w.end)}`;
 
+  const playedNow = rows.filter((r) => weekFactor(state.week!.played.get(r.player.id)) >= DONE_FACTOR).length;
+  setBoard("training", {
+    head: [{ text: t.name }],
+    ticker: [`Schon gespielt: ${playedNow}`, `geplant: ${fullCount} von ${maxFull}`, "Trainingsupdate", { text: fmtDateTime(w.end), raw: true }],
+    until: w.end,
+  });
+
   // Kopf mit Zeitleiste
   const now = Date.now();
   const steps: { d: Date; t: string; x: string }[] = [{ d: w.start, t: "Trainingsupdate", x: "neue Woche beginnt" }];
@@ -203,7 +212,7 @@ export function renderTrainingWeek() {
     .join("");
   // schon gespielt (laut HRF) gegenüber nur geplant (eigene Aufstellungen)
   const playedFactor = (id: number) => weekFactor(state.week!.played.get(id));
-  const playedFull = rows.filter((r) => playedFactor(r.player.id) >= DONE_FACTOR).length;
+  const playedFull = playedNow;
   const meter = Array.from({ length: maxFull }, (_, i) => `<i class="${i < playedFull ? "f" : i < fullCount ? "p" : ""}"></i>`).join("");
   const hero = `<div class="tw-hero">
     <div>
