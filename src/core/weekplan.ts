@@ -22,7 +22,7 @@ export interface WeekFacts {
   match: { date: Date; lineupSent: boolean; saved: boolean } | null;
   opponentKnown: boolean;
   /** zweites Spiel der Trainingswoche; null ohne Trainingswoche */
-  second: { kind: "pokal" | "freundschaft"; saved: boolean } | null;
+  second: { kind: "pokal" | "freundschaft"; saved: boolean; /** Freundschaftsspiel steht schon im Spielplan */ arranged?: boolean } | null;
   /** Spieler mit spürbarem Trainingsnutzen ohne Trainingsplatz; null ohne Training */
   forgotten: string[] | null;
   /** Mannschaftsteile mit Lücke laut Kaderplanung; null ohne Kaderplanung */
@@ -60,7 +60,7 @@ export function weekSteps(f: WeekFacts): WeekStep[] {
             key: "zweites",
             state: "open",
             title,
-            detail: f.second.kind === "pokal" ? "Variante wählen und für HO speichern." : "Freundschaftsspiel vereinbaren, B-Kader aufstellen und für HO speichern.",
+            detail: f.second.kind === "pokal" ? "Variante wählen und für HO speichern." : f.second.arranged ? "B-Kader aufstellen und für HO speichern." : "Freundschaftsspiel vereinbaren, B-Kader aufstellen und für HO speichern.",
             href: "#training",
           },
     );

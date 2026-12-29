@@ -234,7 +234,7 @@ export function planMatch(
   base: MatchSettings,
   team: TeamState,
   opponent: Side,
-  opts: { cup?: boolean; styleRange?: [number, number] } = {},
+  opts: { cup?: boolean; friendly?: boolean; styleRange?: [number, number] } = {},
 ): MatchPlan {
   const tactics = MODELLED_TACTICS;
   const [lo, hi] = opts.styleRange ?? [-10, 10];
@@ -254,7 +254,9 @@ export function planMatch(
   const pic = evalOption({ ...best.settings, attitude: Attitude.pic });
   let attitude: MatchPlan["attitude"];
   const gain = mots.prediction.points - best.prediction.points;
-  if (pic.prediction.win >= 0.8) {
+  if (opts.friendly) {
+    attitude = { advice: Attitude.normal, text: "Einstellung Normal lassen: In einem Freundschaftsspiel gibt es kein Spiel des Jahres." };
+  } else if (pic.prediction.win >= 0.8) {
     attitude = {
       advice: Attitude.pic,
       text: `${ATTITUDE_NAME[Attitude.pic]} reicht: Siegchance bleibt bei ${pct(pic.prediction.win)}, und die Stimmung steigt für die nächsten Spiele.`,

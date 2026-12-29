@@ -352,6 +352,9 @@ export function upcomingMatches(d: HoData, now = new Date()): HoMatch[] {
   return d.matches.filter((m) => isOwn(m, d.teamId) && !m.finished && m.date.getTime() > now.getTime() - MATCH_RUNNING_MS).sort((a, z) => a.date.getTime() - z.date.getTime());
 }
 
+/** Nächstes eigenes Spiel der ersten Mannschaft: Liga, Relegation, Pokal oder Freundschaftsspiel (ohne Turniere und Duelle) */
+export const nextOwnMatch = (d: HoData | null, now = new Date()): HoMatch | null => (d && upcomingMatches(d, now).find((m) => m.type in MATCH_TYPE_DE)) ?? null;
+
 export function recentMatches(d: HoData, count = 5): HoMatch[] {
   return d.matches
     .filter((m) => isOwn(m, d.teamId) && m.finished)
@@ -416,6 +419,8 @@ export const MATCH_TYPE_DE: Record<number, string> = {
   8: "Freundschaftsspiel",
   9: "Freundschaftsspiel",
 };
+
+export const isFriendly = (m: { type: number } | null | undefined) => !!m && [4, 5, 8, 9].includes(m.type);
 
 export const WEATHER_DE: Record<number, string> = { 0: "Regen", 1: "bewölkt", 2: "heiter", 3: "Sonne" };
 
