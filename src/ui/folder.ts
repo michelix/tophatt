@@ -8,10 +8,16 @@ export interface FileInfo {
   lastModified: number;
 }
 
-/** Eigene Exporte der App (…-liga.hrf / …-freundschaft.hrf) werden übersprungen. */
+/** Spielart im Dateinamen der eigenen Exporte („Für HO speichern“) */
+export type ExportKind = "liga" | "pokal" | "freundschaft";
+/** HO-Spieltypen: 1 = Liga, 3 = Pokal, 4 = Freundschaftsspiel */
+export const exportKind = (matchType: number): ExportKind => (matchType === 3 ? "pokal" : matchType === 4 ? "freundschaft" : "liga");
+export const exportName = (teamId: number, hrfDate: string, kind: ExportKind) => `${teamId}-${hrfDate.slice(0, 10)}-${kind}.hrf`;
+
+/** Eigene Exporte der App (…-liga.hrf, …-pokal.hrf, …-freundschaft.hrf) werden übersprungen. */
 export function isHoExport(name: string): boolean {
   const n = name.toLowerCase();
-  return n.endsWith(".hrf") && !/-(liga|freundschaft)\.hrf$/.test(n);
+  return n.endsWith(".hrf") && !/-(liga|pokal|freundschaft)\.hrf$/.test(n);
 }
 
 /** Neueste HO-Exportdatei nach Änderungsdatum, bei Gleichstand nach Name. */
