@@ -19,7 +19,8 @@ import { droppedChoices, evaluatePositions, explain, formationCode } from "../co
 import { ATTITUDE_NAME, TACTIC_NAME, loddarStats, settingsEffect, tacticLevel } from "../core/tactics";
 import { type PlannedMove, currentBackups, currentMarking, ordersSummary, plannedMoves, renderOrdersPage, setMarking, setSubMode, staleOrders } from "./orders-view";
 import { markingOptions } from "../core/marking";
-import { starHtml, starMap } from "./stars";
+import { starHtml, starMap, starsOf } from "./stars";
+import { traineeWeek } from "../core/trainees";
 import { avatarHtml } from "./avatar";
 import { LEVEL_DE } from "../core/staff";
 import { type PortfolioEntry, ROLE_DE as PF_ROLE_DE, SETTLED_EXPERIENCE, attackOf, defenceOf, trainingPortfolio } from "../core/portfolio";
@@ -96,6 +97,30 @@ export function trainingBadge(id: number): string {
   return f >= DONE_FACTOR
     ? `<span class="trb done" title="Diese Trainingswoche schon trainiert (${esc(src)})">✓</span>`
     : `<span class="trb half" title="Diese Trainingswoche schon halb trainiert (${esc(src)})">½</span>`;
+}
+
+/**
+ * Trainees mit Sternen fallen auf Feld und Bank auf: Rahmen um den Platz und ein Schild, was sie diese Woche an
+ * Training haben. Rot, wenn ein Trainee mit dieser Elf ganz ohne Training bliebe. Sichere Wechsel zählen mit.
+ */
+export function traineeMark(id: number, role: number, starts: boolean, moves: Map<number, PlannedMove[]>): { cls: string; html: string } {
+  const t = state.hrf && TRAININGS[state.hrf.team.trainingType];
+  if (!t || !state.week || !starsOf(id) || state.noTrain.has(id)) return { cls: "", html: "" };
+  const sure = (moves.get(id) ?? []).filter((m) => !m.cond && !m.bad);
+  const move = sure.find((m) => m.kind === (starts ? "out" : "in"));
+  const minutes = starts ? (move ? move.minute : 90) : move ? 90 - move.minute : 0;
+  // wer eingewechselt wird, spielt auf dem Platz des Spielers, der rausgeht
+  const at = !starts && move ? (state.manual.find((x) => x.playerId === move.other)?.role ?? role) : role;
+  const before = state.week.played.get(id);
+  const w = traineeWeek(at, minutes, before, t);
+  const text = w.state === "done" ? "✓ trainiert" : `<span>${w.state === "full" ? 100 : Math.round(w.factor * 100)} %</span> <span class="trw">Training</span>`;
+  const title = {
+    done: `Trainee: hat diese Woche schon volles Training (${before?.sources.join(", ")}). Mehr geht nicht, er kann überall spielen.`,
+    full: "Trainee: bekommt mit dieser Aufstellung volles Training.",
+    part: "Trainee: bekommt mit dieser Aufstellung nur einen Teil des Trainings.",
+    none: "Trainee: bekommt mit dieser Aufstellung kein Training. Er braucht einen Trainingsplatz.",
+  }[w.state];
+  return { cls: ` trainee tr-${w.state}`, html: `<div class="trpill tr-${w.state}" title="${esc(title)}">${text}</div>` };
 }
 
 // --- Aufstellungs-Optionen ------------------------------------------------------------
@@ -682,10 +707,12 @@ export function editPitch(): string {
       fc = home === g || gap < 0.1 ? "fit-good" : gap < 0.25 ? "fit-mid" : "fit-bad";
     }
     const ratingTitle = p ? `${p.name}: Positionsstärke ${playerPositionRating(p, role, pos.behaviour).toFixed(2)}, Form ${p.form}, Kondition ${p.stamina}${fc === "fit-good" ? "" : fc === "fit-mid" ? " · nicht ganz seine Position" : " · falsche Position"}` : "";
-    return `<div class="slot${picked}" draggable="${state.editMode}" data-role="${role}" data-pid="${pos.playerId}" style="${style}" title="${esc(ratingTitle)}">
+    const mark = traineeMark(pos.playerId, role, true, moves);
+    return `<div class="slot${picked}${mark.cls}" draggable="${state.editMode}" data-role="${role}" data-pid="${pos.playerId}" style="${style}" title="${esc(ratingTitle)}">
       <div class="role">${ROLE_DE[role]}</div>
       <div class="token av tk-${tierOf(pos.playerId) ?? "R"} ${fc}">${p ? tokenFace(p) : "?"}${p ? `<span class="stat">${de(playerPositionRating(p, role, pos.behaviour), 1)}</span>` : ""}${warn ? `<span class="warn" title="${esc(warnText(p!))}">!</span>` : ""}${trainingBadge(pos.playerId)}</div>
       <div class="pname">${p ? starHtml(p.id) : ""}${esc((p?.name ?? "?").split(" ").slice(-1)[0])}</div>
+      ${mark.html}
       ${pos.behaviour ? `<div class="bhp bh${pos.behaviour}" title="Verhalten: Spieler antippen zum Ändern"><i>${BEHAVIOUR_ICON[pos.behaviour]}</i> <span>${BEHAVIOUR_DE[pos.behaviour]}</span></div>` : ""}
       <div class="meta">${p ? `<span class="ml"><span>Form</span> <span>${skillName(p.form)}</span></span><span class="ml"><span>Kond.</span> <span>${skillName(p.stamina)}</span></span>` : ""} ${tags}</div>
       ${movePills(pos.playerId, moves, byId)}
@@ -695,7 +722,7 @@ export function editPitch(): string {
   return `${app.traineeAlert(true)}${rolesBar(C, byId)}<div class="field">${FIELD_LINES}<div class="pitch edit">${slots.join("")}</div>
     <div class="stats-strip"><span>${formationLabel(formationCode(state.manual))}</span><span><b>${mine.hatStats.toFixed(0)}</b> HatStats${hsDiff(mine.hatStats - L.hatStats)}</span><span>${state.manual.length}/11</span></div></div>
     ${benchHtml(C)}
-    <div class="flow-legend"><span><i style="color:#3ddc6a"></i>passende Position</span><span><i style="color:#ffd23f"></i>geht</span><span><i style="color:#ff5a4a"></i>schwach</span><span><i style="color:#b4bcc4"></i>Notlösung</span><span>gilt für Ring und Linien · Zahl = Positionsstärke · ! = Warnung · ▲ offensiv, ▼ defensiv, ⇥ zur Mitte, ⇤ nach außen = Verhalten (Spieler antippen zum Ändern)</span><span class="tk-legend"><i class="tk-A"></i>A-Kader <i class="tk-B"></i>B-Kader <i class="tk-R"></i>Rest · Kreisfarbe = Kader (änderbar unter Trainingswoche)</span><span><b class="lg-out">▼</b> raus · <b class="lg-in">▲</b> rein · <b class="lg-swap">⇄</b> Tausch, mit Minute (* = nur unter Bedingung) · <b class="lg-bad">!</b> passt nicht mehr zur Aufstellung · antippen öffnet die Anweisungen · Res. = Reserve (zweite Bankreihe)</span>${state.week ? `<span><b class="trb done">✓</b> diese Woche schon trainiert · <b class="trb half">½</b> halb · ohne Zeichen = noch nicht trainiert</span>` : ""}</div>
+    <div class="flow-legend"><span><i style="color:#3ddc6a"></i>passende Position</span><span><i style="color:#ffd23f"></i>geht</span><span><i style="color:#ff5a4a"></i>schwach</span><span><i style="color:#b4bcc4"></i>Notlösung</span><span>gilt für Ring und Linien · Zahl = Positionsstärke · ! = Warnung · ▲ offensiv, ▼ defensiv, ⇥ zur Mitte, ⇤ nach außen = Verhalten (Spieler antippen zum Ändern)</span><span class="tk-legend"><i class="tk-A"></i>A-Kader <i class="tk-B"></i>B-Kader <i class="tk-R"></i>Rest · Kreisfarbe = Kader (änderbar unter Trainingswoche)</span><span><b class="lg-out">▼</b> raus · <b class="lg-in">▲</b> rein · <b class="lg-swap">⇄</b> Tausch, mit Minute (* = nur unter Bedingung) · <b class="lg-bad">!</b> passt nicht mehr zur Aufstellung · antippen öffnet die Anweisungen · Res. = Reserve (zweite Bankreihe)</span>${state.week ? `<span><b class="trb done">✓</b> diese Woche schon trainiert · <b class="trb half">½</b> halb · ohne Zeichen = noch nicht trainiert</span><span class="tr-legend"><i class="tr-full"></i>Trainee mit Sternen <i class="tr-none"></i>Trainee ohne Training diese Woche</span>` : ""}</div>
 `;
 }
 
@@ -750,10 +777,12 @@ export function benchHtml(C: Lineup): string {
     if (!p)
       return `<div class="bslot empty${picked}" data-bench="${slot}"><div class="role">${BENCH_SHORT[slot]}</div><div class="token av">+</div><div class="pname">${own ? "leer" : "frei"}</div></div>`;
     const v = slot === "extra" ? Math.max(...[Role.leftCentralDefender, Role.leftBack, Role.leftInnerMidfield, Role.leftWinger, Role.centralForward].map((r) => playerPositionRating(p, r))) : playerPositionRating(p, BENCH_ROLE[slot]);
-    return `<div class="bslot${picked}" draggable="${state.editMode}" data-bench="${slot}" data-pid="${p.id}" title="${esc(`${BENCH_DE[slot]}: ${p.name}, Stärke ${v.toFixed(2)}, Form ${p.form}, Kondition ${p.stamina}${own ? "" : " · automatisch gewählt"}`)}">
+    const mark = traineeMark(p.id, slot === "extra" ? 0 : BENCH_ROLE[slot], false, moves);
+    return `<div class="bslot${picked}${mark.cls}" draggable="${state.editMode}" data-bench="${slot}" data-pid="${p.id}" title="${esc(`${BENCH_DE[slot]}: ${p.name}, Stärke ${v.toFixed(2)}, Form ${p.form}, Kondition ${p.stamina}${own ? "" : " · automatisch gewählt"}`)}">
       <div class="role">${BENCH_SHORT[slot]}</div>
       <div class="token av tk-${tierOf(p.id) ?? "R"}">${tokenFace(p)}<span class="stat">${de(v, 1)}</span>${trainingBadge(p.id)}</div>
       <div class="pname">${starHtml(p.id)}${esc(p.name.split(" ").slice(-1)[0])}</div>
+      ${mark.html}
       ${moves.has(p.id) ? movePills(p.id, moves, byId) : `<div class="meta">${own ? "von dir" : "auto"}</div>`}
       ${backups[slot] ? `<div class="bk-res" title="${esc(`Reserve: Ist ${p.name} schon eingewechselt und wird auf dieser Position noch ein Ersatz gebraucht, kommt ${byId.get(backups[slot]!)?.name ?? "?"}.`)}">Res. ${esc((byId.get(backups[slot]!)?.name ?? "?").split(" ").slice(-1)[0])}</div>` : ""}
     </div>`;

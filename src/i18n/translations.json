@@ -10392,6 +10392,48 @@
    "Clic per cambiare.",
    "Kliknij, aby zmienić."
   ],
+  "✓ trainiert": [
+   "✓ trained",
+   "✓ entrenado",
+   "✓ allenato",
+   "✓ już trenował"
+  ],
+  "Trainee: hat diese Woche schon volles Training ({0}). Mehr geht nicht, er kann überall spielen.": [
+   "Trainee: already has full training this week ({0}). More is not possible, he can play anywhere.",
+   "Aprendiz: ya tiene el entrenamiento completo esta semana ({0}). Más no es posible, puede jugar en cualquier posición.",
+   "Allievo: ha già l'allenamento pieno questa settimana ({0}). Di più non è possibile, può giocare ovunque.",
+   "Wychowanek: ma już pełny trening w tym tygodniu ({0}). Więcej się nie da, może grać wszędzie."
+  ],
+  "Trainee: bekommt mit dieser Aufstellung volles Training.": [
+   "Trainee: gets full training with this lineup.",
+   "Aprendiz: recibe entrenamiento completo con esta alineación.",
+   "Allievo: riceve l'allenamento pieno con questa formazione.",
+   "Wychowanek: z tym składem dostaje pełny trening."
+  ],
+  "Trainee: bekommt mit dieser Aufstellung nur einen Teil des Trainings.": [
+   "Trainee: gets only part of the training with this lineup.",
+   "Aprendiz: recibe solo una parte del entrenamiento con esta alineación.",
+   "Allievo: riceve solo una parte dell'allenamento con questa formazione.",
+   "Wychowanek: z tym składem dostaje tylko część treningu."
+  ],
+  "Trainee: bekommt mit dieser Aufstellung kein Training. Er braucht einen Trainingsplatz.": [
+   "Trainee: gets no training with this lineup. He needs a training slot.",
+   "Aprendiz: no recibe entrenamiento con esta alineación. Necesita una plaza de entrenamiento.",
+   "Allievo: non riceve allenamento con questa formazione. Gli serve un posto di allenamento.",
+   "Wychowanek: z tym składem nie dostaje treningu. Potrzebuje miejsca treningowego."
+  ],
+  "Trainee mit Sternen": [
+   "Trainee with stars",
+   "Aprendiz con estrellas",
+   "Allievo con stelle",
+   "Wychowanek z gwiazdkami"
+  ],
+  "Trainee ohne Training diese Woche": [
+   "Trainee without training this week",
+   "Aprendiz sin entrenamiento esta semana",
+   "Allievo senza allenamento questa settimana",
+   "Wychowanek bez treningu w tym tygodniu"
+  ],
   "Trainees ohne Training:": [
    "Trainees without training:",
    "Aprendices sin entrenamiento:",
