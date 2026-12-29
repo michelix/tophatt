@@ -2,7 +2,7 @@
 // Copyright © 2026 michelix
 // TopHatt-Oberfläche: eine einzige HTML-Seite, läuft offline im Browser. Keine Daten verlassen den Rechner.
 
-import { DATA_FILE, type DirHandle, allExports, askPermission, chooseFolder, fileByName, folderApiAvailable, hasPermission, newestFile, storedFolder } from "./folder";
+import { DATA_FILE, type DirHandle, allExports, type ExportKind, askPermission, chooseFolder, exportKind, exportName, fileByName, folderApiAvailable, hasPermission, newestFile, storedFolder } from "./folder";
 import { writeLineupToHrf } from "../core/hrf";
 import { serverFolder, serverInfo, watchServer } from "./server";
 import { type Dataset, type MatchKey, keepEditsOnReload, readDataset, retainPositions } from "./dataset";
@@ -1190,10 +1190,10 @@ function renderTiles() {
 // --- Wochenfahrplan ---------------------------------------------------------------------
 
 const SAVED_KEY = "tophatt.savedForHo";
-type SavedForHo = Record<string, { kind: "liga" | "freundschaft" | "pokal"; at: number }>;
+type SavedForHo = Record<string, { kind: ExportKind; at: number }>;
 
 /** merkt sich „Für HO speichern“ je Spiel-ID; Einträge älter als 30 Tage fallen weg */
-function rememberSaved(matchId: number, kind: "liga" | "freundschaft" | "pokal") {
+function rememberSaved(matchId: number, kind: ExportKind) {
   const all = readJson<SavedForHo>(SAVED_KEY, {});
   const now = Date.now();
   for (const [id, e] of Object.entries(all)) if (!e || now - e.at > 30 * 864e5) delete all[id];
@@ -1250,9 +1250,10 @@ function renderWeekPlan() {
 
 // --- HRF für HO speichern --------------------------------------------------------------
 
-function download(lineup: Lineup, kind: "liga" | "freundschaft" | "pokal") {
+/** Aufstellung als HRF speichern; `second`: zweites Spiel aus der Trainingswoche, sonst die Aufstellungsseite mit der dort gewählten Spielart */
+function download(lineup: Lineup, second?: "pokal" | "freundschaft") {
   if (!state.hrf) return;
-  const idInput = $<HTMLInputElement>(kind === "liga" ? "#matchId" : "#friendlyMatchId");
+  const idInput = $<HTMLInputElement>(second ? "#friendlyMatchId" : "#matchId");
   const matchId = Number(idInput.value);
   if (!matchId) {
     $("#error").textContent = "Bitte zuerst die Spiel-ID eintragen (steht in HO bei „Spiel auswählen“ bzw. auf hattrick.org in der Spieladresse).";
@@ -1260,12 +1261,13 @@ function download(lineup: Lineup, kind: "liga" | "freundschaft" | "pokal") {
     return;
   }
   // HO-Spieltypen: 1 = Liga, 3 = Pokal, 4 = Freundschaftsspiel
-  const matchType = kind === "liga" ? Number($<HTMLSelectElement>("#matchType").value) : kind === "pokal" ? 3 : 4;
+  const matchType = !second ? Number($<HTMLSelectElement>("#matchType").value) : second === "pokal" ? 3 : 4;
+  const kind = exportKind(matchType);
   const text = writeLineupToHrf(state.hrf, lineup, matchId, matchType);
   const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `${state.hrf.team.teamId}-${state.hrf.team.hrfDate.slice(0, 10)}-${kind}.hrf`;
+  a.download = exportName(state.hrf.team.teamId, state.hrf.team.hrfDate, kind);
   a.click();
   rememberSaved(matchId, kind);
   renderWeekPlan();
@@ -1418,7 +1420,7 @@ function init() {
       $("#error").scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
-    download(withOrders(lineup, byId), "liga");
+    download(withOrders(lineup, byId));
     if ($("#error").textContent) $("#error").scrollIntoView({ behavior: "smooth", block: "center" });
   });
   initEditor();

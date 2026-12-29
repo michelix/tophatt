@@ -21,10 +21,10 @@ export const HISTORY_FILE = "tophatt-verlauf.json";
 const APP_DIR = dirname(fileURLToPath(import.meta.url));
 const MAX_BODY = 50 * 1024 * 1024;
 
-/** Gleiche Regel wie src/ui/folder.ts: HO-Exporte, aber nicht die eigenen …-liga/-freundschaft.hrf */
+/** Gleiche Regel wie src/ui/folder.ts: HO-Exporte, aber nicht die eigenen …-liga/-pokal/-freundschaft.hrf */
 export function isHoExport(name) {
   const n = name.toLowerCase();
-  return n.endsWith(".hrf") && !/-(liga|freundschaft)\.hrf$/.test(n);
+  return n.endsWith(".hrf") && !/-(liga|pokal|freundschaft)\.hrf$/.test(n);
 }
 
 /** Nur schlichte Dateinamen, keine Pfade. */

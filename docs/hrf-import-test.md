@@ -10,7 +10,7 @@ Für das Ligaspiel am Samstag, 21.11., einmal komplett durchspielen. Dauert etwa
 
 ## Export und Import
 
-4. „Für HO speichern“ klicken. Die Datei heißt `tophatt-liga-<Spiel-ID>.hrf`.
+4. „Für HO speichern“ klicken. Die Datei heißt `<Team-ID>-<Datum>-liga.hrf` (bei anderen Spielarten `-pokal` oder `-freundschaft`).
 5. In HO: Datei → Importieren → HRF, Datei auswählen, „Ersetzen“ mit Ja bestätigen.
 6. In HO das Spiel am 21.11. auswählen (Aufstellung → Spiel auswählen).
 
