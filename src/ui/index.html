@@ -574,6 +574,15 @@ button.tstar.none:hover{opacity:.8}
 @media (max-width:600px){.ws-row{grid-template-columns:minmax(0,1fr)}}
 .trainee-alert{border-color:color-mix(in srgb,var(--gold) 55%,var(--line));background:color-mix(in srgb,var(--gold) 10%,var(--surface))}
 .trainee-alert > b:first-child{color:var(--gold)}
+/* Trainees auf Feld und Bank: goldener Rahmen um den Platz, rot = diese Woche ohne Training */
+.field .pitch.edit .slot.trainee,.bslot.trainee{--tr:#ffd25a;background:color-mix(in srgb,var(--tr) 20%,transparent);box-shadow:inset 0 0 0 2px var(--tr);border-radius:12px}
+.field .pitch.edit .slot.trainee.tr-none,.bslot.trainee.tr-none{--tr:#ff5a4a;background:color-mix(in srgb,var(--tr) 32%,transparent)}
+.trpill{border-radius:999px;padding:0 8px;font-size:11px;font-weight:700;line-height:17px;margin-top:2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;background:#ffd25a;color:#2a2200}
+.trpill.tr-done{background:#1f7d40;color:#fff}.trpill.tr-part{background:#fff;color:#2a2200}.trpill.tr-none{background:#c62f20;color:#fff}
+.bslot .trpill{font-size:10px;padding:0 5px;line-height:15px}.bslot .trpill .trw{display:none}
+.flow-legend .tr-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-2px;border:2px solid #ffd25a;background:rgba(255,210,90,.25)}
+.flow-legend .tr-legend i.tr-none{border-color:#ff5a4a;background:rgba(255,90,74,.32)}
+@media (max-width:600px){.trpill{font-size:9px;padding:0 4px;line-height:14px}.trpill .trw{display:none}}
 .sp-filter{margin:6px 0 10px;flex-wrap:wrap}
 .sp-table td.sub{font-size:12px;max-width:340px}
 .sp-table tr.surplus td:first-child{box-shadow:inset 3px 0 0 var(--serious)}

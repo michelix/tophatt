@@ -8,7 +8,7 @@
 
 import { type Player, isKeeperType } from "./model";
 import { type DevSkill, type TrainingSetup, DEV_SKILL_DE, project, trainedSkill } from "./development";
-import { TRAININGS, maxTrainingSlots } from "./training";
+import { type TrainingDef, type WeekMinutes, DONE_FACTOR, TRAININGS, maxTrainingSlots, trainingFor, weekFactor } from "./training";
 import { fixed } from "./locale";
 
 /** Hochrechnung über eine Saison */
@@ -76,4 +76,23 @@ export function effectiveStars(id: number, suggested: ReadonlyMap<number, StarRa
 export function nextOwnStars(current: number | undefined): Stars | undefined {
   if (current === undefined) return 0;
   return current >= 3 ? undefined : ((current + 1) as Stars);
+}
+
+/** Training eines Trainees in dieser Woche mit der aufgestellten Elf */
+export interface TraineeWeek {
+  /** done = schon vor dem Spiel voll trainiert, full = mit diesem Spiel voll, part = nur zum Teil, none = gar nicht */
+  state: "done" | "full" | "part" | "none";
+  /** Anteil der Trainingswoche nach dem Spiel, 0 … 1 */
+  factor: number;
+}
+
+/** `minutes`: geplante Minuten auf der Position `role` in diesem Spiel (0 = Bank) */
+export function traineeWeek(role: number, minutes: number, before: WeekMinutes | undefined, t: TrainingDef): TraineeWeek {
+  const m = { full: before?.full ?? 0, partly: before?.partly ?? 0 };
+  if (weekFactor(m) >= DONE_FACTOR) return { state: "done", factor: weekFactor(m) };
+  const lvl = minutes > 0 ? trainingFor(role, t) : "keins";
+  if (lvl === "voll") m.full += minutes;
+  if (lvl === "teilweise") m.partly += minutes;
+  const factor = weekFactor(m);
+  return { state: factor >= DONE_FACTOR ? "full" : factor > 0 ? "part" : "none", factor };
 }
