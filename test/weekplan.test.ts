@@ -41,6 +41,8 @@ describe("weekSteps", () => {
     expect(step({ second: { kind: "pokal", saved: false } }, "zweites")?.title).toContain("Pokal");
     expect(step({ second: { kind: "freundschaft", saved: true } }, "zweites")?.state).toBe("done");
     expect(step({ second: null }, "zweites")).toBeUndefined();
+    // schon vereinbart: nicht mehr zum Vereinbaren auffordern
+    expect(step({ second: { kind: "freundschaft", saved: false, arranged: true } }, "zweites")?.detail).not.toContain("vereinbaren");
   });
   it("Training: offen mit Namen, fehlt ohne Training", () => {
     expect(step({}, "training")?.state).toBe("done");

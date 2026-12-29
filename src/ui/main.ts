@@ -12,7 +12,7 @@ import { HATSTATS_OBJECTIVE, formationLabel, optimizeLineup } from "../core/opti
 import { type SectorRatings, lineupSector, playerPositionRating, ratingLabel } from "../core/rating";
 import { TRAININGS, type TrainingWindow, type WeekMinutes, planningWindow, planFriendly, playedThisWeek, positionShort, trainingPriority, trainingWindow, weekFactor } from "../core/training";
 import { type SquadTier, type WeekRow, type WeekSlots, TIER_NAME, plannedGames, weekRows, weekSlots } from "../core/trainingweek";
-import { type HoData, type HoMatch, MATCH_TYPE_DE, WEATHER_DE, applyHoSubskills, parseHoData, roundOf, standings, upcomingMatches } from "../core/hodata";
+import { type HoData, type HoMatch, MATCH_TYPE_DE, WEATHER_DE, applyHoSubskills, parseHoData, isFriendly, nextOwnMatch, roundOf, standings, upcomingMatches } from "../core/hodata";
 import { DEV_SKILL_DE, type DevSkill, type TrainingSetup, outlookFor, project } from "../core/development";
 import { oddsVerdict, opponentProfile } from "../core/opponent";
 import { evaluateSettings, planMatch, type MatchPlan } from "../core/matchplan";
@@ -65,8 +65,6 @@ import { initGame, renderGame, renderGrounds, renderRoomBar, renderStage } from 
 
 // --- Daten laden ---------------------------------------------------------------
 
-/** Nächstes Pflichtspiel (Liga, Pokal, Quali) laut HO-Daten */
-const nextMatch = (ho: HoData | null) => (ho ? upcomingMatches(ho).filter((m) => [1, 2, 3].includes(m.type)) : [])[0] ?? null;
 const matchKeyOf = (hrf: Hrf | null, match: HoMatch | null): MatchKey | null => (hrf ? { teamId: hrf.team.teamId, matchId: match?.id ?? 0 } : null);
 
 /**
@@ -76,7 +74,7 @@ const matchKeyOf = (hrf: Hrf | null, match: HoMatch | null): MatchKey | null => 
 async function applyDataset(d: Dataset, keepEdits: boolean) {
   if (d.ho) await cutoutAvatars(d.ho.avatars);
   const prev = matchKeyOf(state.hrf, state.match);
-  const keep = keepEdits && keepEditsOnReload(prev, matchKeyOf(d.hrf, nextMatch(d.ho))!);
+  const keep = keepEdits && keepEditsOnReload(prev, matchKeyOf(d.hrf, nextOwnMatch(d.ho))!);
   state.hrf = d.hrf;
   state.hrfName = d.name;
   state.hrfTime = d.time;
@@ -152,7 +150,7 @@ function afterLoad(resetMatch: boolean) {
   applyStyleRange(hrf);
   if (!resetMatch) {
     // gleiches Spiel: eigene Aufstellung behalten, nur Spieler entfernen, die nicht mehr im Kader sind
-    state.match = nextMatch(state.ho) ?? state.match;
+    state.match = nextOwnMatch(state.ho) ?? state.match;
     state.manual = retainPositions(state.manual, new Set(hrf.players.map((p) => p.id)));
   } else {
     state.manualEdited = false;
@@ -165,7 +163,7 @@ function afterLoad(resetMatch: boolean) {
     state.formation = "";
     state.fit = null;
     state.choices = {};
-    state.match = nextMatch(state.ho);
+    state.match = nextOwnMatch(state.ho);
     const m = state.match;
     const teamId = hrf.team.teamId;
     if (m) {
@@ -173,10 +171,10 @@ function afterLoad(resetMatch: boolean) {
       const sel = $<HTMLSelectElement>("#location");
       sel.value = String(loc === Location.neutral ? Location.away : loc);
       $<HTMLInputElement>("#matchId").value = String(m.id);
-      $<HTMLSelectElement>("#matchType").value = m.type === 3 ? "3" : "1";
+      $<HTMLSelectElement>("#matchType").value = m.type === 3 ? "3" : isFriendly(m) ? "4" : "1";
     } else {
       $<HTMLInputElement>("#matchId").value = hrf.lineupMatchId ? String(hrf.lineupMatchId) : "";
-      if ([1, 3].includes(hrf.lineupMatchType)) $<HTMLSelectElement>("#matchType").value = String(hrf.lineupMatchType);
+      if ([1, 3, 4].includes(hrf.lineupMatchType)) $<HTMLSelectElement>("#matchType").value = String(hrf.lineupMatchType);
     }
   }
   compute();
@@ -314,7 +312,7 @@ function refreshFriendly() {
   if (!hrf || !state.league) return;
   const w = state.week;
   const m = state.match;
-  const leagueInWeek = !w || !m || m.date.getTime() < w.window.end.getTime();
+  const leagueInWeek = !isFriendly(m) && (!w || !m || m.date.getTime() < w.window.end.getTime());
   const positions = state.manual.length ? state.manual : state.league.lineup.positions;
   refreshStars();
   try {
@@ -1224,8 +1222,9 @@ function weekStepsNow(): WeekStep[] {
     staleSince: played?.date ?? null,
     match: m ? { date: m.date, lineupSent: m.lineupSent, saved: !!saved[String(m.id)] } : null,
     opponentKnown: !!state.opponent,
-    second: t && state.week
-      ? { kind: weekMatches().cup ? "pokal" : "freundschaft", saved: Object.values(saved).some((e) => e && e.kind !== "liga" && e.at >= weekStart) }
+    // ist das nächste Spiel selbst das Freundschaftsspiel, steht es schon im Schritt „Aufstellung“
+    second: t && state.week && !isFriendly(m)
+      ? { kind: weekMatches().cup ? "pokal" : "freundschaft", saved: Object.values(saved).some((e) => e && e.kind !== "liga" && e.at >= weekStart), arranged: !!weekMatches().friendly }
       : null,
     forgotten: forgottenNames,
     gaps: state.squadPlan ? state.squadPlan.groups.filter((g) => g.missing > 0).map((g) => g.name) : null,

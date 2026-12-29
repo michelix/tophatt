@@ -7,7 +7,7 @@ import { HATSTATS_OBJECTIVE, canPlay, formationLabel, isAvailable, optimizeLineu
 import { type LineupSector, RATING_SECTORS, type SectorRatings, lineupSector, playerPositionRating, ratingLabel } from "../core/rating";
 import { DONE_FACTOR, FORMATION_PREFERENCE, TRAININGS, formationSlots, planTrainingLineup, weekFactor } from "../core/training";
 import { slotText } from "../core/trainingweek";
-import { standings } from "../core/hodata";
+import { isFriendly, standings } from "../core/hodata";
 import { DEV_SKILL_DE, type DevSkill } from "../core/development";
 import { MODELLED_TACTICS, evaluateSettings, planMatch, styleName, type MatchPlan } from "../core/matchplan";
 import { fitLineup } from "../core/opponentfit";
@@ -1128,11 +1128,11 @@ export function renderMatchPlan() {
   }
   const byId = playersById();
   const oppSide = { ratings: opp.ratings, tactic: opp.tactic, level: 8 };
-  const key = JSON.stringify([positions.map((p) => [p.playerId, p.role, p.behaviour]), s.location, opp.label, opp.ratings, styleRange(state.hrf.team)]);
+  const key = JSON.stringify([m?.type, positions.map((p) => [p.playerId, p.role, p.behaviour]), s.location, opp.label, opp.ratings, styleRange(state.hrf.team)]);
   if (key !== planKey) {
     planKey = key;
     const cup = m ? m.type === 3 : false;
-    planCache = { plan: planMatch(positions, byId, s, teamState(), oppSide, { cup, styleRange: styleRange(state.hrf.team) }), oppLabel: opp.label };
+    planCache = { plan: planMatch(positions, byId, s, teamState(), oppSide, { cup, friendly: isFriendly(m), styleRange: styleRange(state.hrf.team) }), oppLabel: opp.label };
   }
   const { plan: P } = planCache!;
   const b = P.best;

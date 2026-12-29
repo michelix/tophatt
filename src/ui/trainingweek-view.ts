@@ -6,7 +6,7 @@ import { Attitude, Location, Tactic, type Lineup, type MatchSettings, type Playe
 import { formationLabel } from "../core/optimizer";
 import { DONE_FACTOR, TRAININGS, addPlanned, maxTrainingSlots, positionShort, trainingFor, trainingPriority, weekFactor } from "../core/training";
 import { type CupVariant, type LeagueChoice, type SquadTier, type WeekRow, TIER_NAME, chooseLeagueFormation, forgotten, planCup, slotText, suggestSquads, weekRows } from "../core/trainingweek";
-import { type HoMatch, upcomingMatches } from "../core/hodata";
+import { type HoMatch, isFriendly, upcomingMatches } from "../core/hodata";
 import { opponentProfile } from "../core/opponent";
 import { completeLineup, formationCode } from "../core/editor";
 import { starHtml, starMap } from "./stars";
@@ -96,12 +96,12 @@ export function tierBadge(id: number): string {
   return `<span class="kd kd-${tier}" title="${TIER_NAME[tier]}">${tier === "R" ? "–" : tier}</span>`;
 }
 
-/** Spiele in der laufenden Trainingswoche: Liga (Typ 1) und Pokal (Typ 3) */
-export function weekMatches(): { league: HoMatch | null; cup: HoMatch | null } {
+/** Spiele in der laufenden Trainingswoche: Liga (Typ 1), Pokal (Typ 3) und vereinbartes Freundschaftsspiel */
+export function weekMatches(): { league: HoMatch | null; cup: HoMatch | null; friendly: HoMatch | null } {
   const w = state.week?.window;
-  if (!w || !state.ho) return { league: null, cup: null };
+  if (!w || !state.ho) return { league: null, cup: null, friendly: null };
   const inWeek = upcomingMatches(state.ho).filter((m) => m.date.getTime() < w.end.getTime());
-  return { league: inWeek.find((m) => m.type === 1) ?? null, cup: inWeek.find((m) => m.type === 3) ?? null };
+  return { league: inWeek.find((m) => m.type === 1) ?? null, cup: inWeek.find((m) => m.type === 3) ?? null, friendly: inWeek.find(isFriendly) ?? null };
 }
 
 export let cupTimer = 0;
@@ -174,7 +174,7 @@ export function renderTrainingWeek() {
     return;
   }
   const w = state.week.window;
-  const { league, cup } = weekMatches();
+  const { league, cup, friendly } = weekMatches();
   const byId = playersById();
   const lc = leagueChoice();
   const second = secondLineup();
@@ -202,12 +202,13 @@ export function renderTrainingWeek() {
   if (league) steps.push({ d: league.date, t: "Ligaspiel", x: "A-Kader, stärkste Elf" });
   else if (playedLeague) steps.push({ d: w.start, t: "Ligaspiel", x: "schon gespielt" });
   if (cup) steps.push({ d: cup.date, t: "Pokalspiel", x: "Sieg und Training abwägen" });
+  else if (friendly) steps.push({ d: friendly.date, t: "Freundschaftsspiel", x: "nur Training, B-Kader" });
   else steps.push({ d: new Date(Math.min(w.end.getTime() - 864e5, Math.max(now, (league?.date.getTime() ?? now) + 2 * 864e5))), t: "Freundschaftsspiel", x: "nur Training, B-Kader" });
   steps.push({ d: w.end, t: "Trainingsupdate", x: "Minuten werden gezählt" });
   const timeline = steps
     .map((s, i) => {
       const cls = s.d.getTime() <= now || (i === 1 && playedLeague) ? "done" : steps.slice(0, i).every((p) => p.d.getTime() <= now) ? "now" : "";
-      return `<div class="tw-tl ${cls}"><span class="dot"></span><div class="d">${s.t === "Freundschaftsspiel" ? "frei wählbar" : fmtDateTime(s.d)}</div><div class="t">${esc(s.t)}</div><div class="x">${esc(s.x)}</div></div>`;
+      return `<div class="tw-tl ${cls}"><span class="dot"></span><div class="d">${s.t === "Freundschaftsspiel" && !friendly ? "frei wählbar" : fmtDateTime(s.d)}</div><div class="t">${esc(s.t)}</div><div class="x">${esc(s.x)}</div></div>`;
     })
     .join("");
   // schon gespielt (laut HRF) gegenüber nur geplant (eigene Aufstellungen)
@@ -291,7 +292,7 @@ export function renderTrainingWeek() {
     }
   } else if (state.friendly) {
     const F = state.friendly;
-    secondCard = `<div class="card tw-card"><header><h3>2. Spiel: Freundschaftsspiel</h3><span class="tw-goal b">Nur Training</span></header>
+    secondCard = `<div class="card tw-card"><header><h3><span>2. Spiel: Freundschaftsspiel</span>${friendly ? ` · ${fmtDateTime(friendly.date)}` : ""}</h3><span class="tw-goal b">Nur Training</span></header>
       <p class="sub">Der Sieg ist egal. Die ${maxTrainingSlots(t).full} Trainingsplätze bekommen die Spieler mit dem größten Trainingsnutzen (jung, „${esc(t.name)}“ hoch im Profil, Fertigkeit noch niedrig), die diese Woche noch nicht voll trainiert sind. Freundschaftsspiele gehen nur ohne Pokalspiel in der Woche.</p>
       <div class="tw-sub">Vorschlag · ${formationLabel(F.lineup.formation)} · ${F.trainedInFriendly.length} Trainingsplätze</div>
       <div class="tw-lineup">${chips(F.lineup.positions)}</div></div>`;
@@ -392,7 +393,8 @@ export function renderTrainingWeek() {
   const dl = $<HTMLButtonElement>("#dlFriendly");
   dl.textContent = second?.kind === "pokal" ? "Pokal-Aufstellung für HO speichern" : "Freundschaftsspiel für HO speichern";
   $("#friendlyIdLabel").firstChild!.textContent = second?.kind === "pokal" ? "Spiel-ID Pokalspiel" : "Spiel-ID Freundschaftsspiel";
-  if (second?.kind === "pokal" && cup) $<HTMLInputElement>("#friendlyMatchId").value ||= String(cup.id);
+  const secondMatch = second?.kind === "pokal" ? cup : friendly;
+  if (secondMatch) $<HTMLInputElement>("#friendlyMatchId").value ||= String(secondMatch.id);
   app.renderWeekPlan();
 }
 

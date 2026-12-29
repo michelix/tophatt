@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { parseHoData, standings, upcomingMatches, roundOf } from "../src/core/hodata";
+import { nextOwnMatch, parseHoData, standings, upcomingMatches, roundOf } from "../src/core/hodata";
 import { project, weeklyIncrease, weeklyAgeDrop, outlookFor, skillsOf } from "../src/core/development";
 import { parseHrf } from "../src/core/hrf";
 import { Tactic, defaultMatchSettings } from "../src/core/model";
@@ -27,6 +27,19 @@ describe("HO-Daten", () => {
     expect(up[0].homeName).toBe("SV Bach");
     expect(roundOf(ho, up[0].id)).toBe(2);
     expect(ho.currentLeague?.name).toBe("VII.1");
+  });
+  it("nimmt als nächstes Spiel auch ein Freundschaftsspiel vor dem Ligaspiel, aber kein Turnierspiel", () => {
+    const now = new Date("2026-11-18T12:00:00");
+    const league = upcomingMatches(ho, now)[0];
+    const before = (id: number, type: number, hours: number) => ({ ...league, id, type, date: new Date(league.date.getTime() - hours * 3600_000) });
+    for (const type of [4, 5, 8, 9]) {
+      const friendly = before(1, type, 48);
+      expect(nextOwnMatch({ ...ho, matches: [...ho.matches, friendly] }, now)?.id).toBe(1);
+      // gespielt: das Ligaspiel ist wieder dran
+      expect(nextOwnMatch({ ...ho, matches: [...ho.matches, { ...friendly, finished: true }] }, now)?.id).toBe(league.id);
+    }
+    expect(nextOwnMatch({ ...ho, matches: [...ho.matches, before(2, 50, 48)] }, now)?.id).toBe(league.id);
+    expect(nextOwnMatch(null, now)).toBeNull();
   });
   it("rechnet die Tabelle", () => {
     const t = standings(ho);

@@ -13817,6 +13817,18 @@
    "{0} días",
    "{0} giorni",
    "{0} dni"
+  ],
+  "B-Kader aufstellen und für HO speichern.": [
+   "Field the B squad and save it for HO.",
+   "Alinea el equipo B y guárdalo para HO.",
+   "Schiera la squadra B e salvala per HO.",
+   "Wystaw skład B i zapisz dla HO."
+  ],
+  "Einstellung Normal lassen: In einem Freundschaftsspiel gibt es kein Spiel des Jahres.": [
+   "Keep the attitude on normal: there is no match of the season in a friendly.",
+   "Deja la actitud en normal: en un amistoso no hay partido de la temporada.",
+   "Lascia l’atteggiamento su normale: in un’amichevole non esiste la partita della stagione.",
+   "Zostaw nastawienie normalne: w meczu towarzyskim nie ma meczu sezonu."
   ]
  }
 }
