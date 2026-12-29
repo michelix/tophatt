@@ -10434,6 +10434,18 @@
    "Allievo senza allenamento questa settimana",
    "Wychowanek bez treningu w tym tygodniu"
   ],
+  "Mehr Trainees als Trainingsplätze: {0} und {1} teilen sich das Training": [
+   "More trainees than training slots: {0} and {1} share the training",
+   "Más aprendices que plazas de entrenamiento: {0} y {1} comparten el entrenamiento",
+   "Più allievi che posti di allenamento: {0} e {1} si dividono l'allenamento",
+   "Więcej wychowanków niż miejsc treningowych: {0} i {1} dzielą się treningiem"
+  ],
+  "Geteiltes Training: {0} kommt in Minute {1} für {2}.": [
+   "Shared training: {0} comes on in minute {1} for {2}.",
+   "Entrenamiento compartido: {0} entra en el minuto {1} por {2}.",
+   "Allenamento condiviso: {0} entra al minuto {1} per {2}.",
+   "Wspólny trening: {0} wchodzi w {1}. minucie za {2}."
+  ],
   "Trainees ohne Training:": [
    "Trainees without training:",
    "Aprendices sin entrenamiento:",

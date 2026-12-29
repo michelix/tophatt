@@ -5,13 +5,13 @@
 import { Role, Tactic, styleRange, type Hrf, type Lineup, type MatchSettings, type Player, Behaviour, type BenchSlot, type FieldPosition } from "../core/model";
 import { HATSTATS_OBJECTIVE, canPlay, formationLabel, isAvailable, optimizeLineup, withKeeper, FORMATIONS, behavioursFor, rankCaptains, rankSetPieces } from "../core/optimizer";
 import { type LineupSector, RATING_SECTORS, type SectorRatings, lineupSector, playerPositionRating, ratingLabel } from "../core/rating";
-import { DONE_FACTOR, FORMATION_PREFERENCE, TRAININGS, formationSlots, planTrainingLineup, weekFactor } from "../core/training";
+import { maxTrainingSlots, DONE_FACTOR, FORMATION_PREFERENCE, TRAININGS, formationSlots, planTrainingLineup, weekFactor } from "../core/training";
 import { slotText } from "../core/trainingweek";
 import { isFriendly, standings } from "../core/hodata";
 import { DEV_SKILL_DE, type DevSkill } from "../core/development";
 import { MODELLED_TACTICS, evaluateSettings, planMatch, styleName, type MatchPlan } from "../core/matchplan";
 import { fitLineup } from "../core/opponentfit";
-import { fitTrainees, freshBench, trainingStarters } from "../core/traineefit";
+import { type TraineeShare, benchForShares, fitTrainees, freshBench, traineeShares, trainingStarters } from "../core/traineefit";
 import { opponentReport } from "../core/opponentreport";
 import { SECTOR_DE } from "../core/weakness";
 import { GROUP_SHORT, GROUP_SKILLS, fitTable, squadGroups } from "../core/squad";
@@ -150,6 +150,17 @@ export function protectedStarters(): ReadonlySet<number> | undefined {
   return t && trainOn() ? trainingStarters(state.manual, t, state.week!.played, state.noTrain) : undefined;
 }
 
+/** Bis zum Training kommt kein Spiel mehr: überzählige Trainees teilen sich jetzt die Plätze. Nach der Liga folgt noch das zweite Spiel. */
+const lastGameOfWeek = () => !!state.match && state.match.type !== 1;
+
+/** Halbzeitwechsel: Trainees ohne Platz teilen sich einen Trainingsplatz, wenn Training bevorzugt wird */
+export function sharedSlots(positions: FieldPosition[]): TraineeShare[] {
+  const t = state.hrf && TRAININGS[state.hrf.team.trainingType];
+  if (!t || !trainOn()) return [];
+  const players = state.pool === "b" ? bSquadPlayers() : state.hrf!.players;
+  return traineeShares(positions, players, { training: t, before: state.week!.played, stars: starMap(), exclude: state.noTrain, allowBruised: bruisedOk(), later: lastGameOfWeek() ? 0 : maxTrainingSlots(t).full });
+}
+
 /** Name des nächsten Gegners */
 const opponentName = () => {
   const m = state.match;
@@ -254,8 +265,8 @@ function benchAndSubs(positions: FieldPosition[]): Partial<Record<BenchSlot, num
   if (fresh) setSubMode("einsatz");
   else if (trainOn() && vsOppOn()) setSubMode("sieg");
   else for (const mode of ["einsatz", "sieg"] as const) setSubMode(undefined, mode);
-  if (state.pool === "rest") return freshBench(positions, state.hrf!.players, restedId, bruisedOk());
-  return fresh || trainOn() ? freshBench(positions, state.hrf!.players, freshId, bruisedOk()) : undefined;
+  if (!fresh && !trainOn()) return undefined;
+  return benchForShares(freshBench(positions, state.hrf!.players, state.pool === "rest" ? restedId : freshId, bruisedOk()), sharedSlots(positions));
 }
 
 /** Aufgestellte Elf übernehmen (Formation bleibt, wenn selbst gewählt) */
@@ -266,7 +277,10 @@ function takeLineup(positions: FieldPosition[], note: string, followSettings = f
   state.pick = null;
   const bench = benchAndSubs(positions);
   state.choices = bench ? { bench } : {};
-  state.fit = { positions: positions.map((p) => ({ ...p })), formation: code, note };
+  const byId = playersById();
+  const nm = (id: number) => esc(byId.get(id)?.name ?? "?");
+  const shared = sharedSlots(positions).map((s) => ` <span>Geteiltes Training: ${nm(s.playerIn)} kommt in Minute ${s.minute} für ${nm(s.playerOut)}.</span>`);
+  state.fit = { positions: positions.map((p) => ({ ...p })), formation: code, note: note + shared.join("") };
   // die stärkste Elf ohne weitere Optionen folgt neuen Einstellungen (Taktik, Spielort) von selbst
   state.manualEdited = !followSettings;
 }
@@ -529,7 +543,7 @@ export function fillAgainstOpponent(formation = "") {
     };
     let pick, strongestWin: number | null = null, byTraining = false;
     if (train) {
-      const fit = fitTrainees(players, state.settings, team, oppSide, { ...common, training: t, before: state.week!.played, stars: starMap(), exclude: state.noTrain });
+      const fit = fitTrainees(players, state.settings, team, oppSide, { ...common, training: t, before: state.week!.played, stars: starMap(), exclude: state.noTrain, share: lastGameOfWeek() });
       pick = fit?.pick;
       strongestWin = fit ? fit.strongest.plan.best.prediction.win : null;
     } else {
@@ -566,7 +580,8 @@ export function fillAgainstOpponent(formation = "") {
     } else {
       parts.push(`<b>Gegen ${esc(name)}: ${formationLabel(pick.formation)} mit ${esc(b.label)}.</b> <span>Siegchance ${pct(b.prediction.win)}${strongestWin !== null ? `, ohne Rücksicht auf Training wären es ${pct(strongestWin)}` : ""}.</span>`);
       if (train && t) {
-        const names = [...trainingStarters(pick.positions, t, state.week!.played, state.noTrain)].map((id) => esc(byId.get(id)?.name ?? "?")).join(", ");
+        const half = new Set(sharedSlots(pick.positions).map((x) => x.playerOut));
+        const names = [...trainingStarters(pick.positions, t, state.week!.played, state.noTrain)].filter((id) => !half.has(id)).map((id) => esc(byId.get(id)?.name ?? "?")).join(", ");
         if (names) parts.push(`<span>Volles „${esc(t.name)}“-Training: ${names}.</span>`);
       }
     }

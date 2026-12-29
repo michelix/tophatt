@@ -50,7 +50,7 @@ import { ROLE_DE, BENCH_DE, SPECIALTY_DE, SECTOR_NAME } from "./labels";
 import { renderDevelopment, renderDevChart } from "./development-view";
 import { initGroups, renderGroups } from "./groups-view";
 import { forgottenNames, saveOwnSquads, squadTiers, suggestedTiers, tierOf, tierBadge, weekMatches, secondLineup, renderTrainingWeek, initTrainingWeek, set_tierCache } from "./trainingweek-view";
-import { bestPerFormation, formationsHrf, scheduleFormations, formationPlans, formationPositions, manualEval, editPitch, kickoffAnimation, drawFlow, renderExplain, planOpponent, protectedStarters, styleNoteFor, renderLineup, removeRole, initWeakness, set_formationsHrf } from "./lineup-editor";
+import { bestPerFormation, formationsHrf, scheduleFormations, formationPlans, formationPositions, manualEval, editPitch, kickoffAnimation, drawFlow, renderExplain, planOpponent, protectedStarters, sharedSlots, styleNoteFor, renderLineup, removeRole, initWeakness, set_formationsHrf } from "./lineup-editor";
 import { updateAnalysis, refreshSquadPlan, renderWeakness } from "./analysis-view";
 import { shirtNo, initEditor } from "./lineup-inspect";
 import { onStorageError, readJson, readText, writeJson, writeText } from "./storage";
@@ -339,10 +339,12 @@ function untrainedTrainees(editor: boolean): { player: Player; sources: string[]
   if (!hrf || !t || !state.week) return [];
   // auf der Aufstellungsseite zählt für das Pokal- oder Freundschaftsspiel die Elf, die dort steht
   const games = plannedGames(editor ? state.match?.type : undefined, !!weekMatches().league, state.manual, secondLineup()?.lineup.positions ?? []);
+  // wer zur Halbzeit auf einen Trainingsplatz kommt, bekommt Training
+  const sharing = new Set(editor ? sharedSlots(state.manual).map((s) => s.playerIn) : []);
   const rows = weekRows(hrf.players, new Map(), t, state.week.played, games.league, games.second);
   const keeperType = (p: Player) => p.keeper >= Math.max(p.defending, p.playmaking, p.winger, p.scoring, p.passing);
   return rows
-    .filter((r) => r.factor === 0 && r.player.injury < 1 && !r.player.transferListed && !state.noTrain.has(r.player.id) && starsOf(r.player.id) >= 2 && (t.skill === "keeper" || !keeperType(r.player)))
+    .filter((r) => r.factor === 0 && !sharing.has(r.player.id) && r.player.injury < 1 && !r.player.transferListed && !state.noTrain.has(r.player.id) && starsOf(r.player.id) >= 2 && (t.skill === "keeper" || !keeperType(r.player)))
     .map((r) => ({ player: r.player, sources: r.sources }))
     .sort((a, b) => starsOf(b.player.id) - starsOf(a.player.id) || a.player.age - b.player.age);
 }
@@ -1445,6 +1447,7 @@ function init() {
       matchType: Number($<HTMLSelectElement>("#matchType").value) || 1,
       noTrain: state.noTrain,
       protect: protectedStarters(),
+      shares: sharedSlots(state.manual),
     }),
     changed: () => {
       if (state.league) {

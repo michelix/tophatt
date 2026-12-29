@@ -68,6 +68,8 @@ export interface SubInput {
   noTrain?: ReadonlySet<number>;
   /** Spieler, die durchspielen sollen (Trainees, die ihre 90 Trainingsminuten noch brauchen) */
   protect?: ReadonlySet<number>;
+  /** feste Wechsel zuerst: zwei Trainees teilen sich einen Trainingsplatz (traineefit.ts) */
+  shares?: { playerOut: number; playerIn: number; role: number; minute: number }[];
 }
 
 const MINUTES = 90;
@@ -162,6 +164,27 @@ interface Option extends SubSuggestion {
  * Mannschaft insgesamt höchstens MODE_BUDGET an Stärke verliert.
  */
 export function suggestSubstitutions(input: SubInput): SubSuggestion[] {
+  const existing = (input.existing ?? []).filter((o) => o.kind === "sub");
+  const bench = new Set(Object.values(input.lineup.bench));
+  const used = new Set(existing.flatMap((o) => [o.playerOut, o.playerIn]));
+  const shares = (input.shares ?? [])
+    .filter((s) => bench.has(s.playerIn) && input.lineup.positions.some((p) => p.playerId === s.playerOut && p.role === s.role) && !used.has(s.playerOut) && !used.has(s.playerIn))
+    .slice(0, Math.max(0, MAX_SUBSTITUTIONS - existing.length))
+    .map((s): SubSuggestion => shareSuggestion(s, input));
+  const rest = suggestOthers(shares.length ? { ...input, existing: [...existing, ...shares.map(suggestionToOrder)] } : input);
+  return shares.length ? [...shares, ...rest].sort((x, y) => x.minute - y.minute) : rest;
+}
+
+function shareSuggestion(s: { playerOut: number; playerIn: number; role: number; minute: number }, { lineup, byId, week }: SubInput): SubSuggestion {
+  const a = byId.get(s.playerOut)!;
+  const b = byId.get(s.playerIn)!;
+  const total = lineup.positions.reduce((v, x) => v + (byId.has(x.playerId) ? slotValue(byId.get(x.playerId)!, x.role, lineup.tactic) : 0), 0) || 1;
+  const strengthPct = (100 * strengthDelta(a, b, s.role, lineup.tactic, s.minute)) / total;
+  const text = [`Mehr Trainees als Trainingsplätze: ${lastName(a)} und ${lastName(b)} teilen sich das Training`, ...(strengthPct < -0.05 ? [`kostet ${pct(strengthPct).slice(1)} Teamstärke`] : [])].join(" · ");
+  return { ...s, standing: -1, reason: "training", strengthPct, training: 0, firstAppearance: !hasPlayed(b.id, week), text };
+}
+
+function suggestOthers(input: SubInput): SubSuggestion[] {
   const { lineup, byId, mode, training: def, week } = input;
   const tactic = lineup.tactic;
   const existing = (input.existing ?? []).filter((o) => o.kind === "sub");

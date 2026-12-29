@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { parseHrf } from "../src/core/hrf";
 import { type FieldPosition, Location, Tactic, defaultMatchSettings, isKeeperType } from "../src/core/model";
 import { HATSTATS_OBJECTIVE, optimizeLineup } from "../src/core/optimizer";
-import { fitTrainees, trainingStarters } from "../src/core/traineefit";
+import { benchForShares, fitTrainees, traineeShares, trainingStarters } from "../src/core/traineefit";
 import { CUP_MAX_WIN_DROP } from "../src/core/trainingweek";
+import { suggestSubstitutions } from "../src/core/substitutions";
 import { DONE_FACTOR, TRAININGS, type WeekMinutes, trainingFor, weekFactor } from "../src/core/training";
 
 const hrf = parseHrf(readFileSync(new URL("./fixtures/team.hrf", import.meta.url), "utf8"));
@@ -39,6 +40,45 @@ describe("Vorgaben für Plätze im Optimierer", () => {
     expect(pos).toHaveLength(11);
     expect(full(pos.find((p) => p.playerId === short)!.role)).toBe(true);
     expect(pos.filter((p) => full(p.role)).some((p) => trained.includes(p.playerId))).toBe(false);
+  });
+});
+
+describe("Halbzeitwechsel: mehr Trainees als Plätze", () => {
+  const [a, b, c, d, e] = byPm.slice(0, 5).map((p) => p.id);
+  const pos = (role: number, playerId: number) => ({ role, playerId, behaviour: 0 }) as FieldPosition;
+  const im = [pos(107, a), pos(108, b), pos(109, c)];
+  const base = { training: t, before: new Map<number, WeekMinutes>(), stars: new Map([[a, 3], [b, 2], [c, 1], [d, 1]]), allowBruised: true };
+  it("der Trainee mit den wenigsten Sternen teilt zur Halbzeit, ★★★ spielt durch", () => {
+    expect(traineeShares(im, hrf.players, base)).toEqual([{ playerOut: c, playerIn: d, role: 109, minute: 45 }]);
+    const many = traineeShares(im, hrf.players, { ...base, stars: new Map([[a, 3], [b, 3], [c, 3], [d, 1]]) });
+    expect(many).toEqual([]);
+  });
+  it("genug Plätze, schon trainiert, „Nicht trainieren“ oder noch ein Spiel in der Woche: kein Wechsel", () => {
+    expect(traineeShares(im, hrf.players, { ...base, stars: new Map([[a, 3], [b, 2], [c, 1]]) })).toEqual([]);
+    expect(traineeShares(im, hrf.players, { ...base, before: new Map([[d, { full: 90, partly: 0, sources: [] }]]) })).toEqual([]);
+    expect(traineeShares(im, hrf.players, { ...base, exclude: new Set([d]) })).toEqual([]);
+    expect(traineeShares(im, hrf.players, { ...base, later: 3 })).toEqual([]);
+  });
+  it("fehlen nur noch 30 Minuten, wird gewechselt, sobald er fertig ist", () => {
+    const m = (id: number) => new Map([[id, { full: 60, partly: 0, sources: [] }]]);
+    expect(traineeShares(im, hrf.players, { ...base, before: m(c) })[0]).toMatchObject({ playerOut: c, minute: 30 });
+    expect(traineeShares(im, hrf.players, { ...base, before: m(d) })[0]).toMatchObject({ playerIn: d, minute: 60 });
+  });
+  it("der Einwechselspieler sitzt auf der Bank und der Wechsel steht im Vorschlag, auch bei geschützten Startern", () => {
+    const shares = traineeShares(im, hrf.players, base);
+    const bench = benchForShares({ innerMidfield: e }, shares);
+    expect(bench.innerMidfield).toBe(d);
+    const byId = new Map(hrf.players.map((p) => [p.id, p]));
+    for (const mode of ["sieg", "einsatz"] as const) {
+      const s = suggestSubstitutions({ lineup: { positions: im, bench, tactic: 0 }, byId, mode, training: t, protect: new Set([a, b, c]), shares });
+      expect(s).toHaveLength(1);
+      expect(s[0]).toMatchObject({ playerOut: c, playerIn: d, minute: 45, standing: -1, reason: "training" });
+    }
+  });
+  it("Elf gegen den Gegner: überzählige Trainees stehen nicht auf Plätzen ohne Training", () => {
+    const many = new Map(field.filter((p) => !trained.includes(p.id)).slice(0, 5).map((p, i) => [p.id, i < 2 ? 3 : 1]));
+    const r = run(2, { stars: many, before: new Map(), share: true });
+    for (const x of r.pick.positions) if (many.has(x.playerId)) expect(trainingFor(x.role, t)).not.toBe("keins");
   });
 });
 
