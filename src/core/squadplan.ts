@@ -65,6 +65,8 @@ export const PLAN_WEEKS = 32;
 export const TALENT_MAX_AGE = 22;
 /** … und erreicht in zwei Saisons mindestens diesen Anteil an den Stammspielern seines Mannschaftsteils */
 export const TALENT_SHARE = 0.85;
+/** Ein junger Stammspieler ist nur Talent, wenn er in zwei Saisons mindestens so viel stärker wird */
+export const TALENT_STARTER_GROWTH = 1.03;
 /** Ersatz zählt ab diesem Anteil am schwächsten Stammspieler als brauchbar (gleichwertig ab 85 %) */
 export const USABLE_BACKUP = 0.6;
 
@@ -83,6 +85,8 @@ export interface PlannedPlayer {
   laterTrained?: number;
   /** hat im B-Kader einen Trainingsplatz im Freundschaftsspiel */
   trainingSlot: boolean;
+  /** junger Spieler, der fast Stammspieler-Niveau erreicht, egal welche Rolle er heute hat; Anteil in zwei Saisons */
+  talent?: { group: LineupSector; share: number; withTraining: boolean };
   /** als künftiger Trainer vorgesehen, auch wenn er gerade eine andere Rolle hat (Stamm, Ersatz, B-Kader, Talent) */
   futureCoach: boolean;
   /** nur vorgeschlagen, noch nicht vom Nutzer übernommen */
@@ -161,7 +165,8 @@ const avg = (xs: number[]) => (xs.length ? xs.reduce((s, x) => s + x, 0) / xs.le
  *    Sperre), besetzt mit dem Stärksten von heute, sofern er einsetzbar ist.
  * 4. B-Kader fürs Freundschaftsspiel: die Ersatzleute plus Trainees bis 11 Spieler (mit Torwart), Trainees nach
  *    Nutzen aus dem aktuellen Training. Junge Spieler, die in zwei Saisons fast Stammspieler-Niveau erreichen,
- *    sind Talente. Der Rest ist überzählig: kein Platz in Liga, Ersatz, B-Kader oder Zukunft, kostet aber Gehalt.
+ *    sind Talente (`talent`), auch wenn sie schon spielen oder im B-Kader stehen; nur wer sonst keine Rolle hat, steht mit
+ *    der Rolle „Talent“ in der Liste. Der Rest ist überzählig: kein Platz in Liga, Ersatz, B-Kader oder Zukunft, kostet aber Gehalt.
  */
 export function planWholeSquad(players: Player[], positions: FieldPosition[], projection: (p: Player) => ProjectionPoint[], opts: SquadPlanOptions = {}): SquadPlan {
   const byId = new Map(players.map((p) => [p.id, p]));
@@ -248,13 +253,26 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
 
   const groupOf = (p: Player) =>
     starterGroup.get(p.id) ?? backupOf.get(p.id) ?? used.filter((g) => allowed(p, g)).reduce((a, b) => (rel(p, b) > rel(p, a) ? b : a), used.find((g) => allowed(p, g)) ?? used[0]);
+  // Talent: gemessen an den Stammspielern in zwei Saisons, zuerst im eigenen Mannschaftsteil, sonst dort, wo er am
+  // weitesten kommt. Ein Stammspieler misst sich auch an sich selbst, daher muss er zusätzlich spürbar wachsen.
+  const startersLaterOf = new Map(used.map((g) => [g, avg(players.filter((p) => starterGroup.get(p.id) === g).map((p) => laterV(p, g)))]));
+  const talentOf = (p: Player, home: LineupSector): PlannedPlayer["talent"] => {
+    if (p.age > TALENT_MAX_AGE) return undefined;
+    const fits = used
+      .filter((g) => allowed(p, g) && startersLaterOf.get(g)! > 0)
+      .map((g) => ({ g, potential: Math.max(laterV(p, g), trainedV(p, g) ?? 0) }))
+      .filter((x) => x.potential >= (starterGroup.has(p.id) ? TALENT_STARTER_GROWTH : 1) * nowV(p, x.g))
+      .map((x) => ({ group: x.g, share: x.potential / startersLaterOf.get(x.g)!, withTraining: x.potential > laterV(p, x.g) }))
+      .filter((x) => x.share >= TALENT_SHARE)
+      .sort((a, b) => b.share - a.share);
+    return fits.find((x) => x.group === home) ?? fits[0];
+  };
   const planned: PlannedPlayer[] = [];
   const groups: GroupNeed[] = [];
   for (const g of used) {
     const members = players.filter((p) => groupOf(p) === g);
     const starters = members.filter((p) => starterGroup.get(p.id) === g);
     const weakest = Math.max(1e-6, Math.min(...starters.map((p) => nowV(p, g))));
-    const startersLater = avg(starters.map((p) => laterV(p, g)));
     const make = (p: Player, role: SquadRole, reason: string): PlannedPlayer => ({
       player: p,
       group: g,
@@ -266,6 +284,7 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
       reason,
       laterTrained: trainedV(p, g),
       trainingSlot: trainees.has(p.id),
+      talent: talentOf(p, g),
       futureCoach: !!isCoach(p),
       coachSuggested: isProposal(p),
     });
@@ -282,8 +301,7 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
     const surplus: PlannedPlayer[] = [];
     for (const p of rest) {
       const share = nowV(p, g) / weakest;
-      const potential = Math.max(laterV(p, g), trainedV(p, g) ?? 0);
-      const isTalent = p.age <= TALENT_MAX_AGE && startersLater > 0 && potential >= TALENT_SHARE * startersLater && potential > nowV(p, g);
+      const talent = talentOf(p, g);
       // Ersatz laut Verteilung oben (kurz Verletzte bis 2 Wochen zählen mit)
       if (backupOf.get(p.id) === g) {
         backups.push(make(p, "backup", `${pct(share)} des schwächsten Stammspielers.`));
@@ -294,19 +312,19 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
             : g === "goal"
               ? "Torwart fürs Freundschaftsspiel."
               : opts.training && trainees.has(p.id)
-                ? `Spielt im Freundschaftsspiel und bekommt dort „${opts.training.name}“-Training.`
+                ? `Fürs Freundschaftsspiel eingeplant, Kandidat für einen „${opts.training.name}“-Trainingsplatz.`
                 : opts.training
                   ? "Füllt die Elf im Freundschaftsspiel auf, ohne Trainingsplatz."
                   : "Spielt im Freundschaftsspiel.";
         bsquad.push(make(p, "bsquad", why));
-      } else if (isTalent) {
+      } else if (talent) {
         talents.push(
           make(
             p,
             "talent",
-            potential > laterV(p, g)
-              ? `${p.age} Jahre, mit Training in zwei Saisons ${pct(potential / startersLater)} der Stammspieler (ohne ${pct(laterV(p, g) / startersLater)}); bekommt noch keinen Trainingsplatz.`
-              : `${p.age} Jahre, in zwei Saisons ${pct(laterV(p, g) / startersLater)} der Stammspieler.`,
+            talent.withTraining
+              ? `${p.age} Jahre, mit Training in zwei Saisons ${pct(talent.share)} der Stammspieler (ohne ${pct(laterV(p, talent.group) / startersLaterOf.get(talent.group)!)}); bekommt noch keinen Trainingsplatz.`
+              : `${p.age} Jahre, in zwei Saisons ${pct(talent.share)} der Stammspieler.`,
           ),
         );
       } else if (isCoach(p)) {
@@ -392,12 +410,12 @@ export function planWholeSquad(players: Player[], positions: FieldPosition[], pr
       players: list.map((x) => x.player.id),
     });
   }
-  const talents = planned.filter((x) => x.role === "talent");
+  const talents = planned.filter((x) => x.talent).sort((a, b) => b.talent!.share - a.talent!.share);
   if (talents.length)
     actions.push({
       kind: "develop",
       title: `${talents.length} ${talents.length === 1 ? "Talent" : "Talente"} halten und trainieren`,
-      text: `${talents.map((x) => `${x.player.name} (${x.player.age}, ${GROUP_DE[x.group]})`).join(", ")}. Sie sind heute noch keine Ersatzleute, wachsen aber in zwei Saisons fast auf Stammspieler-Niveau.`,
+      text: `${talents.map((x) => `${x.player.name} (${x.player.age}, ${GROUP_DE[x.talent!.group]})`).join(", ")}. Sie erreichen in zwei Saisons mindestens ${pct(TALENT_SHARE)} der Stammspieler. Nicht verkaufen.`,
       players: talents.map((x) => x.player.id),
     });
 

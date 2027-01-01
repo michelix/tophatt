@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-3.0-or-later
 // Copyright © 2026 michelix
-// Trainee-Sterne und künftige Trainer in der Oberfläche: Vorschlag, eigene Wahl (im Browser gespeichert), Anzeige am Namen.
+// Trainee-Sterne und künftige Trainer in der Oberfläche: Automatik, eigene Wahl (im Browser gespeichert), Anzeige am Namen.
 
-import { type StarRating, type Stars, effectiveStars, nextOwnStars } from "../core/trainees";
+import { type StarRating, type Stars, effectiveStars, pickStars } from "../core/trainees";
 import type { Hrf } from "../core/model";
 import { type TrainerCandidate, staffFromHrf, suggestCoach } from "../core/staff";
 import { esc } from "./html";
@@ -42,11 +42,15 @@ const ownCoaches = readIds(COACH_KEY);
 /** abgelehnte Trainer-Vorschläge */
 const noCoaches = readIds(NO_COACH_KEY);
 
-export function setSuggestedStars(m: Map<number, StarRating>) {
+/** Spieler auf „Nicht trainieren“: nie Trainee, auch mit eigenen Sternen */
+let blocked: ReadonlySet<number> = new Set();
+
+export function setSuggestedStars(m: Map<number, StarRating>, noTrain: ReadonlySet<number> = new Set()) {
   suggested = m;
+  blocked = noTrain;
 }
 
-export const starsOf = (id: number): Stars => effectiveStars(id, suggested, own);
+export const starsOf = (id: number): Stars => (blocked.has(id) ? 0 : effectiveStars(id, suggested, own));
 export const hasOwnStars = (id: number) => id in own;
 
 /** Sterne aller Spieler mit mindestens einem Stern (für die Planung) */
@@ -60,17 +64,19 @@ export function starMap(): Map<number, number> {
   return out;
 }
 
-/** Klick: Vorschlag → 0 → 1 → 2 → 3 → Vorschlag */
-export function cycleStars(id: number) {
-  const next = nextOwnStars(own[id]);
-  if (next === undefined) delete own[id];
-  else own[id] = next;
+/** eigene Sterne (Spieler → 0–3), für die Automatik */
+export const ownStars = (): Readonly<Record<number, number>> => own;
+
+/** Klick auf den n-ten Stern; n = 0: zurück zur Automatik */
+export function clickStar(id: number, n: Stars) {
+  if (n === 0) delete own[id];
+  else own[id] = pickStars(n, starsOf(id));
   write(STARS_KEY, own);
 }
 
 const n = (s: number) => `${s} ${s === 1 ? "Stern" : "Sterne"}`;
 
-/** Alle eigenen Sterne verwerfen (zurück zum Vorschlag); liefert den alten Stand fürs Rückgängigmachen */
+/** Alle eigenen Sterne verwerfen (zurück zur Automatik); liefert den alten Stand fürs Rückgängigmachen */
 export function resetOwnStars(): Record<number, number> {
   const old = { ...own };
   for (const k of Object.keys(own)) delete own[Number(k)];
@@ -86,25 +92,27 @@ export function restoreOwnStars(old: Record<number, number>) {
 export function starTitle(id: number): string {
   const s = starsOf(id);
   const r = suggested.get(id);
-  const sugg = r ? ` Vorschlag: ${n(r.stars)}. ${r.reason}` : "";
+  const sugg = r ? ` Automatik: ${n(r.stars)}. ${r.reason}` : "";
   if (hasOwnStars(id)) return `${s ? `Von dir: ${n(s)}.` : "Von dir: kein Trainee."}${sugg}`;
-  return r && r.stars ? `Vorschlag: ${n(r.stars)}. ${r.reason}` : "Kein Trainee.";
+  return r && r.stars ? `Automatik: ${n(r.stars)}. ${r.reason}` : "Kein Trainee.";
 }
 
 /**
- * Sterne am Namen: gefüllt = von dir, hohl = Vorschlag. Mit `click` ein Knopf zum Weiterschalten
- * (ohne Sterne dann ein blasser Stern als Ziel).
+ * Sterne am Namen. Mit `click` drei Knöpfe: Der n-te Stern setzt genau n Sterne. Von dir geänderte haben dahinter ↺
+ * (zurück zur Automatik).
  */
 export function starHtml(id: number, click = false): string {
   const s = starsOf(id);
   const mine = hasOwnStars(id);
-  if (!s && !click) return "";
-  const sym = s ? (mine ? "★" : "☆").repeat(s) : "☆";
-  const cls = `tstar${mine ? " own" : ""}${s ? "" : " none"}`;
-  const title = esc(starTitle(id) + (click ? " Klick ändert." : ""));
-  return click
-    ? `<button type="button" class="${cls}" data-star="${id}" title="${title}" aria-label="${title}">${sym}</button>`
-    : `<span class="${cls}" title="${title}">${sym}</span>`;
+  const title = esc(starTitle(id));
+  if (!click) return s ? `<span class="tstar" title="${title}">${"★".repeat(s)}</span>` : "";
+  if (blocked.has(id)) return `<span class="sub" title="Steht in der Trainingswoche auf „Nicht trainieren“.">nicht trainieren</span>`;
+  const btn = (k: number) => {
+    const label = esc(k === s ? "Kein Trainee" : n(k));
+    return `<button type="button" class="${k <= s ? "on" : ""}" data-star="${id}:${k}" aria-label="${label}" aria-pressed="${k <= s}">★</button>`;
+  };
+  const back = mine ? `<button type="button" class="auto" data-star="${id}:0" title="Zurück zur Automatik" aria-label="Zurück zur Automatik">↺</button>` : "";
+  return `<span class="tstars" role="group" aria-label="Trainee-Sterne" title="${title}">${[1, 2, 3].map(btn).join("")}${back}</span>`;
 }
 
 /** Künftige Trainer: eigener Spieler aus der Trainer-Planung (Trainer aus dem Kader) plus eigene Markierung */

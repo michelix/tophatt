@@ -237,6 +237,26 @@ describe("Talente mit Training", () => {
     expect(x.laterTrained).toBeUndefined();
   });
 
+  it("Talente zählen auch, wenn sie schon eine andere Rolle haben (früher „Talent (0)“)", () => {
+    const b = base.players.find((x) => x.role === "bsquad" && x.group !== "goal" && x.player.age <= 21)!.player;
+    const p = planWholeSquad(hrf.players, positions, flat(), { training: t, trainedProjection: flat({ [b.id]: 4 }) });
+    const x = p.players.find((y) => y.player.id === b.id)!;
+    expect(x.role).toBe("bsquad");
+    expect(x.talent?.withTraining).toBe(true);
+    const ids = p.players.filter((y) => y.talent).map((y) => y.player.id);
+    expect(ids).toContain(b.id);
+    expect([...p.actions.find((a) => a.kind === "develop")!.players].sort()).toEqual([...ids].sort());
+    // ein junger Stammspieler, der nicht wächst, misst sich nur an sich selbst und ist kein Talent
+    expect(p.players.some((y) => y.role === "starter" && y.talent)).toBe(false);
+    const html = planViewHtml(p, [], "deiner Aufstellung", "talent", { slot: (id) => (id === b.id ? { full: false, where: "Freundschaftsspiel" } : null) });
+    expect(html).toContain(`Talent (${ids.length})`);
+    const table = html.slice(html.indexOf('class="sp-table"'), html.indexOf("</table>"));
+    expect(table).toContain(`data-detail="${b.id}"`);
+    // Trainingsplatz als Wort statt als Dreieck
+    expect(table).toContain(">halb</span>");
+    expect(html).not.toContain("△");
+  });
+
   it("B-Kader mit Trainingsplatz bleibt B-Kader", () => {
     const b = base.players.find((x) => x.role === "bsquad" && x.group !== "goal" && x.player.age <= 21)!;
     expect(b).toBeDefined();

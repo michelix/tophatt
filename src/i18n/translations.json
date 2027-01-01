@@ -2154,12 +2154,6 @@
    "Calcolato con la previsione partite di HO (10 attacchi, possesso dal centrocampo, occasione da attacco contro difesa, contropiede), 3000 partite simulate ciascuna, tutte con atteggiamento Normale.",
    "Obliczone predykcją meczu z HO (10 ataków, posiadanie z pomocy, szansa z ataku przeciw obronie, kontry), po 3000 symulowanych meczów, wszystkie z nastawieniem Normalnym."
   ],
-  "Berechnet nach {0}. Soll je Mannschaftsteil: Plätze plus ein Ersatz, denn in Hattrick ermüdet niemand, Ersatz braucht es nur bei Verletzung oder Sperre. Ersatz ist, wer heute mindestens {1} % des schwächsten Stammspielers erreicht, jeder nur einmal. B-Kader: {2} Spieler fürs Freundschaftsspiel (nur in Wochen ohne Pokalspiel), der Ersatz und ein Torwart gehören dazu, die übrigen Plätze bekommen die Spieler mit dem größten Nutzen aus dem aktuellen Training, wie in der Trainingswoche; eigene Zuordnungen und „Nicht trainieren“ von dort gelten auch hier. Talent: bis {3} Jahre und in zwei Saisons mindestens {4} % der Stammspieler. Überzählig: weder Stamm, Ersatz, B-Kader noch Talent. Stärke = HO-Positionsstärke, in zwei Saisons mit Training und Altersabbau wie in der Spielerentwicklung.": [
-   "Calculated from {0}. Target per area: places plus one backup, because nobody tires in Hattrick; backups are only needed for injuries or suspensions. A backup reaches at least {1} % of the weakest starter today, each player only once. B squad: {2} players for the friendly (only in weeks without a cup match); the backups and a keeper belong to it, the remaining places go to the players who gain most from the current training, as in the training week; your own assignments and “Don't train” from there apply here too. Talent: up to {3} years and at least {4} % of the starters in two seasons. Surplus: neither starter, backup, B squad nor talent. Strength = HO position rating, in two seasons with training and ageing as in player development.",
-   "Calculado según {0}. Objetivo por línea: puestos más un suplente, porque en Hattrick nadie se cansa; los suplentes solo hacen falta por lesión o sanción. Suplente es quien alcanza hoy al menos el {1} % del titular más débil, cada uno solo una vez. Plantilla B: {2} jugadores para el amistoso (solo en semanas sin partido de copa); los suplentes y un portero forman parte, los puestos restantes son para los jugadores que más aprovechan el entrenamiento actual, como en la semana de entrenamiento; tus asignaciones y «No entrenar» de allí también valen aquí. Talento: hasta {3} años y al menos el {4} % de los titulares en dos temporadas. Sobrante: ni titular, ni suplente, ni plantilla B, ni talento. Fuerza = valoración de posición de HO, en dos temporadas con entrenamiento y declive por edad como en el desarrollo.",
-   "Calcolato in base a {0}. Obiettivo per reparto: posti più una riserva, perché in Hattrick nessuno si stanca; le riserve servono solo per infortuni o squalifiche. Riserva è chi oggi raggiunge almeno il {1} % del titolare più debole, ognuno una sola volta. Rosa B: {2} giocatori per l'amichevole (solo nelle settimane senza partita di coppa); ne fanno parte le riserve e un portiere, i posti restanti vanno ai giocatori che traggono più beneficio dall'allenamento attuale, come nella settimana di allenamento; le tue assegnazioni e «Non allenare» da lì valgono anche qui. Talento: fino a {3} anni e almeno il {4} % dei titolari tra due stagioni. In esubero: né titolare, né riserva, né rosa B, né talento. Forza = valutazione di ruolo di HO, tra due stagioni con allenamento e calo d'età come nello sviluppo.",
-   "Obliczono wg {0}. Cel na formację: miejsca plus jeden rezerwowy, bo w Hattricku nikt się nie męczy; rezerwowi są potrzebni tylko przy kontuzji lub zawieszeniu. Rezerwowy osiąga dziś co najmniej {1} % najsłabszego podstawowego, każdy tylko raz. Kadra B: {2} zawodników na mecz towarzyski (tylko w tygodniach bez meczu pucharowego); należą do niej rezerwowi i bramkarz, pozostałe miejsca dostają zawodnicy, którzy najwięcej zyskują na obecnym treningu, jak w tygodniu treningowym; twoje przydziały i „Nie trenować” stamtąd obowiązują też tutaj. Talent: do {3} lat i za dwa sezony co najmniej {4} % podstawowych. Zbędny: ani podstawowy, ani rezerwowy, ani kadra B, ani talent. Siła = ocena pozycji HO, za dwa sezony z treningiem i spadkiem wieku jak w rozwoju zawodników."
-  ],
   "Berechnet nach {1} (wie die Seite Schwachstellen): „Jetzt“ zeigt genau diese Stammspieler. Später bleiben sie auf ihren Plätzen, bis ein anderer Spieler dort stärker ist und als Nachfolger übernimmt. Der Trend in Prozent vergleicht mit „Jetzt“. Zahl = durchschnittliche Positionsstärke der Stammspieler (HO-Formel), Alter zum jeweiligen Zeitpunkt. Training und Altersabbau wie in der Spielerentwicklung; Form und Erfahrung bleiben gleich.": [
    "Calculated from {1} (like the Weak spots page): “Now” shows exactly these regulars. Later they stay in their places until another player is stronger there and takes over as successor. The percentage trend compares with “Now”. Number = average position strength of the regulars (HO formula), age at the given time. Training and age decline as in Player development; form and experience stay the same.",
    "Calculado a partir de {1} (como la página Puntos débiles): «Ahora» muestra exactamente a estos titulares. Después siguen en sus puestos hasta que otro jugador sea más fuerte allí y los releve. La tendencia en porcentaje se compara con «Ahora». Número = fuerza media en el puesto de los titulares (fórmula de HO), edad en cada momento. Entrenamiento y declive por edad como en Evolución de jugadores; forma y experiencia no cambian.",
@@ -10248,12 +10242,6 @@
    "Portiere per l'amichevole.",
    "Bramkarz na mecz towarzyski."
   ],
-  "Spielt im Freundschaftsspiel und bekommt dort „{0}“-Training.": [
-   "Plays in the friendly and gets “{0}” training there.",
-   "Juega el amistoso y recibe allí entrenamiento de «{0}».",
-   "Gioca l'amichevole e lì riceve l'allenamento «{0}».",
-   "Gra w meczu towarzyskim i dostaje tam trening „{0}”."
-  ],
   "Spielt im Freundschaftsspiel.": [
    "Plays in the friendly.",
    "Juega el amistoso.",
@@ -10547,12 +10535,6 @@
    "Aplicar esta división a la semana de entrenamiento",
    "Applica questa suddivisione alla settimana di allenamento",
    "Zastosuj ten podział w tygodniu treningowym"
-  ],
-  "Stammspieler → A, Ersatz und B-Kader → B, alle anderen → –. Eigene Sterne gehen zurück auf den Vorschlag.": [
-   "Starters → A, backups and B squad → B, everyone else → –. Your own stars go back to the suggestion.",
-   "Titulares → A, suplentes y plantilla B → B, el resto → –. Tus estrellas vuelven a la sugerencia.",
-   "Titolari → A, riserve e rosa B → B, tutti gli altri → –. Le tue stelle tornano alla proposta.",
-   "Podstawowi → A, rezerwowi i kadra B → B, pozostali → –. Twoje gwiazdki wracają do propozycji."
   ],
   "Einteilung übernommen: A, B und – wie in der Kaderplanung.": [
    "Split applied: A, B and – as in squad planning.",
@@ -10943,12 +10925,6 @@
    "sin estrellas asignadas",
    "nessuna stella assegnata",
    "brak przyznanych gwiazdek"
-  ],
-  "Talente bis {0} Jahre werden mit vollem Training im aktuellen Vereinstraining gerechnet (außer „Nicht trainieren“). „kein Trainingsplatz“: Er wird nur mit Training so gut, bekommt aber noch keins; nimm ihn in den B-Kader oder gib ihm einen Stern. Zahl in Klammern bzw. „mit Training“: Stärke in zwei Saisons mit vollem Training.": [
-   "Talents up to {0} years are calculated with full training in the club's current training (except “Do not train”). “no training slot”: he only gets this good with training but isn't getting any yet; move him to the B squad or give him a star. Number in brackets or “with training”: strength in two seasons with full training.",
-   "Los talentos de hasta {0} años se calculan con entrenamiento completo en el entrenamiento actual del club (excepto «No entrenar»). «sin plaza de entrenamiento»: solo llega a ese nivel entrenando, pero aún no entrena; pásalo al equipo B o dale una estrella. Número entre paréntesis o «con entrenamiento»: fuerza dentro de dos temporadas con entrenamiento completo.",
-   "I talenti fino a {0} anni sono calcolati con allenamento completo nell'allenamento attuale del club (tranne «Non allenare»). «nessun posto di allenamento»: diventa così forte solo allenandosi, ma non si allena ancora; mettilo nella squadra B o dagli una stella. Numero tra parentesi o «con allenamento»: forza tra due stagioni con allenamento completo.",
-   "Talenty do {0} lat są liczone z pełnym treningiem w obecnym treningu klubu (oprócz „Nie trenować”). „brak miejsca treningowego”: osiągnie ten poziom tylko z treningiem, ale jeszcze go nie dostaje; przenieś go do składu B lub daj mu gwiazdkę. Liczba w nawiasie lub „z treningiem”: siła za dwa sezony z pełnym treningiem."
   ],
   "{0} Jahre, mit Training in zwei Saisons {1} der Stammspieler (ohne {2}); bekommt noch keinen Trainingsplatz.": [
    "{0} years, with training {1} of the starters in two seasons (without {2}); no training slot yet.",
@@ -13314,12 +13290,6 @@
    "Miglior candidato allenatore della rosa: possibile fino al livello {0}. Esperienza {1}, leadership {2}. Come allenatore non gioca più. Puoi accettare o rifiutare nella scheda del giocatore.",
    "Najlepszy kandydat na trenera w kadrze: możliwe do poziomu {0}. Doświadczenie {1}, przywództwo {2}. Jako trener przestaje być zawodnikiem. Przyjąć lub odrzucić możesz na karcie zawodnika."
   ],
-  "Trainee-Sterne: ☆ = Vorschlag. So viele Spieler bis {0} Jahre, wie es pro Woche volle Trainingsplätze gibt, gereiht danach, wo die trainierte Fertigkeit nach einer Saison vollem Training steht: das beste Drittel ★★★, dann ★★, dann ★. ★ = von dir gesetzt; ein Klick auf die Sterne schaltet weiter. Mehr Sterne bekommen im Freundschaftsspiel zuerst einen Trainingsplatz. Künftiger Trainer: in der Trainer-Planung als Trainer aus dem Kader gewählt oder auf der Spielerkarte markiert; er ist nie überzählig. Trainer-Vorschlag: Hast du keinen gewählt, schlägt TopHatt den Spieler vor, der eine höhere Trainerstufe erreicht als dein jetziger Trainer; bei gleicher Stufe zählt die bessere Führung.": [
-   "Trainee stars: ☆ = suggestion. As many players up to {0} years as there are full training places per week, ranked by where the trained skill stands after one season of full training: the best third ★★★, then ★★, then ★. ★ = set by you; clicking the stars cycles them. More stars get a training place in the friendly first. Future coach: chosen in the coach planning as a coach from the squad or marked on the player card; never surplus. Coach suggestion: if you haven't chosen one, TopHatt suggests the player who can reach a higher coach level than your current coach; at equal level, better leadership counts.",
-   "Estrellas de aprendiz: ☆ = sugerencia. Tantos jugadores de hasta {0} años como puestos de entrenamiento completo hay por semana, ordenados según dónde quede la habilidad entrenada tras una temporada de entrenamiento completo: el mejor tercio ★★★, luego ★★, luego ★. ★ = elegido por ti; un clic en las estrellas las cambia. Más estrellas reciben antes un puesto de entrenamiento en el amistoso. Futuro entrenador: elegido en la planificación del entrenador como entrenador de la plantilla o marcado en la ficha del jugador; nunca sobrante. Entrenador sugerido: si no has elegido ninguno, TopHatt sugiere al jugador que puede alcanzar un nivel de entrenador superior al actual; a igual nivel cuenta el mejor liderazgo.",
-   "Stelle allievo: ☆ = proposta. Tanti giocatori fino a {0} anni quanti sono i posti di allenamento completo a settimana, ordinati in base a dove arriva l’abilità allenata dopo una stagione di allenamento completo: il terzo migliore ★★★, poi ★★, poi ★. ★ = scelto da te; un clic sulle stelle le cambia. Più stelle ricevono prima un posto di allenamento nell’amichevole. Futuro allenatore: scelto nella pianificazione dell’allenatore come allenatore dalla rosa o segnato nella scheda giocatore; mai in esubero. Allenatore suggerito: se non ne hai scelto uno, TopHatt suggerisce il giocatore che può raggiungere un livello superiore al tuo allenatore attuale; a parità di livello conta la leadership migliore.",
-   "Gwiazdki wychowanków: ☆ = propozycja. Tylu zawodników do {0} lat, ile jest pełnych miejsc treningowych w tygodniu, uszeregowanych według tego, gdzie trenowana umiejętność będzie po jednym sezonie pełnego treningu: najlepsza trzecia część ★★★, potem ★★, potem ★. ★ = twój wybór; kliknięcie gwiazdek je zmienia. Więcej gwiazdek dostaje pierwsze miejsce treningowe w meczu towarzyskim. Przyszły trener: wybrany w planowaniu trenera jako trener z kadry lub oznaczony na karcie zawodnika; nigdy zbędny. Propozycja trenera: jeśli nikogo nie wybrano, TopHatt proponuje zawodnika, który może osiągnąć wyższy poziom trenera niż obecny; przy równym poziomie liczy się lepsze przywództwo."
-  ],
   "{0} % der Stammspieler": [
    "{0}% of the starters",
    "{0} % de los titulares",
@@ -13883,6 +13853,180 @@
    "Deja la actitud en normal: en un amistoso no hay partido de la temporada.",
    "Lascia l’atteggiamento su normale: in un’amichevole non esiste la partita della stagione.",
    "Zostaw nastawienie normalne: w meczu towarzyskim nie ma meczu sezonu."
+  ],
+  "Trainee-Sterne": [
+   "Trainee stars",
+   "Estrellas de aprendiz",
+   "Stelle allievo",
+   "Gwiazdki wychowanków"
+  ],
+  "Trainee-Sterne vergibt TopHatt automatisch.": [
+   "TopHatt gives trainee stars automatically.",
+   "TopHatt reparte las estrellas de aprendiz automáticamente.",
+   "TopHatt assegna le stelle allievo automaticamente.",
+   "TopHatt przyznaje gwiazdki wychowanków automatycznie."
+  ],
+  "1 Spieler von dir geändert": [
+   "1 player changed by you",
+   "1 jugador cambiado por ti",
+   "1 giocatore modificato da te",
+   "1 zawodnik zmieniony przez ciebie"
+  ],
+  "{0} Spieler von dir geändert": [
+   "{0} players changed by you",
+   "{0} jugadores cambiados por ti",
+   "{0} giocatori modificati da te",
+   "Zawodnicy zmienieni przez ciebie: {0}"
+  ],
+  "Alle auf automatisch": [
+   "Set all to automatic",
+   "Todos en automático",
+   "Tutti in automatico",
+   "Wszyscy na automatyczne"
+  ],
+  "Alle Trainee-Sterne sind wieder automatisch.": [
+   "All trainee stars are automatic again.",
+   "Todas las estrellas de aprendiz vuelven a ser automáticas.",
+   "Tutte le stelle allievo sono di nuovo automatiche.",
+   "Wszystkie gwiazdki wychowanków są znowu automatyczne."
+  ],
+  "von dir geändert": [
+   "changed by you",
+   "cambiado por ti",
+   "modificato da te",
+   "zmienione przez ciebie"
+  ],
+  "Zurück zur Automatik": [
+   "Back to automatic",
+   "Volver a automático",
+   "Torna ad automatico",
+   "Wróć do automatycznych"
+  ],
+  "Automatik: {0} Sterne.": [
+   "Automatic: {0} stars.",
+   "Automático: {0} estrellas.",
+   "Automatico: {0} stelle.",
+   "Automatycznie: gwiazdki {0}."
+  ],
+  "Automatik: {0} Stern.": [
+   "Automatic: {0} star.",
+   "Automático: {0} estrella.",
+   "Automatico: {0} stella.",
+   "Automatycznie: {0} gwiazdka."
+  ],
+  "Stammspieler → A, Ersatz und B-Kader → B, alle anderen → –. Eigene Sterne gehen zurück auf automatisch.": [
+   "Starters → A, backups and B squad → B, everyone else → –. Your own stars go back to automatic.",
+   "Titulares → A, suplentes y equipo B → B, los demás → –. Tus estrellas vuelven a automático.",
+   "Titolari → A, riserve e squadra B → B, tutti gli altri → –. Le tue stelle tornano ad automatico.",
+   "Podstawowi → A, rezerwowi i skład B → B, pozostali → –. Twoje gwiazdki wracają do automatycznych."
+  ],
+  "keiner kommt nah genug an die Stammspieler": [
+   "nobody gets close enough to the starters",
+   "nadie se acerca lo suficiente a los titulares",
+   "nessuno si avvicina abbastanza ai titolari",
+   "nikt nie zbliża się wystarczająco do podstawowych"
+  ],
+  "{0}. Sie erreichen in zwei Saisons mindestens {1} der Stammspieler. Nicht verkaufen.": [
+   "{0}. In two seasons they reach at least {1} of the starters. Do not sell.",
+   "{0}. En dos temporadas alcanzan al menos el {1} de los titulares. No vender.",
+   "{0}. Tra due stagioni raggiungono almeno il {1} dei titolari. Non vendere.",
+   "{0}. Za dwa sezony osiągną co najmniej {1} podstawowych. Nie sprzedawać."
+  ],
+  "So wird gerechnet": [
+   "How this is calculated",
+   "Cómo se calcula",
+   "Come viene calcolato",
+   "Jak to jest liczone"
+  ],
+  "Berechnet nach {0}. Stärke = HO-Positionsstärke, in zwei Saisons mit Training und Altersabbau wie in der Spielerentwicklung.": [
+   "Calculated from {0}. Strength = HO position strength, in two seasons with training and age decline as in player development.",
+   "Calculado según {0}. Fuerza = fuerza por posición de HO, en dos temporadas con entrenamiento y declive por edad como en el desarrollo de jugadores.",
+   "Calcolato in base a {0}. Forza = forza nel ruolo di HO, tra due stagioni con allenamento e calo per età come nello sviluppo dei giocatori.",
+   "Obliczono wg {0}. Siła = siła na pozycji z HO, za dwa sezony z treningiem i spadkiem z wiekiem jak w rozwoju zawodników."
+  ],
+  "Einer je Mannschaftsteil, mit heute mindestens {0} % des schwächsten Stammspielers.": [
+   "One per area, with at least {0} % of the weakest starter today.",
+   "Uno por línea, hoy con al menos el {0} % del titular más débil.",
+   "Una per reparto, oggi con almeno il {0} % del titolare più debole.",
+   "Jeden na formację, dziś z co najmniej {0} % najsłabszego podstawowego."
+  ],
+  "{0} Spieler fürs Freundschaftsspiel: der Ersatz, ein Torwart und die Spieler mit dem größten Trainingsnutzen. Eigene Zuordnungen und „Nicht trainieren“ aus der Trainingswoche gelten auch hier.": [
+   "{0} players for the friendly: the backups, a keeper and the players who gain most from training. Your own assignments and “Do not train” from the training week apply here too.",
+   "{0} jugadores para el amistoso: los suplentes, un portero y los que más aprovechan el entrenamiento. Tus asignaciones y «No entrenar» de la semana de entrenamiento también valen aquí.",
+   "{0} giocatori per l'amichevole: le riserve, un portiere e quelli che traggono più vantaggio dall'allenamento. Le tue assegnazioni e «Non allenare» della settimana di allenamento valgono anche qui.",
+   "{0} zawodników na mecz towarzyski: rezerwowi, bramkarz i ci, którzy najwięcej zyskują na treningu. Twoje przydziały i „Nie trenować” z tygodnia treningowego obowiązują też tutaj."
+  ],
+  "Bis {0} Jahre und mit vollem Training in zwei Saisons mindestens {1} % der Stammspieler. Talent kann auch sein, wer schon Stammspieler, Ersatz oder im B-Kader ist.": [
+   "Up to {0} years and, with full training, at least {1} % of the starters in two seasons. Starters, backups and B squad players can be talents too.",
+   "Hasta {0} años y, con entrenamiento completo, al menos el {1} % de los titulares en dos temporadas. También puede ser talento quien ya es titular, suplente o del equipo B.",
+   "Fino a {0} anni e, con allenamento pieno, almeno il {1} % dei titolari tra due stagioni. Può essere un talento anche chi è già titolare, riserva o nella squadra B.",
+   "Do {0} lat i z pełnym treningiem co najmniej {1} % podstawowych za dwa sezony. Talentem może być też ktoś, kto już jest podstawowym, rezerwowym lub w składzie B."
+  ],
+  "Bis {0} Jahre. Es gibt so viele Trainees wie volle Trainingsplätze pro Woche, gereiht nach der trainierten Fertigkeit in einer Saison: das beste Drittel ★★★, dann ★★, dann ★.": [
+   "Up to {0} years. There are as many trainees as full training slots per week, ranked by the trained skill in one season: the best third ★★★, then ★★, then ★.",
+   "Hasta {0} años. Hay tantos aprendices como puestos de entrenamiento completo por semana, ordenados por la habilidad entrenada dentro de una temporada: el mejor tercio ★★★, luego ★★, luego ★.",
+   "Fino a {0} anni. Ci sono tanti allievi quanti posti di allenamento pieno a settimana, ordinati per l'abilità allenata tra una stagione: il terzo migliore ★★★, poi ★★, poi ★.",
+   "Do {0} lat. Wychowanków jest tylu, ile pełnych miejsc treningowych w tygodniu, według trenowanej umiejętności za jeden sezon: najlepsza trzecia część ★★★, potem ★★, potem ★."
+  ],
+  "In der Trainer-Planung gewählt oder auf der Spielerkarte vorgemerkt, nie überzählig. Hast du keinen gewählt, schlägt TopHatt den besten Kandidaten vor.": [
+   "Chosen in the coach planning or marked on the player card, never surplus. If you haven't chosen one, TopHatt suggests the best candidate.",
+   "Elegido en la planificación del entrenador o marcado en la ficha del jugador, nunca sobra. Si no has elegido ninguno, TopHatt propone al mejor candidato.",
+   "Scelto nella pianificazione dell'allenatore o segnato sulla scheda del giocatore, mai in esubero. Se non hai scelto nessuno, TopHatt propone il candidato migliore.",
+   "Wybrany w planowaniu trenera lub zaznaczony na karcie zawodnika, nigdy nie jest zbędny. Jeśli nikogo nie wybrano, TopHatt proponuje najlepszego kandydata."
+  ],
+  "Hat keine dieser Aufgaben, kostet aber Gehalt.": [
+   "Has none of these jobs but still costs wages.",
+   "No tiene ninguna de estas funciones, pero cuesta sueldo.",
+   "Non ha nessuno di questi compiti, ma costa stipendio.",
+   "Nie ma żadnego z tych zadań, ale kosztuje pensję."
+  ],
+  "Talent: in zwei Saisons {0} % der Stammspieler ({1}).": [
+   "Talent: {0} % of the starters in two seasons ({1}).",
+   "Talento: {0} % de los titulares en dos temporadas ({1}).",
+   "Talento: {0} % dei titolari tra due stagioni ({1}).",
+   "Talent: {0} % podstawowych za dwa sezony ({1})."
+  ],
+  "Talent: mit Training in zwei Saisons {0} % der Stammspieler ({1}).": [
+   "Talent: with training, {0} % of the starters in two seasons ({1}).",
+   "Talento: con entrenamiento, {0} % de los titulares en dos temporadas ({1}).",
+   "Talento: con allenamento, {0} % dei titolari tra due stagioni ({1}).",
+   "Talent: z treningiem {0} % podstawowych za dwa sezony ({1})."
+  ],
+  "Mehr Sterne heißt: zuerst einen Trainingsplatz. Du musst nichts tun. Willst du es anders, klick auf den ersten, zweiten oder dritten Stern; noch ein Klick auf denselben nimmt alle weg. Die übrigen Sterne passt TopHatt dann an.": [
+   "More stars means a training slot first. You don't have to do anything. If you want it differently, click the first, second or third star; clicking the same one again removes them all. TopHatt then adjusts the other stars.",
+   "Más estrellas significa tener antes un puesto de entrenamiento. No tienes que hacer nada. Si lo quieres de otra forma, haz clic en la primera, segunda o tercera estrella; otro clic en la misma las quita todas. TopHatt ajusta entonces las demás estrellas.",
+   "Più stelle significa avere prima un posto di allenamento. Non devi fare nulla. Se vuoi cambiare, fai clic sulla prima, seconda o terza stella; un altro clic sulla stessa le toglie tutte. TopHatt adatta poi le altre stelle.",
+   "Więcej gwiazdek oznacza pierwszeństwo do miejsca treningowego. Nie musisz nic robić. Jeśli chcesz inaczej, kliknij pierwszą, drugą lub trzecią gwiazdkę; ponowne kliknięcie tej samej usuwa wszystkie. TopHatt dostosuje wtedy pozostałe gwiazdki."
+  ],
+  "Fürs Freundschaftsspiel eingeplant, Kandidat für einen „{0}“-Trainingsplatz.": [
+   "Planned for the friendly, candidate for a “{0}” training slot.",
+   "Previsto para el amistoso, candidato a un puesto de entrenamiento de «{0}».",
+   "Previsto per l'amichevole, candidato a un posto di allenamento «{0}».",
+   "Przewidziany na mecz towarzyski, kandydat na miejsce treningowe „{0}”."
+  ],
+  "Training diese Woche": [
+   "Training this week",
+   "Entrenamiento esta semana",
+   "Allenamento questa settimana",
+   "Trening w tym tygodniu"
+  ],
+  "voll = spielt auf einer Position mit vollem Training. halb = nur teilweise wirksame Position oder zu wenig Minuten. – = kein Training.": [
+   "full = plays in a position with full training. half = position with partial effect or too few minutes. – = no training.",
+   "completo = juega en una posición con entrenamiento completo. media = posición de efecto parcial o pocos minutos. – = sin entrenamiento.",
+   "pieno = gioca in un ruolo con allenamento pieno. metà = ruolo con effetto parziale o pochi minuti. – = nessun allenamento.",
+   "pełny = gra na pozycji z pełnym treningiem. połowa = pozycja z częściowym efektem lub za mało minut. – = brak treningu."
+  ],
+  "automatisch vergeben": [
+   "assigned automatically",
+   "asignadas automáticamente",
+   "assegnate automaticamente",
+   "przyznane automatycznie"
+  ],
+  "Steht in der Trainingswoche auf „Nicht trainieren“.": [
+   "Listed under “Do not train” in the training week.",
+   "Está en «No entrenar» en la semana de entrenamiento.",
+   "È in «Non allenare» nella settimana di allenamento.",
+   "Jest na liście „Nie trenować” w tygodniu treningowym."
   ]
  }
 }
