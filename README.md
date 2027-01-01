@@ -200,8 +200,10 @@ Chart with a forecast from HO's training model, age decline, and a hint when it 
 The whole squad against what you need (places plus one backup per place): surplus players with wages, gaps and average
 age at a glance. “What to do” lists the steps: close a gap (with a stand-in from the squad or a search profile), find
 successors for declining starters, sell surplus players. Per team section every player appears exactly once, with a role
-(starter, backup, B squad, surplus) and strength today and in two seasons; talents are marked in addition. TopHatt assigns
-trainee stars automatically, one click changes them.
+(starter, backup, B squad, surplus) and strength today and in two seasons; talents are marked in addition. TopHatt sorts
+everyone into A squad (league eleven), B squad (second match of the week: backups, trainees, talents), waiting list and
+release, and says what comes next for each player. The whole app uses this division. Trainee stars are assigned
+automatically too, one click changes either.
 
 ![Squad planning](docs/img/en/kaderplanung.png)
 </details>

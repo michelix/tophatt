@@ -564,7 +564,6 @@ main .tiles.show{display:grid}
 .tstars button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
 .toast.undo{display:flex;align-items:center;gap:10px}
 .toast.undo .linkbtn{color:var(--bg);font-weight:700;text-decoration:underline}
-.sp-apply{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:6px 0 10px}
 .sp-slot{font-size:12px;font-weight:600;white-space:nowrap}
 .sp-slot.full{color:var(--good-ink)}.sp-slot.half{color:var(--warning-ink)}
 .sp-talent{font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;border:1px solid var(--good);color:var(--good-ink);white-space:nowrap}
@@ -591,9 +590,13 @@ main .tiles.show{display:grid}
 .flow-legend .tr-legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 3px 0 6px;vertical-align:-2px;border:2px solid #ffd25a;background:rgba(255,210,90,.25)}
 .flow-legend .tr-legend i.tr-none{border-color:#ff5a4a;background:rgba(255,90,74,.32)}
 @media (max-width:600px){.trpill{font-size:9px;padding:0 4px;line-height:14px}.trpill .trw{display:none}}
-.sp-filter{margin:6px 0 10px;flex-wrap:wrap}
 .sp-table td.num>span{white-space:nowrap}
-.sp-table td.sub{font-size:12px;max-width:340px;min-width:240px}
+.sp-table td.sp-next{font-size:13px;min-width:240px;max-width:380px}
+/* Handy: jeder Spieler als Block, Name und B/– oben, darunter der nächste Schritt und die Sterne */
+@media (max-width:600px){.sp-sec thead{display:none}.sp-sec .sp-table,.sp-sec tbody{display:block}.sp-sec tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.sp-sec .sp-table td{display:none;border:0;padding:0 6px;text-align:left}.sp-sec .sp-table td:first-child,.sp-sec .sp-table td.sp-kd,.sp-sec .sp-table td.sp-next,.sp-sec .sp-table td.sp-st{display:block;min-width:0;max-width:none}.sp-sec .sp-table td.sp-kd{grid-area:1/2}.sp-sec .sp-table td.sp-next,.sp-sec .sp-table td.sp-st{grid-column:1/-1}.sp-sec .pname-link{text-align:left}}
+.sp-sec{margin:22px 0}.sp-sec h3{margin:0 0 2px}.sp-sec>.sub{margin:0 0 6px}
+.sp-actions li.lineup{border-left-color:var(--brand)}.sp-actions li.lineup>i{background:var(--brand);color:var(--brand-ink)}
+.sp-role.injured{border-color:var(--critical);color:var(--critical)}
 .sp-table tr.surplus td:first-child{box-shadow:inset 3px 0 0 var(--serious)}
 .sp-table tr.talent td:first-child{box-shadow:inset 3px 0 0 var(--good)}
 .sp-timeline{margin:18px 0 8px}

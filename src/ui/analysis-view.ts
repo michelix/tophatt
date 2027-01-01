@@ -8,15 +8,17 @@ import { RATING_SECTORS, type RatingSector, type SectorRatings, ratingLabel } fr
 import { TRAININGS } from "../core/training";
 import { advise } from "../core/advisor";
 import { assessSectors } from "../core/weakness";
-import { planSquad } from "../core/squad";
+import { type GroupPlan, planSquad } from "../core/squad";
 import { completeLineup, formationCode } from "../core/editor";
 import { searchProfiles } from "../core/scouting";
-import { planWholeSquad } from "../core/squadplan";
+import { type SquadPlan, type SquadPlanOptions, planWholeSquad } from "../core/squadplan";
 import { coachStaff, futureCoaches, starMap, suggestedCoach } from "./stars";
 import { LED_GREEN, LED_RED, setBoard } from "./boards";
 import { esc, ratingHtml, statusChip } from "./html";
 import { $, state, teamState, app } from "./app-state";
 import { sameLineup, manualEval } from "./lineup-editor";
+import { leagueChoice } from "./trainingweek-view";
+import { readJson, readText, writeText } from "./storage";
 
 export const STATUS_LABEL = { critical: ["!", "Schwach"], warning: ["–", "Ausbaufähig"], good: ["✓", "Solide"], serious: ["↓", ""] } as const;
 
@@ -40,22 +42,87 @@ export function updateAnalysis() {
   const lineup = B.positions === state.league!.lineup.positions ? state.league!.lineup : { positions: B.positions, bench: completeLineup(B.positions, hrf.players, state.settings, $<HTMLInputElement>("#bruised").checked).bench };
   state.advice = advise(hrf.players, lineup, state.settings, team, hrf.team.trainingType, weakSet);
   state.adviceLineup = { starters: new Set(lineup.positions.map((p) => p.playerId)), bench: new Set(Object.values(lineup.bench ?? {}) as number[]) };
-  // Kaderplanung auf derselben Grundlage wie die Schwachstellen (normalerweise deine Aufstellung)
-  state.planBasis = B.label;
   state.plans = state.projection ? planSquad(hrf.players, { positions: B.positions }, state.projection) : [];
   refreshSquadPlan();
 }
 
-/** Kaderplanung neu, auch wenn sich nur B-Kader-Zuordnung oder „Nicht trainieren“ ändern */
+const LEAGUE_KEY = "tophatt.leagueLineup";
+/**
+ * Elf, nach der A- und B-Kader eingeteilt werden: deine Liga-Aufstellung. Steht gerade ein Pokal- oder Freundschaftsspiel
+ * an (oder stellt der Editor nur aus B-Kader bzw. Ungespielten auf), gilt die zuletzt gezeigte Liga-Elf weiter, sonst
+ * würde jede Aufstellung fürs zweite Spiel die Kader umwerfen.
+ */
+function leagueBasis(): { label: string; positions: FieldPosition[] } | null {
+  const hrf = state.hrf;
+  if (!hrf || !state.league) return null;
+  const m = state.match;
+  const has = new Set(hrf.players.map((p) => p.id));
+  const complete = (ps: FieldPosition[]) => ps.length === 11 && ps.every((p) => has.has(p.playerId));
+  if ((!m || m.type === 1 || m.type === 2) && state.pool === "all" && complete(state.manual)) {
+    const json = JSON.stringify(state.manual);
+    if (readText(LEAGUE_KEY) !== json) writeText(LEAGUE_KEY, json, true);
+    return { label: "deiner Liga-Aufstellung", positions: state.manual };
+  }
+  const saved = readJson<unknown>(LEAGUE_KEY, null);
+  if (Array.isArray(saved) && saved.every((p) => typeof p?.playerId === "number" && typeof p?.role === "number") && complete(saved as FieldPosition[]))
+    return { label: "deiner letzten Liga-Aufstellung", positions: saved as FieldPosition[] };
+  return { label: "der besten Liga-Elf", positions: leagueChoice()?.pick.positions ?? state.league.lineup.positions };
+}
+
+let memo: { hrf: unknown; projection: unknown; trained: unknown; key: string; plan: SquadPlan; auto: SquadPlan; timeline: GroupPlan[]; label: string } | null = null;
+/**
+ * Die eine Kadereinteilung der App (A-Kader, B-Kader, Rest) samt Kaderplanung. `auto` ist dieselbe ohne eigene Zuordnungen.
+ * Gerechnet wird nur, wenn sich Liga-Elf, Sterne, eigene Zuordnungen oder Daten geändert haben.
+ */
+export function division() {
+  const hrf = state.hrf;
+  const B = leagueBasis();
+  if (!hrf || !B || !state.projection) return null;
+  const coach = suggestedCoach(hrf);
+  const stars = starMap();
+  const coaches = futureCoaches();
+  const key = JSON.stringify([B.label, B.positions.map((p) => [p.playerId, p.role]), state.squadOwn, [...state.noTrain], [...stars], [...coaches], coach?.id]);
+  if (memo && memo.hrf === hrf && memo.projection === state.projection && memo.trained === state.projectionTrained && memo.key === key) return memo;
+  const run = (own: typeof state.squadOwn) => planWholeSquad(hrf.players, B.positions, state.projection!, planOptions(own));
+  const plan = run(state.squadOwn);
+  memo = {
+    hrf,
+    projection: state.projection,
+    trained: state.projectionTrained,
+    key,
+    plan,
+    auto: Object.keys(state.squadOwn).length ? run({}) : plan,
+    timeline: planSquad(hrf.players, { positions: B.positions }, state.projection),
+    label: B.label,
+  };
+  return memo;
+}
+
+function planOptions(own: typeof state.squadOwn): SquadPlanOptions {
+  const hrf = state.hrf!;
+  const coach = suggestedCoach(hrf);
+  return {
+    training: TRAININGS[hrf.team.trainingType],
+    own,
+    exclude: state.noTrain,
+    stars: starMap(),
+    futureCoaches: futureCoaches(),
+    suggestedCoach: coach ? { id: coach.id, maxLevel: coach.maxLevel, currentLevel: coachStaff(hrf).level } : undefined,
+    trainedProjection: state.projectionTrained ?? undefined,
+  };
+}
+
+/** Kaderplanung neu, auch wenn sich nur die eigene Zuordnung oder „Nicht trainieren“ ändern */
 export function refreshSquadPlan() {
   const hrf = state.hrf;
   const B = weakBasis();
   if (!hrf || !B) return;
-  const coach = suggestedCoach(hrf);
-  state.squadPlan = state.projection
-    ? planWholeSquad(hrf.players, B.positions, state.projection, { training: TRAININGS[hrf.team.trainingType], own: state.squadOwn, exclude: state.noTrain, stars: starMap(), futureCoaches: futureCoaches(), suggestedCoach: coach ? { id: coach.id, maxLevel: coach.maxLevel, currentLevel: coachStaff(hrf).level } : undefined, trainedProjection: state.projectionTrained ?? undefined })
-    : null;
-  state.profiles = searchProfiles(hrf.players, state.weak, state.plans, state.squadPlan);
+  const d = division();
+  state.squadPlan = d?.plan ?? null;
+  // Suchprofile gehören zu den Schwachstellen: auf deren Seite kann eine andere Formation gewählt sein
+  const same = d && state.weakBasis === "mine";
+  const forProfiles = same || !state.projection ? state.squadPlan : planWholeSquad(hrf.players, B.positions, state.projection, planOptions(state.squadOwn));
+  state.profiles = searchProfiles(hrf.players, state.weak, state.plans, forProfiles);
 }
 
 /** Grundlage der Schwachstellen: eigene Elf, automatischer Vorschlag oder beste Elf einer Formation */

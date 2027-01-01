@@ -4,7 +4,7 @@ import { parseHrf } from "../src/core/hrf";
 import { type Player, Role, defaultMatchSettings } from "../src/core/model";
 import { HATSTATS_OBJECTIVE, optimizeLineup } from "../src/core/optimizer";
 import { DEV_SKILLS, type ProjectionPoint } from "../src/core/development";
-import { B_SIZE, TALENT_MAX_AGE, planWholeSquad, tiersFromPlan } from "../src/core/squadplan";
+import { B_SIZE, TALENT_MAX_AGE, nextStep, planWholeSquad, tiersFromPlan } from "../src/core/squadplan";
 import { planViewHtml } from "../src/ui/plan-view";
 import { TRAININGS, trainingPriority } from "../src/core/training";
 
@@ -21,6 +21,9 @@ const flat =
     const now = Object.fromEntries(DEV_SKILLS.map((s) => [s, p[s]])) as ProjectionPoint["values"];
     return [{ week: 0, age: p.age, ageDays: p.ageDays, values: now }, ...Array.from({ length: 32 }, (_, i) => ({ week: i + 1, age: p.age + (i >= 15 ? 1 : 0), ageDays: p.ageDays, values }))];
   };
+
+/** Abschnitt der Seite (a, b, wait, hurt, coach, sell), leer, wenn es ihn nicht gibt */
+const section = (html: string, key: string) => html.split("<section ").find((x) => x.startsWith(`class="sp-sec ${key}"`))?.split("</section>")[0] ?? "";
 
 describe("Kaderplanung für den ganzen Kader", () => {
   const plan = planWholeSquad(hrf.players, positions, flat());
@@ -49,7 +52,7 @@ describe("Kaderplanung für den ganzen Kader", () => {
     expect(b.length).toBeLessThanOrEqual(B_SIZE);
     expect(b.some((x) => x.group === "goal")).toBe(true);
     // kein überzähliger Feldspieler hat mehr Trainingsnutzen als ein Trainee im Feld; gibt es ihn, ist der B-Kader voll
-    const trainees = p.players.filter((x) => x.role === "bsquad" && x.group !== "goal" && x.player.injury <= 2);
+    const trainees = p.players.filter((x) => x.role === "bsquad" && x.group !== "goal" && x.player.injury <= 2 && !x.talent);
     const rest = p.players.filter((x) => x.role === "surplus" && x.group !== "goal" && x.player.injury <= 2);
     if (rest.length) expect(b.length).toBe(B_SIZE);
     if (trainees.length && rest.length)
@@ -106,16 +109,14 @@ describe("Kaderplanung für den ganzen Kader", () => {
     }
   });
 
-  it("rückt der künftige Trainer als Auffüller in den B-Kader, steht er weiter unter „Künftiger Trainer“", () => {
+  it("rückt der künftige Trainer als Auffüller in den B-Kader, bleibt er dort gekennzeichnet", () => {
     const t = TRAININGS[8];
     const base = planWholeSquad(hrf.players, positions, flat(), { training: t });
     const coach = base.players.find((x) => x.role === "bsquad" && x.group !== "goal")!.player;
-    const html = planViewHtml(planWholeSquad(hrf.players, positions, flat(), { training: t, futureCoaches: new Set([coach.id]) }), [], "deiner Aufstellung", "coach");
-    expect(html).toContain("Künftiger Trainer (1)");
-    const table = html.slice(html.indexOf('class="sp-table"'), html.indexOf("</table>"));
-    expect(table).toContain(`data-detail="${coach.id}"`);
-    expect(table.match(/<tr class=/g)!.length).toBe(1);
-    expect(table).toContain("sp-coach");
+    const html = planViewHtml(planWholeSquad(hrf.players, positions, flat(), { training: t, futureCoaches: new Set([coach.id]) }), [], "deiner Aufstellung");
+    const row = section(html, "b").split("<tr ").find((r) => r.includes(`data-detail="${coach.id}"`))!;
+    expect(row).toContain("sp-coach");
+    expect(section(html, "coach")).toBe("");
   });
 
   it("vorgeschlagener Trainer: nie überzählig, begründet, als Schritt genannt und als Vorschlag gekennzeichnet", () => {
@@ -128,8 +129,8 @@ describe("Kaderplanung für den ganzen Kader", () => {
     expect(x.coachSuggested).toBe(true);
     expect(x.reason).toContain("bis Stufe 5");
     expect(p.actions.find((a) => a.kind === "coach")!.players).toEqual([inB.id]);
-    const html = planViewHtml(p, [], "deiner Aufstellung", "coach");
-    expect(html).toContain("Künftiger Trainer (1)");
+    const html = planViewHtml(p, [], "deiner Aufstellung");
+    expect(section(html, "coach")).toContain(`data-detail="${inB.id}"`);
     expect(html).toContain("Trainer-Vorschlag");
     // eigene Wahl: kein Vorschlag, kein Schritt
     const own = planWholeSquad(hrf.players, positions, flat(), { training: t, exclude: new Set([inB.id]), futureCoaches: new Set([inB.id]) });
@@ -248,9 +249,8 @@ describe("Talente mit Training", () => {
     expect([...p.actions.find((a) => a.kind === "develop")!.players].sort()).toEqual([...ids].sort());
     // ein junger Stammspieler, der nicht wächst, misst sich nur an sich selbst und ist kein Talent
     expect(p.players.some((y) => y.role === "starter" && y.talent)).toBe(false);
-    const html = planViewHtml(p, [], "deiner Aufstellung", "talent", { slot: (id) => (id === b.id ? { full: false, where: "Freundschaftsspiel" } : null) });
-    expect(html).toContain(`Talent (${ids.length})`);
-    const table = html.slice(html.indexOf('class="sp-table"'), html.indexOf("</table>"));
+    const html = planViewHtml(p, [], "deiner Aufstellung", { slot: (id) => (id === b.id ? { full: false, where: "Freundschaftsspiel" } : null) });
+    const table = section(html, "b");
     expect(table).toContain(`data-detail="${b.id}"`);
     // Trainingsplatz als Wort statt als Dreieck
     expect(table).toContain(">halb</span>");
@@ -264,5 +264,67 @@ describe("Talente mit Training", () => {
     const x = p.players.find((y) => y.player.id === b.player.id)!;
     expect(x.role).toBe("bsquad");
     expect(x.trainingSlot).toBe(true);
+  });
+});
+
+describe("Einteilung in A- und B-Kader", () => {
+  const t = TRAININGS[8];
+  const mid = hrf.players.find((p) => p.keeper < p.playmaking && !positions.some((x) => x.playerId === p.id))!;
+  const clone = (id: number, extra: Partial<Player> = {}): Player => ({ ...mid, id, name: `Neu ${id}`, age: 19, injury: -1, transferListed: false, ...extra });
+  // acht Auffüller mit viel Trainingsnutzen, damit der B-Kader sicher voll ist
+  const crowd = Array.from({ length: 8 }, (_, i) => clone(910000 + i, { age: 24, playmaking: 6, defending: 1, winger: 1, passing: 1, scoring: 1 }));
+  const role = (p: ReturnType<typeof planWholeSquad>, id: number) => p.players.find((x) => x.player.id === id)!.role;
+  const kid = clone(920000, { age: 17, keeper: 1, playmaking: 1, defending: 2, winger: 2, passing: 2, scoring: 1, setPieces: 1, form: 5, experience: 1 });
+  const players = [...hrf.players, ...crowd, kid];
+
+  it("ein Talent ohne Sterne kommt vor Auffüllern mit mehr Trainingsnutzen in den B-Kader (Fall Wildmann)", () => {
+    const before = planWholeSquad(players, positions, flat(), { training: t });
+    expect(role(before, kid.id)).toBe("surplus");
+    const p = planWholeSquad(players, positions, flat(), { training: t, trainedProjection: flat({ [kid.id]: 12 }) });
+    expect(role(p, kid.id)).toBe("bsquad");
+    expect(tiersFromPlan(p).get(kid.id)).toBe("B");
+    expect([...tiersFromPlan(p).values()].filter((x) => x === "B")).toHaveLength(B_SIZE);
+  });
+  it("gibt es mehr Talente als Plätze, warten die übrigen; Sterne gehen vor", () => {
+    const kids = Array.from({ length: 14 }, (_, i) => clone(930000 + i, { age: 17, playmaking: 2, defending: 3, winger: 1, passing: 1, scoring: 1 }));
+    const grow = flat(Object.fromEntries(kids.map((k) => [k.id, 6])));
+    const last = kids[13].id;
+    const p = planWholeSquad([...hrf.players, ...kids], positions, flat(), { training: t, trainedProjection: grow, stars: new Map([[last, 1]]) });
+    expect(role(p, last)).toBe("bsquad");
+    const wait = p.players.filter((x) => x.role === "talent");
+    expect(wait.length).toBeGreaterThan(0);
+    expect(nextStep(wait[0], null)).toContain("Warteliste");
+    expect(section(planViewHtml(p, [], "deiner Aufstellung"), "wait")).toContain("Warteliste");
+  });
+  it("eigene Wahl: B gilt immer, auch über 11 hinaus; – auch für den Ersatz; A zählt nicht", () => {
+    const base = planWholeSquad(players, positions, flat(), { training: t });
+    const own = Object.fromEntries([...crowd, kid].map((p) => [p.id, "B" as const]));
+    const p = planWholeSquad(players, positions, flat(), { training: t, own });
+    for (const x of [...crowd, kid]) expect(tiersFromPlan(p).get(x.id)).toBe("B");
+    const backup = base.players.find((x) => x.role === "backup")!.player.id;
+    const q = planWholeSquad(players, positions, flat(), { training: t, own: { [backup]: "R", [kid.id]: "A" } });
+    expect(tiersFromPlan(q).get(backup)).toBe("R");
+    expect(tiersFromPlan(q).get(kid.id)).toBe("R");
+  });
+  it("Transferliste: nie im B-Kader; lange verletzt: eigener Abschnitt statt „Abgeben“", () => {
+    const listed = clone(940000, { playmaking: 9, transferListed: true });
+    const hurt = clone(940001, { age: 27, playmaking: 9, injury: 5 });
+    const p = planWholeSquad([...players, listed, hurt], positions, flat(), { training: t, stars: new Map([[listed.id, 3]]) });
+    expect(role(p, listed.id)).toBe("surplus");
+    expect(p.players.find((x) => x.player.id === listed.id)!.reason).toContain("Transferliste");
+    expect(role(p, hurt.id)).toBe("injured");
+    expect(p.actions.find((a) => a.kind === "sell")?.players ?? []).not.toContain(hurt.id);
+  });
+  it("meldet, wenn jemand außerhalb der Elf deutlich stärker ist", () => {
+    const ace = clone(950000, { playmaking: 15, form: 7, stamina: 8 });
+    const p = planWholeSquad([...hrf.players, ace], positions, flat(), { training: t });
+    const a = p.actions.find((x) => x.kind === "lineup" && x.group === "innerMidfield")!;
+    expect(a.players[0]).toBe(ace.id);
+    const weak = p.players.find((x) => x.player.id === a.players[1])!;
+    expect(nextStep(weak, { full: true })).toContain("ist stärker");
+  });
+  it("jeder Spieler hat einen nächsten Schritt", () => {
+    const p = planWholeSquad(players, positions, flat(), { training: t });
+    for (const x of p.players) for (const s of [undefined, null, { full: true }, { full: false }]) expect(nextStep(x, s, 0).length).toBeGreaterThan(8);
   });
 });

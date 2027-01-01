@@ -15,12 +15,14 @@ import { esc, statusChip } from "./html";
 import { $, fmtDate, fmtDateTime, state, bruisedOk, playersById, teamState, toast, app } from "./app-state";
 import { SECTOR_TRAIN_DE } from "./labels";
 import { editorChanged, formationPositions, resetLineupOptions, renderLineup, tokenFace } from "./lineup-editor";
-import { refreshSquadPlan } from "./analysis-view";
+import { division, refreshSquadPlan } from "./analysis-view";
+import { tiersFromPlan } from "../core/squadplan";
 import { readText, writeText } from "./storage";
 
 // --- Trainingswoche (A-/B-Kader, Liga + zweites Spiel) -------------------------------------------------
 
-export const SQUAD_KEY = "tophatt.kader";
+export const SQUAD_KEY = "tophatt.kader2";
+/** eigene Zuordnungen B / –; ältere (tophatt.kader) gelten nicht weiter: sie stammen meist aus dem Knopf „Einteilung übernehmen“ */
 export function loadOwnSquads(): Record<number, SquadTier> {
   try {
     const raw = readText(SQUAD_KEY);
@@ -64,23 +66,36 @@ export function leagueChoice(): LeagueChoice | null {
   return chooseLeagueFormation(state.formations, t, Number($<HTMLSelectElement>("#minExp").value));
 }
 
-/** Kaderzuordnung: Vorschlag (A = Ligaelf, B = Trainingsgruppe, Rest) plus eigene Änderungen */
+/** Einteilung in A- und B-Kader, dieselbe wie auf der Seite Kaderplanung; eigene Änderungen gehen vor */
 export function squadTiers(): Map<number, SquadTier> {
+  const d = division();
+  if (d) return tiersFromPlan(d.plan);
   const hrf = state.hrf;
   if (!hrf) return new Map();
-  const t = TRAININGS[hrf.team.trainingType];
-  const lc = leagueChoice();
-  const ids = (lc ? lc.pick.positions : (state.league?.lineup.positions ?? [])).map((p) => p.playerId);
-  return suggestSquads(hrf.players, ids, t, state.squadOwn, state.noTrain, starMap());
+  return suggestSquads(hrf.players, (state.league?.lineup.positions ?? []).map((p) => p.playerId), TRAININGS[hrf.team.trainingType], {}, state.noTrain, starMap());
 }
 
-/** Kaderzuordnung ohne eigene Änderungen (zum Vergleichen) */
+/** dieselbe Einteilung ohne eigene Änderungen (zum Vergleichen) */
 export function suggestedTiers(): Map<number, SquadTier> {
-  const own = state.squadOwn;
-  state.squadOwn = {};
-  const s = squadTiers();
-  state.squadOwn = own;
-  return s;
+  const d = division();
+  return d ? tiersFromPlan(d.auto) : squadTiers();
+}
+
+/** Eigene Zuordnung setzen; entspricht sie der automatischen, gilt wieder die Automatik */
+export function setOwnTier(id: number, tier: SquadTier) {
+  if (tier === "A") return;
+  if (suggestedTiers().get(id) === tier) delete state.squadOwn[id];
+  else state.squadOwn[id] = tier;
+  saveOwnSquads();
+}
+
+/** Knöpfe B / –; wer in der Liga-Elf steht, ist im A-Kader, das ändert man in der Aufstellung */
+export function tierButtons(id: number, tier: SquadTier, attr: string): string {
+  if (tier === "A") return `<span class="kd kd-A" title="Steht in der Liga-Elf. Das änderst du in der Aufstellung.">A</span>`;
+  const auto = suggestedTiers().get(id);
+  return (["B", "R"] as SquadTier[])
+    .map((x) => `<button type="button" class="kd-btn kd-${x}${tier === x ? " on" : ""}" ${attr}="${id}:${x}" aria-pressed="${tier === x}" title="${x === "B" ? "In den B-Kader" : "Nicht in den B-Kader"}${auto === x ? " (automatisch)" : ""}">${x === "R" ? "–" : x}</button>`)
+    .join("");
 }
 
 export let tierCache: Map<number, SquadTier> | null = null;
@@ -328,12 +343,10 @@ export function renderTrainingWeek() {
       .map((r) => {
         const p = r.player;
         const own = state.squadOwn[p.id];
-        const seg = (["A", "B", "R"] as SquadTier[])
-          .map((x) => `<button type="button" class="kd-btn kd-${x}${r.tier === x ? " on" : ""}" data-twtier="${p.id}:${x}" title="${TIER_NAME[x]}${suggested.get(p.id) === x ? " (Vorschlag)" : ""}">${x === "R" ? "–" : x}</button>`)
-          .join("");
+        const seg = tierButtons(p.id, r.tier, "data-twtier");
         return `<tr${state.noTrain.has(p.id) ? ' class="nt"' : ""}><td><span class="tw-name">${miniFace(p)}<button type="button" class="linkbtn pname-link" data-detail="${p.id}">${esc(p.name)}</button>${starHtml(p.id, true)}${own && own !== suggested.get(p.id) ? ` <span class="muted" title="von dir zugeordnet">✎</span>` : ""}</span></td><td>${p.age}</td><td>${p[t.skill]}</td>
           <td><span class="tw-nb" style="width:${Math.max(3, Math.round((56 * r.benefit) / maxB))}px" title="Trainingsnutzen ${r.benefit.toFixed(1)}"></span></td>
-          <td>${slot(r.leagueRole, r.playedSources)}</td><td>${slot(r.secondRole)}</td><td>${status(r)}</td><td class="kd-seg">${seg}</td></tr>`;
+          <td>${slot(r.leagueRole, r.playedSources)}</td><td>${slot(r.secondRole)}</td><td>${status(r)}</td><td><span class="kd-seg">${seg}</span></td></tr>`;
       })
       .join("")}</tbody></table></div>`;
   };
@@ -346,7 +359,7 @@ export function renderTrainingWeek() {
     <div class="card tw-card"><header><h3><span class="kd kd-B">B</span> B-Kader <span class="muted">Trainingsgruppe, ${count("B")}</span></h3></header>${table("B")}</div>
   </div>
   <div class="card tw-card"><header><h3><span class="kd kd-R">–</span> Rest <span class="muted">${count("R")}</span></h3>
-    <span class="sub">Vorschlag: A = Ligaelf, B = ein Torwart + die 10 mit dem größten Trainingsnutzen. ${ownCount ? `${ownCount} von dir geändert · <button type="button" class="linkbtn" id="twResetTiers">Vorschlag wiederherstellen</button>` : "Mit A / B / – änderst du die Zuordnung, sie bleibt gespeichert."}</span></header>${table("R")}</div>`;
+    <span class="sub">Dieselbe Einteilung wie in der <a href="#kaderplanung">Kaderplanung</a>: A = deine Liga-Elf, B = Ersatz, Trainees und Talente. ${ownCount ? `${ownCount} von dir geändert · <button type="button" class="linkbtn" id="twResetTiers">Vorschlag wiederherstellen</button>` : "Mit B / – änderst du sie."}</span></header>${table("R")}</div>`;
   const alert = forgot.length
     ? `<div class="tw-alert"><b>Nicht vergessen:</b> ${forgot
         .slice(0, 6)
@@ -435,10 +448,7 @@ export function initTrainingWeek() {
     const tierBtn = el.closest<HTMLElement>("[data-twtier]");
     if (tierBtn) {
       const [id, tier] = tierBtn.dataset.twtier!.split(":");
-      const sugg = suggestedTiers().get(Number(id));
-      if (sugg === tier) delete state.squadOwn[Number(id)];
-      else state.squadOwn[Number(id)] = tier as SquadTier;
-      saveOwnSquads();
+      setOwnTier(Number(id), tier as SquadTier);
       renderTrainingWeek();
       renderLineup();
       squadPlanChanged();

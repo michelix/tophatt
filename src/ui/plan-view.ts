@@ -2,26 +2,22 @@
 // Copyright © 2026 michelix
 // Seite Kaderplanung: ganzer Kader mit Rollen, Bedarf je Mannschaftsteil, Schritte, Zeitleiste der Stammbesetzung.
 
-import { ROLE_DE, type SquadPlan, type SquadRole, type PlannedPlayer, B_SIZE, USABLE_BACKUP, TALENT_MAX_AGE, TALENT_SHARE } from "../core/squadplan";
-import { GROUP_DE, GROUP_SHORT, type GroupPlan, BACKUP_SHARE } from "../core/squad";
+import { ROLE_DE, type SquadPlan, type SquadRole, type PlannedPlayer, B_SIZE, USABLE_BACKUP, TALENT_MAX_AGE, TALENT_SHARE, nextStep } from "../core/squadplan";
+import { GROUPS, GROUP_DE, GROUP_SHORT, type GroupPlan, BACKUP_SHARE } from "../core/squad";
 import { fixed, loc } from "../core/locale";
 import { STAR_MAX_AGE } from "../core/trainees";
+import type { SquadTier } from "../core/trainingweek";
 import { esc } from "./html";
-
-export type PlanFilter = SquadRole | "all";
 
 const euro = (v: number) => `${Math.round(v).toLocaleString(loc())} €`;
 const de1 = (x: number) => fixed(x, 1);
-const ROLE_ORDER: SquadRole[] = ["starter", "backup", "bsquad", "talent", "coach", "surplus"];
-/** Die Ersatzleute spielen im Freundschaftsspiel mit, gehören also auch zum B-Kader; Talente und künftige Trainer zählen mit jeder Rolle */
-const inFilter = (x: PlannedPlayer, f: PlanFilter) => f === "all" || x.role === f || (f === "bsquad" && x.role === "backup") || (f === "talent" && !!x.talent) || (f === "coach" && x.futureCoach);
 const STATUS: Record<string, [string, string, string]> = {
   gap: ["critical", "!", "Lücke"],
   thin: ["warning", "–", "dünn"],
   ok: ["good", "✓", "passt"],
   crowded: ["serious", "+", "zu viele"],
 };
-const ACTION_ICON: Record<string, string> = { fill: "!", successor: "↻", sell: "€", develop: "↑", coach: "T" };
+const ACTION_ICON: Record<string, string> = { lineup: "⇄", fill: "!", successor: "↻", sell: "€", develop: "↑", coach: "T" };
 
 /** Name als Link: öffnet die Spielerkarte (globaler Klick auf `data-detail`) */
 const nameLink = (id: number, text: string) => `<button type="button" class="linkbtn pname-link" data-detail="${id}">${esc(text)}</button>`;
@@ -52,12 +48,14 @@ export interface PlanUi {
   star?: StarFn;
   /** Trainingsplatz in dieser Woche (`where`: in welchem Spiel), null = keiner; fehlt ohne Trainingswoche */
   slot?: (id: number) => { full: boolean; where: string } | null;
-  /** so viele Spieler haben eigene statt automatischer Sterne */
-  changedStars?: number;
+  /** Sterne eines Spielers (0–3) */
+  stars?: (id: number) => number;
+  /** Knöpfe B / – */
+  tier?: (id: number, tier: SquadTier) => string;
+  /** bei so vielen Spielern hast du Sterne oder B-Kader selbst geändert */
+  changed?: number;
   /** Block „Trainingsplätze dieser Woche“ */
   week?: string;
-  /** Trainees (Spieler mit Sternen), stärkste zuerst */
-  trainees?: { id: number; name: string; stars: number }[];
 }
 
 function trend(now: number, later: number): string {
@@ -75,7 +73,7 @@ function bar(x: PlannedPlayer, max: number): string {
 
 function groupCard(g: SquadPlan["groups"][number]): string {
   const [cls, icon, label] = STATUS[g.status];
-  const members = [...g.starters, ...g.backups, ...g.bsquad, ...g.talents, ...g.coaches, ...g.surplus];
+  const members = [...g.starters, ...g.backups, ...g.bsquad, ...g.talents, ...g.coaches, ...g.injured, ...g.surplus];
   const max = Math.max(1e-6, ...members.flatMap((m) => [m.now, m.later]));
   const rows = members
     .map(
@@ -111,7 +109,17 @@ function timeline(P: GroupPlan[]): string {
   </details>`;
 }
 
-export function planViewHtml(plan: SquadPlan, timelinePlans: GroupPlan[], basis: string, filter: PlanFilter, ui: PlanUi = {}): string {
+/** Die Kader in der Reihenfolge der Seite: wozu ist er da, wer gehört hinein? */
+const SECTIONS: { key: string; title: string; about: string; tier: SquadTier; roles: SquadRole[] }[] = [
+  { key: "a", title: "A-Kader", about: "Spielt das Ligaspiel. Das ist deine Liga-Elf aus der Aufstellung.", tier: "A", roles: ["starter"] },
+  { key: "b", title: "B-Kader", about: "Spielt das zweite Spiel der Woche: der Ersatz der Liga-Elf, dann Trainees und Talente.", tier: "B", roles: ["backup", "bsquad"] },
+  { key: "wait", title: "Warteliste", about: "Talente, für die im B-Kader kein Platz ist.", tier: "R", roles: ["talent"] },
+  { key: "hurt", title: "Länger verletzt", about: "Gerade ohne Platz, aber kein Grund zum Verkaufen.", tier: "R", roles: ["injured"] },
+  { key: "coach", title: "Künftiger Trainer", about: "Spielt keine Rolle mehr im Kader, wird aber als Trainer gebraucht.", tier: "R", roles: ["coach"] },
+  { key: "sell", title: "Abgeben", about: "Wird weder in der Liga noch im zweiten Spiel gebraucht und ist kein Talent.", tier: "R", roles: ["surplus"] },
+];
+
+export function planViewHtml(plan: SquadPlan, timelinePlans: GroupPlan[], basis: string, ui: PlanUi = {}): string {
   star = ui.star ?? (() => "");
   const slot = ui.slot;
   const slotCell = (id: number) => {
@@ -120,63 +128,60 @@ export function planViewHtml(plan: SquadPlan, timelinePlans: GroupPlan[], basis:
   };
   const byId = new Map(plan.players.map((x) => [x.player.id, x.player.name]));
   const playerName = (id: number): [number, string] | null => (byId.has(id) ? [id, byId.get(id)!] : null);
-  const count = (r: SquadRole) => plan.players.filter((x) => x.role === r).length;
-  const inTab = (f: PlanFilter) => plan.players.filter((x) => inFilter(x, f)).length;
-  const surplus = count("surplus");
+  const inSection = (roles: SquadRole[]) => plan.players.filter((x) => roles.includes(x.role));
+  const surplus = inSection(["surplus"]).length;
+  const nB = inSection(["backup", "bsquad"]).length;
   const gaps = plan.groups.filter((g) => g.missing > 0);
   const tile = (k: string, v: string, sub: string, cls = "") => `<div class="tile fin-tile ${cls}"><div class="k">${k}</div><div class="v">${v}</div><div class="sub">${sub}</div></div>`;
-  const trainees = ui.trainees ?? [];
   const talents = plan.players.filter((x) => x.talent).sort((a, b) => b.talent!.share - a.talent!.share);
-  const changed = ui.changedStars ?? 0;
-  const starBar = `<div class="sp-stars card"><div><b>Trainee-Sterne vergibt TopHatt automatisch.</b> <span class="sub">Mehr Sterne heißt: zuerst einen Trainingsplatz. Du musst nichts tun. Willst du es anders, klick auf den ersten, zweiten oder dritten Stern; noch ein Klick auf denselben nimmt alle weg. Die übrigen Sterne passt TopHatt dann an.</span></div>${
-    changed ? `<div class="sp-starsreset"><span>${changed === 1 ? "1 Spieler von dir geändert" : `${changed} Spieler von dir geändert`}</span> <button type="button" class="btn" data-starreset>Alle auf automatisch</button></div>` : ""
-  }</div>`;
+  const changed = ui.changed ?? 0;
   const kpis = `<div class="tiles show sp-kpis">
-    ${tile("Kader", `${plan.size} Spieler`, `Bedarf ${plan.target}: ${plan.places} in der Liga, ${plan.target - plan.places} im B-Kader (Ersatz und Trainees)`, plan.size > plan.target + 2 ? "neg" : "")}
-    ${tile("Überzählig", String(surplus), surplus ? `${euro(plan.surplusSalary)} Gehalt pro Woche` : "jeder hat eine Rolle", surplus ? "neg" : "pos")}
+    ${tile("Kader", `${plan.size} Spieler`, `<span>${plan.places} im A-Kader, ${nB} im B-Kader</span><br><span>Ø ${fixed(plan.averageAge, 1)} Jahre, Gehalt ${euro(plan.salary)} pro Woche</span>`)}
     ${tile("Lücken", String(gaps.reduce((s, g) => s + g.missing, 0)), gaps.length ? gaps.map((g) => esc(g.name)).join(", ") : "alle Mannschaftsteile mit Ersatz", gaps.length ? "neg" : "pos")}
     ${tile("Talente", String(talents.length), talents.length ? talents.map((x) => nameLink(x.player.id, lastName(x.player.name))).join(", ") : "keiner kommt nah genug an die Stammspieler", talents.length ? "pos" : "")}
-    ${tile("Trainees", String(trainees.length), trainees.length ? `<span>${changed ? (changed === 1 ? "1 Spieler von dir geändert" : `${changed} Spieler von dir geändert`) : "automatisch vergeben"}</span><br>` + trainees.map((x) => `${"★".repeat(x.stars)} ${nameLink(x.id, lastName(x.name))}`).join(", ") : "keine Sterne vergeben")}
-    ${tile("Ø Alter", `${fixed(plan.averageAge, 1)} J.`, `Gehalt gesamt ${euro(plan.salary)} pro Woche`)}
+    ${tile("Abgeben", String(surplus), surplus ? `spart ${euro(plan.surplusSalary)} Gehalt pro Woche` : "jeder wird gebraucht", surplus ? "neg" : "pos")}
   </div>`;
 
+  const noTraining = slot ? talents.filter((x) => !slot(x.player.id)) : [];
+  const idle = noTraining.length ? `<span class="sub">${esc(`Diese Woche ohne Training: ${noTraining.map((x) => x.player.name).join(", ")}.`)}</span>` : "";
   const actions = plan.actions.length
     ? `<ol class="sp-actions">${plan.actions
-        .map((a) => `<li class="${a.kind}"><i aria-hidden="true">${ACTION_ICON[a.kind]}</i><div><b>${esc(a.title)}</b><span class="sub">${esc(a.text)}</span>${a.players.length ? `<span class="sp-who">${a.players.map((id) => playerName(id)).filter((x): x is [number, string] => !!x).map(([id, n]) => nameLink(id, n)).join(" · ")}</span>` : ""}${a.kind === "fill" ? ` <a class="linkbtn" href="#transfers" data-profile="${a.group ?? ""}">Suchprofil ansehen</a>` : ""}</div></li>`)
+        .map((a) => `<li class="${a.kind}"><i aria-hidden="true">${ACTION_ICON[a.kind]}</i><div><b>${esc(a.title)}</b><span class="sub">${esc(a.text)}</span>${a.kind === "develop" ? idle : ""}${a.players.length ? `<span class="sp-who">${a.players.map((id) => playerName(id)).filter((x): x is [number, string] => !!x).map(([id, n]) => nameLink(id, n)).join(" · ")}</span>` : ""}${a.kind === "fill" ? ` <a class="linkbtn" href="#transfers" data-profile="${a.group ?? ""}">Suchprofil ansehen</a>` : ""}${a.kind === "lineup" ? ` <a class="linkbtn" href="#aufstellung">Zur Aufstellung</a>` : ""}</div></li>`)
         .join("")}</ol>`
     : `<p class="muted">Nichts zu tun: Jeder Mannschaftsteil hat Ersatz, niemand ist überzählig.</p>`;
 
-  const groups = `<div class="sp-groups">${plan.groups.map(groupCard).join("")}</div>`;
-
-  const tabs = (["all", ...ROLE_ORDER] as PlanFilter[]).filter((f) => f !== "coach" || inTab("coach") > 0);
-  const seg = `<div class="seg sp-filter" role="group" aria-label="Rolle">${tabs
-    .map((f) => `<button type="button" data-planfilter="${f}" class="${f === filter ? "on" : ""}" aria-pressed="${f === filter}">${f === "all" ? "Alle" : ROLE_DE[f]} (${inTab(f)})</button>`)
-    .join("")}</div>`;
-  const rows = plan.players
-    .filter((x) => inFilter(x, filter))
-    .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || b.later - a.later)
-    .map(
-      (x) => `<tr class="${x.role}"><td><b>${nameLink(x.player.id, x.player.name)}</b>${coachHint(x)}</td><td>${star(x.player.id, true)}</td>${slot ? `<td>${slotCell(x.player.id)}</td>` : ""}<td class="num">${x.player.age}</td><td>${GROUP_SHORT[x.group]}</td><td>${roleChip(x.role)}${talentHint(x)}</td>
-        <td class="num">${de1(x.now)}</td><td class="num">${de1(x.later)} ${trend(x.now, x.later)}${trainedNote(x)}</td><td class="num">${euro(x.player.salary)}</td><td class="sub">${esc(x.reason)}${talentWhy(x)}</td></tr>`,
-    )
-    .join("");
-  const table = `<div class="scroll"><table class="sp-table"><thead><tr><th>Spieler</th><th>Trainee</th>${slot ? "<th>Training diese Woche</th>" : ""}<th class="num">Alter</th><th>Teil</th><th>Rolle</th><th class="num">Stärke</th><th class="num">In 2 Saisons</th><th class="num">Gehalt</th><th>Warum</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const row = (x: PlannedPlayer, tier: SquadTier) => `<tr class="${x.role}"><td><b>${nameLink(x.player.id, x.player.name)}</b>${x.player.injury > 0 ? ` <span class="down" title="verletzt">✚${x.player.injury}</span>` : ""}${talentHint(x)}${coachHint(x)}</td>
+        <td class="sp-next">${esc(nextStep(x, slot ? (slot(x.player.id) ?? null) : undefined, ui.stars?.(x.player.id) ?? 0))}</td>
+        <td class="sp-st">${star(x.player.id, true)}</td>${slot ? `<td class="sp-slot">${slotCell(x.player.id)}</td>` : ""}<td class="num">${x.player.age}</td><td>${GROUP_SHORT[x.group]}</td>
+        <td class="num">${de1(x.now)}</td><td class="num">${de1(x.later)} ${trend(x.now, x.later)}${trainedNote(x)}</td>${ui.tier ? `<td class="sp-kd"><span class="kd-seg">${ui.tier(x.player.id, tier)}</span></td>` : ""}</tr>`;
+  const head = `<thead><tr><th>Spieler</th><th>Als Nächstes</th><th>Trainee</th>${slot ? "<th>Training diese Woche</th>" : ""}<th class="num">Alter</th><th>Teil</th><th class="num">Stärke</th><th class="num">In 2 Saisons</th>${ui.tier ? "<th>Kader</th>" : ""}</tr></thead>`;
+  const order = (x: PlannedPlayer) => GROUPS.indexOf(x.group);
+  const sections = SECTIONS.map((s) => {
+    const xs = inSection(s.roles);
+    if (!xs.length) return "";
+    // A-Kader nach Mannschaftsteil, sonst Trainees und Talente zuerst
+    xs.sort((a, b) => (s.key === "a" ? order(a) - order(b) : 0) || (ui.stars?.(b.player.id) ?? 0) - (ui.stars?.(a.player.id) ?? 0) || (b.talent?.share ?? 0) - (a.talent?.share ?? 0) || b.now - a.now);
+    const size = s.key === "b" ? `${xs.length} von ${B_SIZE}` : String(xs.length);
+    return `<section class="sp-sec ${s.key}"><h3>${s.tier === "R" ? "" : `<span class="kd kd-${s.tier}">${s.tier}</span> `}<span>${s.title}</span> <span class="muted">${size}</span></h3><p class="sub">${s.about}</p><div class="scroll"><table class="sp-table">${head}<tbody>${xs.map((x) => row(x, s.tier)).join("")}</tbody></table></div></section>`;
+  }).join("");
+  const auto = `<div class="sp-stars card"><div><b>TopHatt teilt alle Spieler automatisch ein.</b> <span class="sub">Die Einteilung gilt in der ganzen App, auch für „B-Kader“ in der Aufstellung und für die Trainingswoche. Willst du es anders: B oder – beim Spieler wählen, oder auf die Sterne klicken. Mehr Sterne heißt: zuerst einen Trainingsplatz.</span></div>${
+    changed ? `<div class="sp-starsreset"><span>${changed === 1 ? "1 Spieler von dir geändert" : `${changed} Spieler von dir geändert`}</span> <button type="button" class="btn" data-starreset>Alle auf automatisch</button></div>` : ""
+  }</div>`;
 
   return `${kpis}
     <h3>Was zu tun ist</h3>${actions}
-    <h3>Trainingswoche</h3>
-    <div class="sp-apply"><button type="button" class="btn primary" data-planapply>Einteilung für die Trainingswoche übernehmen</button><span class="sub">Stammspieler → A, Ersatz und B-Kader → B, alle anderen → –. Eigene Sterne gehen zurück auf automatisch.</span></div>
-    ${ui.week ?? ""}
-    <h3>Bedarf je Mannschaftsteil</h3>
+    ${auto}
+    ${sections}
+    ${ui.week ? `<details class="sp-help sp-week"><summary>Trainingsplätze dieser Woche</summary>${ui.week}</details>` : ""}
+    <details class="sp-help sp-need"><summary>Bedarf je Mannschaftsteil</summary>
     <p class="sub">Jeder Spieler steht einmal, dort, wo er gebraucht wird. Balken: heute (voll) und in zwei Saisons (Umriss).</p>
-    ${groups}
-    <h3>Alle Spieler</h3>${starBar}${seg}${table}
+    <div class="sp-groups">${plan.groups.map(groupCard).join("")}</div></details>
     ${timeline(timelinePlans)}
-    <details class="sp-help"><summary>So wird gerechnet</summary>
+    <details class="sp-help sp-how"><summary>So wird gerechnet</summary>
       <p class="sub">Berechnet nach ${esc(basis)}. Stärke = HO-Positionsstärke, in zwei Saisons mit Training und Altersabbau wie in der Spielerentwicklung.</p>
       <dl>
         <dt>Ersatz</dt><dd>Einer je Mannschaftsteil, mit heute mindestens ${Math.round(USABLE_BACKUP * 100)} % des schwächsten Stammspielers.</dd>
-        <dt>B-Kader</dt><dd>${B_SIZE} Spieler fürs Freundschaftsspiel: der Ersatz, ein Torwart und die Spieler mit dem größten Trainingsnutzen. Eigene Zuordnungen und „Nicht trainieren“ aus der Trainingswoche gelten auch hier.</dd>
+        <dt>B-Kader</dt><dd>${B_SIZE} Spieler fürs zweite Spiel der Woche. Zuerst der Ersatz und ein Torwart, dann Trainees nach Sternen, dann Talente, dann wer vom Training am meisten hat. Wer auf „Nicht trainieren“ oder auf der Transferliste steht, kommt nicht dazu.</dd>
         <dt>Talent</dt><dd>Bis ${TALENT_MAX_AGE} Jahre und mit vollem Training in zwei Saisons mindestens ${Math.round(TALENT_SHARE * 100)} % der Stammspieler. Talent kann auch sein, wer schon Stammspieler, Ersatz oder im B-Kader ist.</dd>
         <dt>Trainee</dt><dd>Bis ${STAR_MAX_AGE} Jahre. Es gibt so viele Trainees wie volle Trainingsplätze pro Woche, gereiht nach der trainierten Fertigkeit in einer Saison: das beste Drittel ★★★, dann ★★, dann ★.</dd>
         <dt>Training diese Woche</dt><dd>voll = spielt auf einer Position mit vollem Training. halb = nur teilweise wirksame Position oder zu wenig Minuten. – = kein Training.</dd>
