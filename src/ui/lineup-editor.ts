@@ -74,6 +74,7 @@ export function scheduleFormations() {
     set_tierCache(null);
     renderLineup();
     renderTrainingWeek();
+    app.renderPlan();
     if (state.weakBasis !== "mine" && state.weakBasis !== "auto") {
       updateAnalysis();
       app.renderAdvice();
@@ -619,7 +620,7 @@ function lineupOptionsHtml(): string {
   sum.push(vsOppOn() ? "Sucht Spieler, Verhalten und Taktik mit den meisten erwarteten Punkten gegen den Gegner." : "Stärkste Elf nach HatStats, ohne Rücksicht auf den Gegner.");
   if (state.pool === "fresh") sum.push("Nur wer diese Woche noch nicht gespielt hat (Liga, Pokal oder Freundschaft, ohne die Liste „Nicht trainieren“). Die übrigen davon kommen auf die Bank, bis zu 3 werden eingewechselt.");
   if (state.pool === "rest") sum.push("Nur wer im letzten Spiel nicht dabei war, zum Beispiel nicht in der Pokal-Elf. Die übrigen davon kommen auf die Bank, bis zu 3 werden eingewechselt.");
-  if (state.pool === "b") sum.push("Nur der B-Kader (Trainingsgruppe von der Seite Trainingswoche). Reicht er nicht für 11, kommt der Rest dazu, nie der A-Kader.");
+  if (state.pool === "b") sum.push("Nur der B-Kader (Ersatz, Trainees und Talente aus der Kaderplanung). Reicht er nicht für 11, kommt der Rest dazu, nie der A-Kader.");
   if (trainOn()) sum.push(vsOppOn() ? "Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt, Trainees mit Sternen zuerst. Das darf höchstens 8 Punkte Siegchance kosten." : state.pool === "all" ? "Ohne feste Formation die Formation mit den meisten Trainingsplätzen, solange sie höchstens 2 % HatStats weniger hat." : "Die Trainingsplätze bekommen Spieler, denen diese Woche noch Training fehlt, Trainees mit Sternen zuerst.");
   sum.push(state.formationLocked ? "Die gewählte Formation bleibt fest, auch wenn du Optionen umschaltest." : "Formation automatisch. Kachel antippen legt sie fest.");
   const stale = state.fit && !oppActive() && state.manual.length ? `<p class="lo-stale">Von Hand geändert. „Neu aufstellen“ stellt wieder nach diesen Optionen auf.</p>` : "";
@@ -1331,6 +1332,7 @@ export function editorChanged() {
   renderWeakness();
   app.refreshFriendly();
   app.renderFriendly();
+  app.renderPlan();
 }
 
 export function initWeakness() {

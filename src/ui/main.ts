@@ -35,8 +35,8 @@ import { hoYouthTraining, parseYouth } from "../core/youth";
 import { seasonProgress } from "../core/progress";
 import { initOrdersPage, loadOrders, ordersBlocking, ordersSummary, withOrders } from "./orders-view";
 import { teamPlayers } from "../core/hodata";
-import { ROLE_DE as PLAN_ROLE_DE, TALENT_MAX_AGE, tiersFromPlan } from "../core/squadplan";
-import { type PlanFilter, coachHint, talentHint, talentWhy, planViewHtml } from "./plan-view";
+import { ROLE_DE as PLAN_ROLE_DE, TALENT_MAX_AGE, nextStep } from "../core/squadplan";
+import { coachHint, talentHint, talentWhy, planViewHtml } from "./plan-view";
 import { type Stars, suggestStars } from "../core/trainees";
 import { clickStar, coachStaff, dismissCoach, hasOwnStars, isOwnCoach, plannedCoach, resetOwnStars, restoreOwnStars, ownStars, setSuggestedStars, starHtml, starMap, starsOf, suggestedCoach, toggleOwnCoach } from "./stars";
 import { avatarHtml, cutoutAvatars } from "./avatar";
@@ -49,9 +49,9 @@ import { $, fmtDate, fmtDateTime, fmtShort, type State, state, bruisedOk, myLine
 import { ROLE_DE, BENCH_DE, SPECIALTY_DE, SECTOR_NAME } from "./labels";
 import { renderDevelopment, renderDevChart } from "./development-view";
 import { initGroups, renderGroups } from "./groups-view";
-import { forgottenNames, saveOwnSquads, squadTiers, suggestedTiers, tierOf, tierBadge, weekMatches, secondLineup, renderTrainingWeek, initTrainingWeek, set_tierCache } from "./trainingweek-view";
+import { forgottenNames, saveOwnSquads, setOwnTier, suggestedTiers, tierButtons, tierOf, tierBadge, weekMatches, secondLineup, renderTrainingWeek, initTrainingWeek, set_tierCache } from "./trainingweek-view";
 import { bestPerFormation, formationsHrf, scheduleFormations, formationPlans, formationPositions, manualEval, editPitch, kickoffAnimation, drawFlow, renderExplain, planOpponent, protectedStarters, sharedSlots, styleNoteFor, renderLineup, removeRole, initWeakness, set_formationsHrf } from "./lineup-editor";
-import { updateAnalysis, refreshSquadPlan, renderWeakness } from "./analysis-view";
+import { division, updateAnalysis, refreshSquadPlan, renderWeakness } from "./analysis-view";
 import { shirtNo, initEditor } from "./lineup-inspect";
 import { onStorageError, readJson, readText, writeJson, writeText } from "./storage";
 import { GROUNDS_VIEW } from "../core/clubgrounds";
@@ -620,6 +620,7 @@ function renderOpponent() {
 // --- Spielplan, Freundschaftsspiel, Transfers, Kader ------------------------------------
 
 function renderPlan() {
+  refreshSquadPlan();
   const SP = state.squadPlan;
   if (!SP) return;
   const missing = SP.groups.reduce((n, g) => n + g.missing, 0);
@@ -644,15 +645,15 @@ function renderPlan() {
   const out = $("#planOut");
   const open = Array.from(out.querySelectorAll("details[open]")).map((d) => d.className);
   const left = out.querySelector(".sp-table")?.parentElement?.scrollLeft ?? 0;
-  out.innerHTML = planViewHtml(SP, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter, {
+  const d = division();
+  const players = state.hrf!.players;
+  out.innerHTML = planViewHtml(SP, d?.timeline ?? [], d?.label ?? "deiner Aufstellung", {
     star: starHtml,
+    stars: (id) => starsOf(id),
     slot: slots ? (id) => slotOf.get(id) ?? null : undefined,
-    changedStars: state.hrf!.players.filter((p) => hasOwnStars(p.id) && !state.noTrain.has(p.id)).length,
+    tier: (id, t) => tierButtons(id, t, "data-plantier"),
+    changed: new Set([...players.filter((p) => hasOwnStars(p.id) && !state.noTrain.has(p.id)), ...SP.players.filter((x) => x.ownTier).map((x) => x.player)].map((p) => p.id)).size,
     week: weekSlotsHtml(slots),
-    trainees: state.hrf!.players
-      .map((p) => ({ id: p.id, name: p.name, stars: starsOf(p.id) as number }))
-      .filter((x) => x.stars > 0)
-      .sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name)),
   });
   out.querySelectorAll("details").forEach((d) => (d.open = open.includes(d.className)));
   const scroll = out.querySelector(".sp-table")?.parentElement;
@@ -684,34 +685,17 @@ function weekSlotsHtml(s: WeekSlots | null): string {
   </div>`;
 }
 
-/** Kaderplanung als A/B/–-Einteilung der Trainingswoche übernehmen; eigene Sterne zurück auf die Automatik */
-function applyPlanTiers() {
-  const plan = state.squadPlan;
-  if (!plan) return;
-  const prevOwn = { ...state.squadOwn };
-  const prevStars = resetOwnStars();
-  const target = tiersFromPlan(plan);
+/** Eigene Sterne und eigene B-Zuordnungen verwerfen, mit Rückgängig */
+function resetPlanning() {
+  const stars = resetOwnStars();
+  const own = state.squadOwn;
   state.squadOwn = {};
-  const sugg = squadTiers();
-  const own: Record<number, SquadTier> = {};
-  for (const [id, tier] of target) if (sugg.get(id) !== tier) own[id] = tier;
-  state.squadOwn = own;
   saveOwnSquads();
   starsChanged();
-  undoToast("Einteilung übernommen: A, B und – wie in der Kaderplanung.", () => {
-    state.squadOwn = prevOwn;
+  undoToast("Einteilung und Sterne sind wieder automatisch.", () => {
+    restoreOwnStars(stars);
+    state.squadOwn = own;
     saveOwnSquads();
-    restoreOwnStars(prevStars);
-    starsChanged();
-  });
-}
-
-/** Alle eigenen Sterne verwerfen, mit Rückgängig */
-function resetStars() {
-  const prev = resetOwnStars();
-  starsChanged();
-  undoToast("Alle Trainee-Sterne sind wieder automatisch.", () => {
-    restoreOwnStars(prev);
     starsChanged();
   });
 }
@@ -835,9 +819,7 @@ function renderPlayerCard() {
   if (t && wf >= 1) chips.push(`<span class="pc-chip good" title="${esc(wk!.sources.join(", "))}">✓ diese Woche ${esc(t.name)}</span>`);
   else if (t && wf > 0) chips.push(`<span class="pc-chip warn" title="${esc(wk!.sources.join(", "))}">½ diese Woche ${esc(t.name)}</span>`);
 
-  const seg = (["A", "B", "R"] as SquadTier[])
-    .map((x) => `<button type="button" class="kd-btn kd-${x}${tier === x ? " on" : ""}" data-pctier="${x}" title="${TIER_NAME[x]}">${x === "R" ? "–" : x}</button>`)
-    .join("");
+  const seg = tierButtons(p.id, tier, "data-pctier");
 
   const traits = playerTraits(p)
     .map(
@@ -900,7 +882,7 @@ function renderPlayerCard() {
       <button class="pc-close" aria-label="Schließen">×</button></div>
     ${chips.length ? `<div class="pc-chips">${chips.join("")}</div>` : ""}
     <div class="pc-setup">
-      <span class="pc-lbl">Kader</span><span class="kd-seg">${seg}</span><span class="sub">Vorschlag: ${TIER_NAME[suggested ?? "R"]}</span>
+      <span class="pc-lbl">Kader</span><span class="kd-seg">${seg}</span><span class="sub">${tier === "A" ? "steht in der Liga-Elf" : suggested === tier ? "automatisch" : "von dir geändert"}</span>
       <span class="pc-lbl">Trainee</span><span>${starHtml(p.id, true)}</span><span class="sub">${hasOwnStars(p.id) ? "von dir geändert" : "automatisch"}</span>
       ${coachRow(p)}
     </div>
@@ -944,12 +926,15 @@ function planBlock(id: number): string {
   if (!x) return "";
   const trained = x.laterTrained !== undefined && x.laterTrained > x.later + 0.005;
   const stars = starsOf(id);
+  const week = currentWeekSlots();
+  const slot = !week ? undefined : week.full.some((r) => r.player.id === id) ? { full: true } : week.half.some((r) => r.player.id === id) ? { full: false } : null;
   return `<h3>Kaderplanung</h3>
     <div class="pc-plan">
       <div><span class="sp-role ${x.role}">${esc(PLAN_ROLE_DE[x.role])}</span>${talentHint(x)}${coachHint(x)} <span class="sub">${esc(GROUP_DE[x.group])}</span></div>
+      <p><b>${esc(nextStep(x, slot, stars))}</b></p>
       <p class="sub">${esc(x.reason)}${talentWhy(x)}</p>
       <div class="pc-plan-v"><span>Stärke heute <b>${deNum(x.now, 1)}</b></span>${x.role === "starter" ? "" : `<span class="sub">${Math.round(x.share * 100)} % der Stammspieler</span>`}<span>in zwei Saisons <b>${deNum(x.later, 1)}</b></span>${trained ? `<span>mit Training <b>${deNum(x.laterTrained!, 1)}</b></span>` : ""}</div>
-      <div class="sub">${stars ? `Trainee ${"★".repeat(stars)}${x.trainingSlot ? ", hat einen Trainingsplatz im B-Kader" : ""}` : "kein Trainee"}</div>
+      <div class="sub">${stars ? `Trainee ${"★".repeat(stars)}` : "kein Trainee"}</div>
     </div>`;
 }
 
@@ -1009,10 +994,7 @@ function initPlayerCard() {
     }
     const tb = el.closest<HTMLElement>("[data-pctier]");
     if (tb) {
-      const tier = tb.dataset.pctier as SquadTier;
-      if (suggestedTiers().get(cardPlayer) === tier) delete state.squadOwn[cardPlayer];
-      else state.squadOwn[cardPlayer] = tier;
-      saveOwnSquads();
+      setOwnTier(cardPlayer, tb.dataset.pctier!.split(":")[1] as SquadTier);
       starsChanged();
       return;
     }
@@ -1159,12 +1141,13 @@ function initNav() {
     target?.scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("#planOut").addEventListener("click", (e) => {
-    if ((e.target as HTMLElement).closest("[data-planapply]")) return applyPlanTiers();
-    if ((e.target as HTMLElement).closest("[data-starreset]")) return resetStars();
-    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-planfilter]");
+    const el = e.target as HTMLElement;
+    if (el.closest("[data-starreset]")) return resetPlanning();
+    const b = el.closest<HTMLElement>("[data-plantier]");
     if (!b) return;
-    state.planFilter = b.dataset.planfilter as PlanFilter;
-    renderPlan();
+    const [id, tier] = b.dataset.plantier!.split(":");
+    setOwnTier(Number(id), tier as SquadTier);
+    starsChanged();
   });
   initGroups();
   document.querySelectorAll<HTMLButtonElement>("[data-kview]").forEach((b) =>

@@ -2094,12 +2094,6 @@
    "criticità",
    "problemy"
   ],
-  "Bedarf {0}: {1} in der Liga, {2} im B-Kader (Ersatz und Trainees)": [
-   "Need {0}: {1} in the league, {2} in the B squad (backups and trainees)",
-   "Necesidad {0}: {1} en la liga, {2} en la plantilla B (suplentes y entrenados)",
-   "Fabbisogno {0}: {1} in campionato, {2} nella rosa B (riserve e allievi)",
-   "Potrzeba {0}: {1} w lidze, {2} w kadrze B (rezerwowi i trenowani)"
-  ],
   "Bedarf je Mannschaftsteil": [
    "Needs per area",
    "Necesidades por línea",
@@ -7632,18 +7626,6 @@
    "Proposta: {0}",
    "Propozycja: {0}"
   ],
-  "Vorschlag: A = Ligaelf, B = ein Torwart + die {0} mit dem größten Trainingsnutzen. Mit A / B / – änderst du die Zuordnung, sie bleibt gespeichert.": [
-   "Suggestion: A = league XI, B = one keeper + the {0} with the biggest training benefit. Use A / B / – to change the assignment; it stays saved.",
-   "Propuesta: A = once de liga, B = un portero + los {0} con mayor beneficio de entrenamiento. Con A / B / – cambias la asignación; queda guardada.",
-   "Proposta: A = undici di lega, B = un portiere + i {0} con il maggior beneficio di allenamento. Con A / B / – cambi l'assegnazione; resta salvata.",
-   "Propozycja: A = jedenastka ligowa, B = bramkarz + {0} z największą korzyścią z treningu. Przyciskami A / B / – zmieniasz przydział; zostaje zapisany."
-  ],
-  "Vorschlag: A = Ligaelf, B = ein Torwart + die 10 mit dem größten Trainingsnutzen. {5}": [
-   "Suggestion: A = league XI, B = one keeper + the 10 with the biggest training benefit. {5}",
-   "Propuesta: A = once de liga, B = un portero + los 10 con mayor beneficio de entrenamiento. {5}",
-   "Proposta: A = undici di lega, B = un portiere + i 10 con il maggior beneficio di allenamento. {5}",
-   "Propozycja: A = jedenastka ligowa, B = bramkarz + 10 z największą korzyścią z treningu. {5}"
-  ],
   "Vorschläge": [
    "Suggestions",
    "Propuestas",
@@ -10530,18 +10512,6 @@
    "formazione di campionato e seconda partita, come nella settimana di allenamento",
    "skład ligowy i drugi mecz, jak w tygodniu treningowym"
   ],
-  "Einteilung für die Trainingswoche übernehmen": [
-   "Apply this split to the training week",
-   "Aplicar esta división a la semana de entrenamiento",
-   "Applica questa suddivisione alla settimana di allenamento",
-   "Zastosuj ten podział w tygodniu treningowym"
-  ],
-  "Einteilung übernommen: A, B und – wie in der Kaderplanung.": [
-   "Split applied: A, B and – as in squad planning.",
-   "División aplicada: A, B y – como en la planificación de plantilla.",
-   "Suddivisione applicata: A, B e – come nella pianificazione della rosa.",
-   "Podział zastosowany: A, B i – jak w planowaniu kadry."
-  ],
   "{0} J.: {1} {2} → {3} in einer Saison mit vollem Training, {4}.": [
    "{0} y.: {1} {2} → {3} in one season with full training, {4}.",
    "{0} a.: {1} {2} → {3} en una temporada con entrenamiento completo, {4}.",
@@ -13398,12 +13368,6 @@
    "Gli altri vanno in panchina, fino a 3 entrano.",
    "Reszta z nich idzie na ławkę, do 3 wchodzi z ławki."
   ],
-  "Nur der B-Kader (Trainingsgruppe von der Seite Trainingswoche).": [
-   "Only the B squad (training group from the Training week page).",
-   "Solo el equipo B (grupo de entrenamiento de la página Semana de entrenamiento).",
-   "Solo la squadra B (gruppo di allenamento dalla pagina Settimana di allenamento).",
-   "Tylko kadra B (grupa treningowa ze strony Tydzień treningowy)."
-  ],
   "Reicht er nicht für 11, kommt der Rest dazu, nie der A-Kader.": [
    "If it isn't enough for 11, the rest are added, never the A squad.",
    "Si no alcanza para 11, se suma el resto, nunca el equipo A.",
@@ -13860,12 +13824,6 @@
    "Stelle allievo",
    "Gwiazdki wychowanków"
   ],
-  "Trainee-Sterne vergibt TopHatt automatisch.": [
-   "TopHatt gives trainee stars automatically.",
-   "TopHatt reparte las estrellas de aprendiz automáticamente.",
-   "TopHatt assegna le stelle allievo automaticamente.",
-   "TopHatt przyznaje gwiazdki wychowanków automatycznie."
-  ],
   "1 Spieler von dir geändert": [
    "1 player changed by you",
    "1 jugador cambiado por ti",
@@ -13883,12 +13841,6 @@
    "Todos en automático",
    "Tutti in automatico",
    "Wszyscy na automatyczne"
-  ],
-  "Alle Trainee-Sterne sind wieder automatisch.": [
-   "All trainee stars are automatic again.",
-   "Todas las estrellas de aprendiz vuelven a ser automáticas.",
-   "Tutte le stelle allievo sono di nuovo automatiche.",
-   "Wszystkie gwiazdki wychowanków są znowu automatyczne."
   ],
   "von dir geändert": [
    "changed by you",
@@ -13913,12 +13865,6 @@
    "Automático: {0} estrella.",
    "Automatico: {0} stella.",
    "Automatycznie: {0} gwiazdka."
-  ],
-  "Stammspieler → A, Ersatz und B-Kader → B, alle anderen → –. Eigene Sterne gehen zurück auf automatisch.": [
-   "Starters → A, backups and B squad → B, everyone else → –. Your own stars go back to automatic.",
-   "Titulares → A, suplentes y equipo B → B, los demás → –. Tus estrellas vuelven a automático.",
-   "Titolari → A, riserve e squadra B → B, tutti gli altri → –. Le tue stelle tornano ad automatico.",
-   "Podstawowi → A, rezerwowi i skład B → B, pozostali → –. Twoje gwiazdki wracają do automatycznych."
   ],
   "keiner kommt nah genug an die Stammspieler": [
    "nobody gets close enough to the starters",
@@ -13949,12 +13895,6 @@
    "Uno por línea, hoy con al menos el {0} % del titular más débil.",
    "Una per reparto, oggi con almeno il {0} % del titolare più debole.",
    "Jeden na formację, dziś z co najmniej {0} % najsłabszego podstawowego."
-  ],
-  "{0} Spieler fürs Freundschaftsspiel: der Ersatz, ein Torwart und die Spieler mit dem größten Trainingsnutzen. Eigene Zuordnungen und „Nicht trainieren“ aus der Trainingswoche gelten auch hier.": [
-   "{0} players for the friendly: the backups, a keeper and the players who gain most from training. Your own assignments and “Do not train” from the training week apply here too.",
-   "{0} jugadores para el amistoso: los suplentes, un portero y los que más aprovechan el entrenamiento. Tus asignaciones y «No entrenar» de la semana de entrenamiento también valen aquí.",
-   "{0} giocatori per l'amichevole: le riserve, un portiere e quelli che traggono più vantaggio dall'allenamento. Le tue assegnazioni e «Non allenare» della settimana di allenamento valgono anche qui.",
-   "{0} zawodników na mecz towarzyski: rezerwowi, bramkarz i ci, którzy najwięcej zyskują na treningu. Twoje przydziały i „Nie trenować” z tygodnia treningowego obowiązują też tutaj."
   ],
   "Bis {0} Jahre und mit vollem Training in zwei Saisons mindestens {1} % der Stammspieler. Talent kann auch sein, wer schon Stammspieler, Ersatz oder im B-Kader ist.": [
    "Up to {0} years and, with full training, at least {1} % of the starters in two seasons. Starters, backups and B squad players can be talents too.",
@@ -13992,12 +13932,6 @@
    "Talento: con allenamento, {0} % dei titolari tra due stagioni ({1}).",
    "Talent: z treningiem {0} % podstawowych za dwa sezony ({1})."
   ],
-  "Mehr Sterne heißt: zuerst einen Trainingsplatz. Du musst nichts tun. Willst du es anders, klick auf den ersten, zweiten oder dritten Stern; noch ein Klick auf denselben nimmt alle weg. Die übrigen Sterne passt TopHatt dann an.": [
-   "More stars means a training slot first. You don't have to do anything. If you want it differently, click the first, second or third star; clicking the same one again removes them all. TopHatt then adjusts the other stars.",
-   "Más estrellas significa tener antes un puesto de entrenamiento. No tienes que hacer nada. Si lo quieres de otra forma, haz clic en la primera, segunda o tercera estrella; otro clic en la misma las quita todas. TopHatt ajusta entonces las demás estrellas.",
-   "Più stelle significa avere prima un posto di allenamento. Non devi fare nulla. Se vuoi cambiare, fai clic sulla prima, seconda o terza stella; un altro clic sulla stessa le toglie tutte. TopHatt adatta poi le altre stelle.",
-   "Więcej gwiazdek oznacza pierwszeństwo do miejsca treningowego. Nie musisz nic robić. Jeśli chcesz inaczej, kliknij pierwszą, drugą lub trzecią gwiazdkę; ponowne kliknięcie tej samej usuwa wszystkie. TopHatt dostosuje wtedy pozostałe gwiazdki."
-  ],
   "Fürs Freundschaftsspiel eingeplant, Kandidat für einen „{0}“-Trainingsplatz.": [
    "Planned for the friendly, candidate for a “{0}” training slot.",
    "Previsto para el amistoso, candidato a un puesto de entrenamiento de «{0}».",
@@ -14016,17 +13950,341 @@
    "pieno = gioca in un ruolo con allenamento pieno. metà = ruolo con effetto parziale o pochi minuti. – = nessun allenamento.",
    "pełny = gra na pozycji z pełnym treningiem. połowa = pozycja z częściowym efektem lub za mało minut. – = brak treningu."
   ],
-  "automatisch vergeben": [
-   "assigned automatically",
-   "asignadas automáticamente",
-   "assegnate automaticamente",
-   "przyznane automatycznie"
-  ],
   "Steht in der Trainingswoche auf „Nicht trainieren“.": [
    "Listed under “Do not train” in the training week.",
    "Está en «No entrenar» en la semana de entrenamiento.",
    "È in «Non allenare» nella settimana di allenamento.",
    "Jest na liście „Nie trenować” w tygodniu treningowym."
+  ],
+  "Als Nächstes": [
+   "Next step",
+   "Siguiente paso",
+   "Prossimo passo",
+   "Następny krok"
+  ],
+  "TopHatt teilt alle Spieler automatisch ein.": [
+   "TopHatt assigns all players automatically.",
+   "TopHatt reparte a todos los jugadores automáticamente.",
+   "TopHatt assegna tutti i giocatori automaticamente.",
+   "TopHatt przydziela wszystkich zawodników automatycznie."
+  ],
+  "Die Einteilung gilt in der ganzen App, auch für „B-Kader“ in der Aufstellung und für die Trainingswoche. Willst du es anders: B oder – beim Spieler wählen, oder auf die Sterne klicken. Mehr Sterne heißt: zuerst einen Trainingsplatz.": [
+   "The division applies throughout the app, including “B squad” in the lineup and the training week. If you want it differently, choose B or – for the player, or click the stars. More stars means a training slot first.",
+   "El reparto vale en toda la aplicación, también para «Equipo B» en la alineación y para la semana de entrenamiento. Si lo quieres distinto, elige B o – en el jugador, o haz clic en las estrellas. Más estrellas significa tener antes un puesto de entrenamiento.",
+   "La suddivisione vale in tutta l'app, anche per «Squadra B» nella formazione e per la settimana di allenamento. Se vuoi cambiare, scegli B o – per il giocatore oppure fai clic sulle stelle. Più stelle significa avere prima un posto di allenamento.",
+   "Podział obowiązuje w całej aplikacji, także dla „Składu B” w ustawieniu i w tygodniu treningowym. Jeśli chcesz inaczej, wybierz B lub – przy zawodniku albo kliknij gwiazdki. Więcej gwiazdek oznacza pierwszeństwo do miejsca treningowego."
+  ],
+  "Einteilung und Sterne sind wieder automatisch.": [
+   "Division and stars are automatic again.",
+   "El reparto y las estrellas vuelven a ser automáticos.",
+   "Suddivisione e stelle sono di nuovo automatiche.",
+   "Podział i gwiazdki są znowu automatyczne."
+  ],
+  "Dieselbe Einteilung wie in der": [
+   "Same division as in",
+   "El mismo reparto que en la",
+   "La stessa suddivisione della",
+   "Ten sam podział co w"
+  ],
+  ": A = deine Liga-Elf, B = Ersatz, Trainees und Talente.": [
+   ": A = your league eleven, B = backups, trainees and talents.",
+   ": A = tu once de liga, B = suplentes, aprendices y talentos.",
+   ": A = il tuo undici di campionato, B = riserve, allievi e talenti.",
+   ": A = twoja jedenastka ligowa, B = rezerwowi, wychowankowie i talenty."
+  ],
+  "Mit B / – änderst du sie.": [
+   "Change it with B / –.",
+   "La cambias con B / –.",
+   "La cambi con B / –.",
+   "Zmienisz go przez B / –."
+  ],
+  "Steht in der Liga-Elf. Das änderst du in der Aufstellung.": [
+   "Is in the league eleven. Change that in the lineup.",
+   "Está en el once de liga. Eso se cambia en la alineación.",
+   "È nell'undici di campionato. Lo cambi nella formazione.",
+   "Jest w jedenastce ligowej. Zmienisz to w ustawieniu."
+  ],
+  "steht in der Liga-Elf": [
+   "is in the league eleven",
+   "está en el once de liga",
+   "è nell'undici di campionato",
+   "jest w jedenastce ligowej"
+  ],
+  "In den B-Kader": [
+   "Into the B squad",
+   "Al equipo B",
+   "Nella squadra B",
+   "Do składu B"
+  ],
+  "Nicht in den B-Kader": [
+   "Not in the B squad",
+   "No en el equipo B",
+   "Non nella squadra B",
+   "Nie do składu B"
+  ],
+  "Als Trainer geeignet. Auf der Spielerkarte übernehmen oder ablehnen.": [
+   "Suitable as coach. Accept or decline on the player card.",
+   "Apto como entrenador. Acéptalo o recházalo en la ficha del jugador.",
+   "Adatto come allenatore. Accetta o rifiuta sulla scheda del giocatore.",
+   "Nadaje się na trenera. Przyjmij lub odrzuć na karcie zawodnika."
+  ],
+  "Behalten, er soll Trainer werden.": [
+   "Keep him, he is to become coach.",
+   "Consérvalo, será entrenador.",
+   "Tienilo, diventerà allenatore.",
+   "Zatrzymaj, ma zostać trenerem."
+  ],
+  "Steht auf der Transferliste.": [
+   "Is on the transfer list.",
+   "Está en la lista de transferibles.",
+   "È sulla lista dei trasferimenti.",
+   "Jest na liście transferowej."
+  ],
+  "steht auf der Transferliste": [
+   "is on the transfer list",
+   "está en la lista de transferibles",
+   "è sulla lista dei trasferimenti",
+   "jest na liście transferowej"
+  ],
+  "von dir aus dem B-Kader genommen": [
+   "removed from the B squad by you",
+   "sacado del equipo B por ti",
+   "tolto dalla squadra B da te",
+   "usunięty ze składu B przez ciebie"
+  ],
+  "Verkaufen, spart {0} € Gehalt pro Woche.": [
+   "Sell him, saves {0} € wages per week.",
+   "Venderlo ahorra {0} € de sueldo por semana.",
+   "Venderlo fa risparmiare {0} € di stipendio a settimana.",
+   "Sprzedaj, oszczędza {0} € pensji tygodniowo."
+  ],
+  "Noch {0} Wochen verletzt. Danach teilt TopHatt ihn neu ein.": [
+   "Injured for {0} more weeks. TopHatt will assign him again afterwards.",
+   "Lesionado {0} semanas más. Después TopHatt lo reasignará.",
+   "Infortunato per altre {0} settimane. Poi TopHatt lo riassegnerà.",
+   "Kontuzja jeszcze przez {0} tyg. Potem TopHatt przydzieli go ponownie."
+  ],
+  "Noch {0} Wochen verletzt, deshalb gerade ohne Platz.": [
+   "Injured for {0} more weeks, so no place right now.",
+   "Lesionado {0} semanas más, por eso ahora sin sitio.",
+   "Infortunato per altre {0} settimane, perciò ora senza posto.",
+   "Kontuzja jeszcze przez {0} tyg., dlatego teraz bez miejsca."
+  ],
+  "Talent, aber von dir aus dem B-Kader genommen.": [
+   "Talent, but removed from the B squad by you.",
+   "Talento, pero lo sacaste del equipo B.",
+   "Talento, ma tolto dalla squadra B da te.",
+   "Talent, ale usunięty przez ciebie ze składu B."
+  ],
+  "Talent auf der Warteliste. Rückt nach, sobald im B-Kader ein Platz frei ist.": [
+   "Talent on the waiting list. Moves up as soon as there is a place in the B squad.",
+   "Talento en lista de espera. Entra en cuanto haya sitio en el equipo B.",
+   "Talento in lista d'attesa. Entra appena c'è un posto nella squadra B.",
+   "Talent na liście oczekujących. Wejdzie, gdy zwolni się miejsce w składzie B."
+  ],
+  "Trainiert diese Woche voll.": [
+   "Gets full training this week.",
+   "Entrena completo esta semana.",
+   "Questa settimana si allena pienamente.",
+   "W tym tygodniu pełny trening."
+  ],
+  "Trainiert diese Woche halb.": [
+   "Gets half training this week.",
+   "Entrena a medias esta semana.",
+   "Questa settimana si allena a metà.",
+   "W tym tygodniu połowa treningu."
+  ],
+  "Trainee, aber diese Woche ohne Training. Auf eine Trainingsposition stellen.": [
+   "Trainee, but without training this week. Put him in a training position.",
+   "Aprendiz, pero sin entrenamiento esta semana. Ponlo en una posición de entrenamiento.",
+   "Allievo, ma senza allenamento questa settimana. Mettilo in un ruolo di allenamento.",
+   "Wychowanek, ale w tym tygodniu bez treningu. Ustaw go na pozycji treningowej."
+  ],
+  "Talent, aber diese Woche ohne Training. Ein Stern gibt ihm Vorrang auf einen Trainingsplatz.": [
+   "Talent, but without training this week. A star gives him priority for a training slot.",
+   "Talento, pero sin entrenamiento esta semana. Una estrella le da prioridad para un puesto de entrenamiento.",
+   "Talento, ma senza allenamento questa settimana. Una stella gli dà la precedenza per un posto di allenamento.",
+   "Talent, ale w tym tygodniu bez treningu. Gwiazdka daje mu pierwszeństwo do miejsca treningowego."
+  ],
+  "{0} ist stärker ({1} statt {2}).": [
+   "{0} is stronger ({1} instead of {2}).",
+   "{0} es más fuerte ({1} en vez de {2}).",
+   "{0} è più forte ({1} invece di {2}).",
+   "{0} jest silniejszy ({1} zamiast {2})."
+  ],
+  "Spielt die Liga, baut aber ab. Nachfolger suchen.": [
+   "Plays the league but is declining. Look for a successor.",
+   "Juega la liga, pero decae. Busca un sucesor.",
+   "Gioca il campionato ma è in calo. Cerca un successore.",
+   "Gra w lidze, ale słabnie. Szukaj następcy."
+  ],
+  "Spielt die Liga.": [
+   "Plays the league.",
+   "Juega la liga.",
+   "Gioca il campionato.",
+   "Gra w lidze."
+  ],
+  "Springt ein, wenn in der Liga jemand ausfällt ({0}).": [
+   "Steps in when someone is missing in the league ({0}).",
+   "Entra si falta alguien en la liga ({0}).",
+   "Subentra se manca qualcuno in campionato ({0}).",
+   "Wchodzi, gdy kogoś brakuje w lidze ({0})."
+  ],
+  "Torwart fürs zweite Spiel der Woche.": [
+   "Keeper for the second match of the week.",
+   "Portero para el segundo partido de la semana.",
+   "Portiere per la seconda partita della settimana.",
+   "Bramkarz na drugi mecz tygodnia."
+  ],
+  "Spielt das zweite Spiel der Woche.": [
+   "Plays the second match of the week.",
+   "Juega el segundo partido de la semana.",
+   "Gioca la seconda partita della settimana.",
+   "Gra w drugim meczu tygodnia."
+  ],
+  "Füllt die Elf im zweiten Spiel auf.": [
+   "Fills up the eleven in the second match.",
+   "Completa el once en el segundo partido.",
+   "Completa l'undici nella seconda partita.",
+   "Uzupełnia jedenastkę w drugim meczu."
+  ],
+  "{0}: {1} ist stärker als {2}": [
+   "{0}: {1} is stronger than {2}",
+   "{0}: {1} es más fuerte que {2}",
+   "{0}: {1} è più forte di {2}",
+   "{0}: {1} jest silniejszy niż {2}"
+  ],
+  "Stärke {0} statt {1}. Für den Sieg in der Liga aufstellen. Spielt {2} dort bewusst fürs Training, passt es so.": [
+   "Strength {0} instead of {1}. Field him in the league to win. If {2} plays there on purpose for training, that is fine.",
+   "Fuerza {0} en vez de {1}. Alinéalo en la liga para ganar. Si {2} juega ahí a propósito por el entrenamiento, está bien así.",
+   "Forza {0} invece di {1}. Schieralo in campionato per vincere. Se {2} gioca lì apposta per l'allenamento, va bene così.",
+   "Siła {0} zamiast {1}. Wystaw go w lidze, by wygrać. Jeśli {2} gra tam celowo dla treningu, jest w porządku."
+  ],
+  "Diese Woche ohne Training: {0}.": [
+   "Without training this week: {0}.",
+   "Sin entrenamiento esta semana: {0}.",
+   "Senza allenamento questa settimana: {0}.",
+   "W tym tygodniu bez treningu: {0}."
+  ],
+  "Warteliste": [
+   "Waiting list",
+   "Lista de espera",
+   "Lista d'attesa",
+   "Lista oczekujących"
+  ],
+  "Länger verletzt": [
+   "Injured for longer",
+   "Lesión larga",
+   "Infortunio lungo",
+   "Dłuższa kontuzja"
+  ],
+  "Abgeben": [
+   "Let go",
+   "Vender",
+   "Da cedere",
+   "Do oddania"
+  ],
+  "Verletzt": [
+   "Injured",
+   "Lesionado",
+   "Infortunato",
+   "Kontuzjowany"
+  ],
+  "Spielt das Ligaspiel. Das ist deine Liga-Elf aus der Aufstellung.": [
+   "Plays the league match. This is your league eleven from the lineup.",
+   "Juega el partido de liga. Es tu once de liga de la alineación.",
+   "Gioca la partita di campionato. È il tuo undici di campionato dalla formazione.",
+   "Gra mecz ligowy. To twoja jedenastka ligowa z ustawienia."
+  ],
+  "Spielt das zweite Spiel der Woche: der Ersatz der Liga-Elf, dann Trainees und Talente.": [
+   "Plays the second match of the week: the league eleven's backups, then trainees and talents.",
+   "Juega el segundo partido de la semana: los suplentes del once de liga, luego aprendices y talentos.",
+   "Gioca la seconda partita della settimana: le riserve dell'undici di campionato, poi allievi e talenti.",
+   "Gra drugi mecz tygodnia: rezerwowi jedenastki ligowej, potem wychowankowie i talenty."
+  ],
+  "Talente, für die im B-Kader kein Platz ist.": [
+   "Talents for whom there is no place in the B squad.",
+   "Talentos para los que no hay sitio en el equipo B.",
+   "Talenti per cui non c'è posto nella squadra B.",
+   "Talenty, dla których nie ma miejsca w składzie B."
+  ],
+  "Gerade ohne Platz, aber kein Grund zum Verkaufen.": [
+   "No place right now, but no reason to sell.",
+   "Ahora sin sitio, pero no es motivo para vender.",
+   "Ora senza posto, ma non è un motivo per vendere.",
+   "Teraz bez miejsca, ale to nie powód do sprzedaży."
+  ],
+  "Spielt keine Rolle mehr im Kader, wird aber als Trainer gebraucht.": [
+   "No longer has a role in the squad but is needed as coach.",
+   "Ya no tiene papel en la plantilla, pero hace falta como entrenador.",
+   "Non ha più un ruolo in rosa, ma serve come allenatore.",
+   "Nie ma już roli w kadrze, ale jest potrzebny jako trener."
+  ],
+  "Wird weder in der Liga noch im zweiten Spiel gebraucht und ist kein Talent.": [
+   "Not needed in the league or the second match, and not a talent.",
+   "No hace falta ni en la liga ni en el segundo partido y no es talento.",
+   "Non serve né in campionato né nella seconda partita e non è un talento.",
+   "Niepotrzebny ani w lidze, ani w drugim meczu i nie jest talentem."
+  ],
+  "{0} im A-Kader, {1} im B-Kader": [
+   "{0} in the A squad, {1} in the B squad",
+   "{0} en el equipo A, {1} en el equipo B",
+   "{0} nella squadra A, {1} nella squadra B",
+   "{0} w składzie A, {1} w składzie B"
+  ],
+  "Ø {0} Jahre, Gehalt {1} pro Woche": [
+   "Ø {0} years, wages {1} per week",
+   "Ø {0} años, sueldos {1} por semana",
+   "Ø {0} anni, stipendi {1} a settimana",
+   "Ø {0} lat, pensje {1} tygodniowo"
+  ],
+  "spart {0} Gehalt pro Woche": [
+   "saves {0} wages per week",
+   "ahorra {0} de sueldo por semana",
+   "fa risparmiare {0} di stipendio a settimana",
+   "oszczędza {0} pensji tygodniowo"
+  ],
+  "jeder wird gebraucht": [
+   "everyone is needed",
+   "todos hacen falta",
+   "tutti servono",
+   "każdy jest potrzebny"
+  ],
+  "deiner Liga-Aufstellung": [
+   "your league lineup",
+   "tu alineación de liga",
+   "la tua formazione di campionato",
+   "twojego ustawienia ligowego"
+  ],
+  "deiner letzten Liga-Aufstellung": [
+   "your last league lineup",
+   "tu última alineación de liga",
+   "la tua ultima formazione di campionato",
+   "twojego ostatniego ustawienia ligowego"
+  ],
+  "der besten Liga-Elf": [
+   "the best league eleven",
+   "el mejor once de liga",
+   "il miglior undici di campionato",
+   "najlepszej jedenastki ligowej"
+  ],
+  "{0} Spieler fürs zweite Spiel der Woche. Zuerst der Ersatz und ein Torwart, dann Trainees nach Sternen, dann Talente, dann wer vom Training am meisten hat. Wer auf „Nicht trainieren“ oder auf der Transferliste steht, kommt nicht dazu.": [
+   "{0} players for the second match of the week. First the backups and a keeper, then trainees by stars, then talents, then whoever gains most from training. Players on “Do not train” or on the transfer list are not added.",
+   "{0} jugadores para el segundo partido de la semana. Primero los suplentes y un portero, luego aprendices por estrellas, luego talentos y después quien más aprovecha el entrenamiento. Quien está en «No entrenar» o en la lista de transferibles no entra.",
+   "{0} giocatori per la seconda partita della settimana. Prima le riserve e un portiere, poi gli allievi per stelle, poi i talenti, poi chi trae più vantaggio dall'allenamento. Chi è in «Non allenare» o sulla lista dei trasferimenti non viene aggiunto.",
+   "{0} zawodników na drugi mecz tygodnia. Najpierw rezerwowi i bramkarz, potem wychowankowie według gwiazdek, potem talenty, potem ci, którzy najwięcej zyskują na treningu. Kto jest na liście „Nie trenować” lub transferowej, nie jest dodawany."
+  ],
+  "Nur der B-Kader (Ersatz, Trainees und Talente aus der Kaderplanung). Reicht er nicht für 11, kommt der Rest dazu, nie der A-Kader.": [
+   "Only the B squad (backups, trainees and talents from squad planning). If it is not enough for 11, the rest is added, never the A squad.",
+   "Solo el equipo B (suplentes, aprendices y talentos de la planificación). Si no llega a 11, se añade el resto, nunca el equipo A.",
+   "Solo la squadra B (riserve, allievi e talenti dalla pianificazione). Se non basta per 11, si aggiungono gli altri, mai la squadra A.",
+   "Tylko skład B (rezerwowi, wychowankowie i talenty z planowania). Jeśli nie wystarczy na 11, dochodzi reszta, nigdy skład A."
+  ],
+  "Gerade verletzt.": [
+   "Currently injured.",
+   "Ahora lesionado.",
+   "Attualmente infortunato.",
+   "Obecnie kontuzjowany."
   ]
  }
 }

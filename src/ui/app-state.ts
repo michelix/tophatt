@@ -18,7 +18,6 @@ import { type LineupChoices, completeLineup } from "../core/editor";
 import { type SearchProfile } from "../core/scouting";
 import { type FinanceSnapshot, type PastWeek } from "../core/finance";
 import { type SquadPlan } from "../core/squadplan";
-import { type PlanFilter } from "./plan-view";
 import { fixed, loc } from "../core/locale";
 import { LEVEL_DE } from "../core/staff";
 import { TRAININGS, trainingFor } from "../core/training";
@@ -77,11 +76,8 @@ export interface State {
   /** Aufstellung: false = nur ansehen (Klick wechselt die Karte), true = ändern (Klick setzt/tauscht) */
   editMode: boolean;
   plans: GroupPlan[];
-  /** Kaderplanung für den ganzen Kader (Rollen, Bedarf, Schritte) und der Rollenfilter der Tabelle */
+  /** Kaderplanung für den ganzen Kader (Rollen, Bedarf, Schritte), zugleich die Einteilung in A- und B-Kader */
   squadPlan: SquadPlan | null;
-  planFilter: PlanFilter;
-  /** Grundlage der Kaderplanung (wie Schwachstellen), z. B. „deiner Aufstellung“ */
-  planBasis: string;
   /** Projektion der Fertigkeiten je Spieler (32 Wochen), einmal je Berechnung */
   projection: ((p: Player) => ProjectionPoint[]) | null;
   /** Projektion mit vollem Training (nur junge Spieler, für „Talent“ in der Kaderplanung) */
@@ -145,9 +141,7 @@ export const state: State = {
   dragging: false,
   editMode: false,
   plans: [],
-  planBasis: "",
   squadPlan: null,
-  planFilter: "all",
   projection: null,
   projectionTrained: null,
   profiles: [],

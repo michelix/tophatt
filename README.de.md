@@ -200,7 +200,9 @@ Der ganze Kader gegen den Bedarf (Plätze plus je Platz ein Ersatz): Überzähli
 auf einen Blick. „Was zu tun ist“ nennt die Schritte: Lücke schließen (mit Aushelfer aus dem Kader oder Suchprofil),
 Nachfolger für nachlassende Stammspieler, Überzählige verkaufen. Je Mannschaftsteil steht jeder Spieler genau einmal mit
 Rolle (Stammspieler, Ersatz, B-Kader, überzählig) und Stärke heute und in zwei Saisons; Talente sind zusätzlich
-gekennzeichnet. Trainee-Sterne vergibt TopHatt automatisch, mit einem Klick änderst du sie.
+gekennzeichnet. TopHatt teilt alle in A-Kader (Liga-Elf), B-Kader (zweites Spiel der Woche: Ersatz, Trainees, Talente),
+Warteliste und Abgeben ein und sagt bei jedem, was als Nächstes ansteht. Diese Einteilung gilt in der ganzen App. Auch die
+Trainee-Sterne kommen automatisch, beides änderst du mit einem Klick.
 
 ![Kaderplanung](docs/img/kaderplanung.png)
 </details>
