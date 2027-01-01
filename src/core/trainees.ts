@@ -39,8 +39,16 @@ export const starsForRank = (rank: number, places: number): Stars =>
  * also 6). Gereiht nach der trainierten Fertigkeit nach einer Saison vollem Training (darin stecken Alter, heutiger Wert
  * und Trainingseinstellung). Die Besten bekommen ★★★, dann ★★, dann ★; wer keinen Platz hat, keinen Stern.
  * `start` liefert die Fertigkeiten mit Unterstufen (wie in der Spielerentwicklung).
+ *
+ * Eigene Sterne (`own`) zählen mit: Nimmst du einem die Sterne, rückt der Nächste nach; gibst du einem welche, belegt er
+ * einen Platz. Für Spieler mit eigener Wahl steht hier, was sie ohne sie bekämen. `exclude`: Liste „Nicht trainieren“.
  */
-export function suggestStars(players: Player[], setup: TrainingSetup, start: (p: Player) => Record<DevSkill, number>): Map<number, StarRating> {
+export function suggestStars(
+  players: Player[],
+  setup: TrainingSetup,
+  start: (p: Player) => Record<DevSkill, number>,
+  opts: { own?: Readonly<Record<number, number>>; exclude?: ReadonlySet<number> } = {},
+): Map<number, StarRating> {
   const out = new Map<number, StarRating>();
   const skill = trainedSkill(setup.type);
   const t = TRAININGS[setup.type];
@@ -48,7 +56,7 @@ export function suggestStars(players: Player[], setup: TrainingSetup, start: (p:
   const places = 2 * maxTrainingSlots(t).full;
   const d1 = (x: number) => fixed(x, 1);
   const cands = players
-    .filter((p) => p.age <= STAR_MAX_AGE && !p.transferListed && (skill === "keeper" || !isKeeperType(p)))
+    .filter((p) => p.age <= STAR_MAX_AGE && !p.transferListed && !opts.exclude?.has(p.id) && (skill === "keeper" || !isKeeperType(p)))
     .map((p) => {
       const s = start(p);
       const proj = project(s, p.age, p.ageDays, setup, 1, STAR_WEEKS);
@@ -56,9 +64,21 @@ export function suggestStars(players: Player[], setup: TrainingSetup, start: (p:
     })
     .filter((c) => c.later - c.now >= STAR_MIN_GAIN)
     .sort((a, b) => b.later - a.later || a.p.age - b.p.age);
-  cands.forEach((c, i) => {
-    const stars = starsForRank(i + 1, places);
-    const rank = stars ? `Platz ${i + 1} von ${places} Trainees` : `kein Trainingsplatz frei (${places} pro Woche)`;
+  const own = opts.own ?? {};
+  const has = (p: Player, skip?: number) => p.id in own && p.id !== skip;
+  // eigene Sterne belegen einen Platz, außer bei Spielern, die gar nicht trainiert werden
+  const counts = (p: Player) => own[p.id] > 0 && !p.transferListed && !opts.exclude?.has(p.id);
+  /** Platz unter den Trainees, wenn für `skip` die Automatik gilt und alle anderen eigenen Sterne bleiben */
+  const ranking = (skip?: number) => {
+    let free = Math.max(0, places - players.filter((p) => p.id !== skip && counts(p)).length);
+    const trainees = cands.filter((c) => (has(c.p, skip) ? own[c.p.id] > 0 : free-- > 0));
+    return new Map(trainees.map((c, k) => [c.p.id, k + 1]));
+  };
+  const auto = ranking();
+  cands.forEach((c) => {
+    const place = (c.p.id in own ? ranking(c.p.id) : auto).get(c.p.id) ?? places + 1;
+    const stars = starsForRank(place, places);
+    const rank = stars ? `Platz ${place} von ${places} Trainees` : `kein Trainingsplatz frei (${places} pro Woche)`;
     const reason = `${c.p.age} J.: ${DEV_SKILL_DE[skill]} ${d1(c.now)} → ${d1(c.later)} in einer Saison mit vollem Training, ${rank}.`;
     out.set(c.p.id, { stars, skill, now: c.now, later: c.later, reason });
   });
@@ -72,11 +92,8 @@ export function effectiveStars(id: number, suggested: ReadonlyMap<number, StarRa
   return suggested.get(id)?.stars ?? 0;
 }
 
-/** Klick auf die Sterne: Vorschlag → 0 → 1 → 2 → 3 → Vorschlag */
-export function nextOwnStars(current: number | undefined): Stars | undefined {
-  if (current === undefined) return 0;
-  return current >= 3 ? undefined : ((current + 1) as Stars);
-}
+/** Klick auf den n-ten Stern: genau n Sterne; auf die gezeigte Zahl noch einmal: kein Trainee */
+export const pickStars = (clicked: Stars, current: Stars): Stars => (clicked === current ? 0 : clicked);
 
 /** Training eines Trainees in dieser Woche mit der aufgestellten Elf */
 export interface TraineeWeek {

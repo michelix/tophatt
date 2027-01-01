@@ -4,7 +4,7 @@ import { parseHrf } from "../src/core/hrf";
 import { type Player, Role } from "../src/core/model";
 import { TRAININGS } from "../src/core/training";
 import { skillsOf } from "../src/core/development";
-import { effectiveStars, nextOwnStars, starsForRank, suggestStars, traineeWeek } from "../src/core/trainees";
+import { effectiveStars, pickStars, starsForRank, suggestStars, traineeWeek } from "../src/core/trainees";
 
 const hrf = parseHrf(readFileSync("test/fixtures/team.hrf", "utf8"));
 const base = hrf.players.find((p) => p.keeper < p.playmaking)!;
@@ -47,13 +47,53 @@ describe("Trainee-Sterne", () => {
   it("ohne trainierte Fertigkeit (Kondition) keine Sterne", () => {
     expect(suggestStars(players, { ...setup, type: 1 }, start).size).toBe(0);
   });
-  it("eigene Sterne gehen vor, Klick schaltet Vorschlag → 0 → 1 → 2 → 3 → Vorschlag", () => {
+  it("eigene Sterne gehen vor", () => {
     expect(effectiveStars(star.id, r, {})).toBe(3);
     expect(effectiveStars(star.id, r, { [star.id]: 0 })).toBe(0);
     expect(effectiveStars(old.id, r, { [old.id]: 2 })).toBe(2);
-    const seq: (number | undefined)[] = [undefined];
-    for (let i = 0; i < 5; i++) seq.push(nextOwnStars(seq[seq.length - 1]));
-    expect(seq).toEqual([undefined, 0, 1, 2, 3, undefined]);
+  });
+  it("ein Klick setzt genau so viele Sterne, wie man anklickt", () => {
+    expect(pickStars(1, 2)).toBe(1);
+    expect(pickStars(3, 2)).toBe(3);
+    expect(pickStars(2, 2)).toBe(0);
+    // auch nach vielen Klicks bei verschiedenen Spielern, obwohl die Automatik der anderen nachrückt
+    const o: Record<number, number> = {};
+    const now = (id: number) => effectiveStars(id, suggestStars(players, setup, start, { own: o }), o);
+    for (const [k, n] of [[0, 3], [1, 2], [2, 1], [2, 2], [6, 3], [6, 3], [0, 1], [4, 1], [4, 1]] as const) {
+      const id = players[k].id;
+      const before = now(id);
+      o[id] = pickStars(n, before);
+      expect(now(id)).toBe(before === n ? 0 : n);
+    }
+    // „Automatik“ eines Spielers ist genau das, was ↺ dann zeigt
+    const shown = suggestStars(players, setup, start, { own: o }).get(players[2].id)!.stars;
+    delete o[players[2].id];
+    expect(now(players[2].id)).toBe(shown);
+  });
+  it("eigene Sterne zählen bei den Plätzen mit: weggenommen rückt der Nächste nach, vergeben belegt einen Platz", () => {
+    const own = (o: Record<number, number>) => {
+      const m = suggestStars(players, setup, start, { own: o });
+      return players.filter((p) => effectiveStars(p.id, m, o) > 0).map((p) => p.id);
+    };
+    const auto = own({});
+    const next = young.find((p) => !auto.includes(p.id) && r.has(p.id))!;
+    const without = own({ [star.id]: 0 });
+    expect(without).toHaveLength(6);
+    expect(without).not.toContain(star.id);
+    expect(without).toContain(next.id);
+    const withOld = own({ [old.id]: 2 });
+    expect(withOld).toHaveLength(6);
+    expect(withOld).toContain(old.id);
+    // die Automatik eines Spielers mit eigener Wahl bleibt sichtbar
+    expect(suggestStars(players, setup, start, { own: { [star.id]: 0 } }).get(star.id)?.stars).toBe(3);
+  });
+  it("„Nicht trainieren“ bekommt keine Sterne und belegt keinen Platz", () => {
+    const m = suggestStars(players, setup, start, { exclude: new Set([star.id]) });
+    expect(m.has(star.id)).toBe(false);
+    expect([...m.values()].filter((x) => x.stars > 0)).toHaveLength(6);
+    // auch mit früher vergebenen eigenen Sternen nicht
+    const n = suggestStars(players, setup, start, { own: { [star.id]: 2 }, exclude: new Set([star.id]) });
+    expect([...n.values()].filter((x) => x.stars > 0)).toHaveLength(6);
   });
 });
 

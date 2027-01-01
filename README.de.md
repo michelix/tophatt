@@ -199,7 +199,8 @@ Graph mit Prognose aus dem HO-Trainingsmodell, Altersabbau und Hinweis, wann ein
 Der ganze Kader gegen den Bedarf (Plätze plus je Platz ein Ersatz): Überzählige mit Gehalt, Lücken und Durchschnittsalter
 auf einen Blick. „Was zu tun ist“ nennt die Schritte: Lücke schließen (mit Aushelfer aus dem Kader oder Suchprofil),
 Nachfolger für nachlassende Stammspieler, Überzählige verkaufen. Je Mannschaftsteil steht jeder Spieler genau einmal mit
-Rolle (Stammspieler, Ersatz, Talent, überzählig) und Stärke heute und in zwei Saisons.
+Rolle (Stammspieler, Ersatz, B-Kader, überzählig) und Stärke heute und in zwei Saisons; Talente sind zusätzlich
+gekennzeichnet. Trainee-Sterne vergibt TopHatt automatisch, mit einem Klick änderst du sie.
 
 ![Kaderplanung](docs/img/kaderplanung.png)
 </details>

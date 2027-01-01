@@ -36,9 +36,9 @@ import { seasonProgress } from "../core/progress";
 import { initOrdersPage, loadOrders, ordersBlocking, ordersSummary, withOrders } from "./orders-view";
 import { teamPlayers } from "../core/hodata";
 import { ROLE_DE as PLAN_ROLE_DE, TALENT_MAX_AGE, tiersFromPlan } from "../core/squadplan";
-import { type PlanFilter, coachHint, planViewHtml } from "./plan-view";
-import { suggestStars } from "../core/trainees";
-import { coachStaff, cycleStars, dismissCoach, isOwnCoach, plannedCoach, resetOwnStars, restoreOwnStars, setSuggestedStars, starHtml, starMap, starsOf, suggestedCoach, toggleOwnCoach } from "./stars";
+import { type PlanFilter, coachHint, talentHint, talentWhy, planViewHtml } from "./plan-view";
+import { type Stars, suggestStars } from "../core/trainees";
+import { clickStar, coachStaff, dismissCoach, hasOwnStars, isOwnCoach, plannedCoach, resetOwnStars, restoreOwnStars, ownStars, setSuggestedStars, starHtml, starMap, starsOf, suggestedCoach, toggleOwnCoach } from "./stars";
 import { avatarHtml, cutoutAvatars } from "./avatar";
 import { SETTLED_EXPERIENCE } from "../core/portfolio";
 import { loc } from "../core/locale";
@@ -326,7 +326,7 @@ function refreshFriendly() {
 function refreshStars() {
   const hrf = state.hrf;
   if (!hrf || !state.setup) return setSuggestedStars(new Map());
-  setSuggestedStars(suggestStars(hrf.players, state.setup, startSkills));
+  setSuggestedStars(suggestStars(hrf.players, state.setup, startSkills, { own: ownStars(), exclude: state.noTrain }), state.noTrain);
 }
 
 /**
@@ -640,19 +640,23 @@ function renderPlan() {
   const slotOf = new Map<number, { full: boolean; where: string }>();
   for (const r of slots?.full ?? []) slotOf.set(r.player.id, { full: true, where: r.sources.join(", ") });
   for (const r of slots?.half ?? []) slotOf.set(r.player.id, { full: false, where: r.sources.join(", ") });
-  const slotBadge = (id: number) => {
-    const s = slotOf.get(id);
-    return s ? ` <span class="tslot${s.full ? "" : " half"}" title="${esc(`Trainingsplatz diese Woche: ${s.full ? "voll" : "halb"} (${s.where})`)}">${s.full ? "▲" : "△"}</span>` : "";
-  };
-  $("#planOut").innerHTML = planViewHtml(SP, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter, {
+  // Neuzeichnen nach einem Klick: aufgeklappte Texte und seitliches Scrollen der Tabelle behalten
+  const out = $("#planOut");
+  const open = Array.from(out.querySelectorAll("details[open]")).map((d) => d.className);
+  const left = out.querySelector(".sp-table")?.parentElement?.scrollLeft ?? 0;
+  out.innerHTML = planViewHtml(SP, state.plans, state.planBasis || "deiner Aufstellung", state.planFilter, {
     star: starHtml,
-    slot: slotBadge,
+    slot: slots ? (id) => slotOf.get(id) ?? null : undefined,
+    changedStars: state.hrf!.players.filter((p) => hasOwnStars(p.id) && !state.noTrain.has(p.id)).length,
     week: weekSlotsHtml(slots),
     trainees: state.hrf!.players
       .map((p) => ({ id: p.id, name: p.name, stars: starsOf(p.id) as number }))
       .filter((x) => x.stars > 0)
       .sort((a, b) => b.stars - a.stars || a.name.localeCompare(b.name)),
   });
+  out.querySelectorAll("details").forEach((d) => (d.open = open.includes(d.className)));
+  const scroll = out.querySelector(".sp-table")?.parentElement;
+  if (scroll) scroll.scrollLeft = left;
 }
 
 /** Trainingsplätze der laufenden Woche: gespielt laut HRF plus Liga-Aufstellung und zweites Spiel */
@@ -680,7 +684,7 @@ function weekSlotsHtml(s: WeekSlots | null): string {
   </div>`;
 }
 
-/** Kaderplanung als A/B/–-Einteilung der Trainingswoche übernehmen; eigene Sterne zurück auf den Vorschlag */
+/** Kaderplanung als A/B/–-Einteilung der Trainingswoche übernehmen; eigene Sterne zurück auf die Automatik */
 function applyPlanTiers() {
   const plan = state.squadPlan;
   if (!plan) return;
@@ -698,6 +702,16 @@ function applyPlanTiers() {
     state.squadOwn = prevOwn;
     saveOwnSquads();
     restoreOwnStars(prevStars);
+    starsChanged();
+  });
+}
+
+/** Alle eigenen Sterne verwerfen, mit Rückgängig */
+function resetStars() {
+  const prev = resetOwnStars();
+  starsChanged();
+  undoToast("Alle Trainee-Sterne sind wieder automatisch.", () => {
+    restoreOwnStars(prev);
     starsChanged();
   });
 }
@@ -887,7 +901,7 @@ function renderPlayerCard() {
     ${chips.length ? `<div class="pc-chips">${chips.join("")}</div>` : ""}
     <div class="pc-setup">
       <span class="pc-lbl">Kader</span><span class="kd-seg">${seg}</span><span class="sub">Vorschlag: ${TIER_NAME[suggested ?? "R"]}</span>
-      <span class="pc-lbl">Trainee</span><span>${starHtml(p.id, true)}</span><span class="sub">${esc(starsOf(p.id) ? `${starsOf(p.id)} von 3` : "kein Trainee")}</span>
+      <span class="pc-lbl">Trainee</span><span>${starHtml(p.id, true)}</span><span class="sub">${hasOwnStars(p.id) ? "von dir geändert" : "automatisch"}</span>
       ${coachRow(p)}
     </div>
     ${planBlock(p.id)}
@@ -932,8 +946,8 @@ function planBlock(id: number): string {
   const stars = starsOf(id);
   return `<h3>Kaderplanung</h3>
     <div class="pc-plan">
-      <div><span class="sp-role ${x.role}">${esc(PLAN_ROLE_DE[x.role])}</span>${coachHint(x)} <span class="sub">${esc(GROUP_DE[x.group])}</span></div>
-      <p class="sub">${esc(x.reason)}</p>
+      <div><span class="sp-role ${x.role}">${esc(PLAN_ROLE_DE[x.role])}</span>${talentHint(x)}${coachHint(x)} <span class="sub">${esc(GROUP_DE[x.group])}</span></div>
+      <p class="sub">${esc(x.reason)}${talentWhy(x)}</p>
       <div class="pc-plan-v"><span>Stärke heute <b>${deNum(x.now, 1)}</b></span>${x.role === "starter" ? "" : `<span class="sub">${Math.round(x.share * 100)} % der Stammspieler</span>`}<span>in zwei Saisons <b>${deNum(x.later, 1)}</b></span>${trained ? `<span>mit Training <b>${deNum(x.laterTrained!, 1)}</b></span>` : ""}</div>
       <div class="sub">${stars ? `Trainee ${"★".repeat(stars)}${x.trainingSlot ? ", hat einen Trainingsplatz im B-Kader" : ""}` : "kein Trainee"}</div>
     </div>`;
@@ -952,7 +966,7 @@ function initPlayerCard() {
     },
     true,
   );
-  // Trainee-Sterne weiterschalten, wo immer sie als Knopf stehen (Capture: vor Editor und Zeilen-Klicks)
+  // Trainee-Sterne setzen, wo immer sie als Knopf stehen (Capture: vor Editor und Zeilen-Klicks)
   document.addEventListener(
     "click",
     (e) => {
@@ -960,8 +974,15 @@ function initPlayerCard() {
       if (!s) return;
       e.stopPropagation();
       e.preventDefault();
-      cycleStars(Number(s.dataset.star));
+      const [id, n] = s.dataset.star!.split(":").map(Number);
+      const box = s.closest("#playerCard") ? "#playerCard" : "#planOut, #training";
+      clickStar(id, n as Stars);
       starsChanged();
+      // Fokus bleibt auf dem Stern (nach ↺ auf dem ersten), die Seite springt nicht
+      const again = Array.from(document.querySelectorAll<HTMLElement>(box))
+        .flatMap((b) => Array.from(b.querySelectorAll<HTMLElement>(`[data-star="${id}:${n || 1}"]`)))
+        .find((b) => b.offsetParent);
+      again?.focus({ preventScroll: true });
     },
     true,
   );
@@ -1139,6 +1160,7 @@ function initNav() {
   });
   $("#planOut").addEventListener("click", (e) => {
     if ((e.target as HTMLElement).closest("[data-planapply]")) return applyPlanTiers();
+    if ((e.target as HTMLElement).closest("[data-starreset]")) return resetStars();
     const b = (e.target as HTMLElement).closest<HTMLElement>("[data-planfilter]");
     if (!b) return;
     state.planFilter = b.dataset.planfilter as PlanFilter;
