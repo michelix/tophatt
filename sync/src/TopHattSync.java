@@ -33,7 +33,9 @@ public class TopHattSync {
         if (Files.exists(src)) Files.copy(src, tmp.resolve(f), StandardCopyOption.REPLACE_EXISTING);
       }
       Class.forName("org.hsqldb.jdbc.JDBCDriver");
-      String url = "jdbc:hsqldb:file:" + tmp.resolve("database").toAbsolutePath() + ";readonly=true;shutdown=true;hsqldb.lock_file=false";
+      // Nicht readonly öffnen: Läuft HO gerade, muss HSQLDB das mitkopierte database.log nachspielen und dafür
+      // database.data vergrößern. Mit readonly=true hängt es dabei endlos. Geschrieben wird nur in die Kopie.
+      String url = "jdbc:hsqldb:file:" + tmp.resolve("database").toAbsolutePath() + ";shutdown=true;hsqldb.lock_file=false";
       // erst in eine Nachbardatei schreiben und dann umbenennen: TopHatt sieht nie eine halb geschriebene Datei
       Path part = out.toAbsolutePath().resolveSibling(out.getFileName() + ".tmp");
       try (Connection c = DriverManager.getConnection(url, "sa", "");
